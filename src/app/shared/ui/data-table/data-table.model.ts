@@ -1,0 +1,22 @@
+export type CellFormat = 'text' | 'number' | 'currency' | 'liters' | 'date' | 'datetime';
+
+export interface TableColumn<T> {
+  readonly id: string;
+  readonly header: string;
+  readonly value: (row: T) => string | number | null;
+  readonly format?: CellFormat;
+  readonly align?: 'start' | 'end';
+}
+
+export interface TableAction<T> {
+  readonly id: string;
+  readonly label: string;
+  readonly variant?: 'primary' | 'secondary' | 'danger';
+  readonly visible?: (row: T) => boolean;
+  readonly disabled?: (row: T) => boolean;
+}
+
+export interface TableActionEvent<T> {
+  readonly actionId: string;
+  readonly row: T;
+}

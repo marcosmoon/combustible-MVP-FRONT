@@ -1,0 +1,13 @@
+.data-table {
+  overflow-x: auto;
+}
+
+.data-table__caption {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  font-weight: 600;
+}
+
+.data-table--loading {
+  opacity: 0.6;
+}

@@ -1,0 +1,19 @@
+<nav class="pagination" aria-label="Paginación">
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [disabled]="disabled() || page() <= 1"
+    (click)="pageChange.emit(page() - 1)"
+  >
+    Anterior
+  </button>
+  <span aria-live="polite">Página {{ page() }} de {{ pageCount() }} · {{ total() }} registros</span>
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [disabled]="disabled() || page() >= pageCount()"
+    (click)="pageChange.emit(page() + 1)"
+  >
+    Siguiente
+  </button>
+</nav>

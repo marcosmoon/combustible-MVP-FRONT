@@ -15,7 +15,10 @@ export interface NavSection {
 export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Catálogos',
-    items: [{ label: 'Entidades federativas', route: '/stations-and-prices/states' }],
+    items: [
+      { label: 'Entidades federativas', route: '/stations-and-prices/states' },
+      { label: 'Catálogo CONUEE', route: '/vehicle-reference/conuee-catalog' },
+    ],
   },
   {
     title: 'Fuentes',

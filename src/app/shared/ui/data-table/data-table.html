@@ -1,0 +1,83 @@
+@if (loading()) {
+  <p class="loading" role="status">Cargando…</p>
+}
+
+@if (rows().length > 0) {
+  <div
+    class="data-table"
+    [class.data-table--loading]="loading()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+  >
+    <table>
+      <caption class="data-table__caption">
+        {{
+          caption()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          @for (column of columns(); track column.id) {
+            <th scope="col" [class.num]="column.align === 'end'">{{ column.header }}</th>
+          }
+          @if (actions().length > 0) {
+            <th scope="col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track rowTrack($index, row)) {
+          <tr>
+            @for (column of columns(); track column.id) {
+              @let value = column.value(row);
+              <td [class.num]="column.align === 'end'">
+                @if (value === null) {
+                  —
+                } @else {
+                  @switch (column.format) {
+                    @case ('number') {
+                      {{ value | number: '1.2-2' }}
+                    }
+                    @case ('currency') {
+                      {{ value | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                    }
+                    @case ('liters') {
+                      {{ value | number: '1.2-2' }} L
+                    }
+                    @case ('date') {
+                      {{ value | date: 'dd/MM/yyyy' }}
+                    }
+                    @case ('datetime') {
+                      {{ value | date: 'dd/MM/yyyy HH:mm' }}
+                    }
+                    @default {
+                      {{ value }}
+                    }
+                  }
+                }
+              </td>
+            }
+            @if (actions().length > 0) {
+              <td>
+                @for (item of actions(); track item.id) {
+                  @if (isVisible(item, row)) {
+                    <button
+                      type="button"
+                      class="btn btn--secondary"
+                      [class.btn--danger]="item.variant === 'danger'"
+                      [disabled]="isDisabled(item, row)"
+                      (click)="action.emit({ actionId: item.id, row })"
+                    >
+                      {{ item.label }}
+                    </button>
+                  }
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (!loading()) {
+  <p class="hint">{{ emptyText() }}</p>
+}

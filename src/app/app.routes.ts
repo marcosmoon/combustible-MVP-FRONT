@@ -15,5 +15,12 @@ export const routes: Routes = [
         (m) => m.EXTERNAL_SOURCES_ROUTES,
       ),
   },
+  {
+    path: 'vehicle-reference',
+    loadChildren: () =>
+      import('./features/vehicle-reference/vehicle-reference.routes').then(
+        (m) => m.VEHICLE_REFERENCE_ROUTES,
+      ),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'stations-and-prices/states' },
 ];
