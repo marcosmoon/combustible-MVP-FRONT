@@ -1,0 +1,24 @@
+<h1>Entidades federativas</h1>
+
+@if (loading()) {
+  <p>Cargando…</p>
+} @else if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Clave INEGI</th>
+        <th>Nombre</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (state of states(); track state.id) {
+        <tr>
+          <td>{{ state.cveEnt }}</td>
+          <td>{{ state.name }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
