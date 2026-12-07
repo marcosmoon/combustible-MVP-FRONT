@@ -1,0 +1,46 @@
+<app-page-header title="Modelos de vehículo">
+  <a actions class="btn" routerLink="/vehicle-reference/vehicle-models/new">Nuevo modelo</a>
+</app-page-header>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-search">Buscar</label>
+    <input
+      #searchBox
+      id="filter-search"
+      type="search"
+      placeholder="Marca o modelo"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+  <div class="filters__field">
+    <label for="filter-origin">Origen</label>
+    <select #originSelect id="filter-origin" (change)="onOriginChange(originSelect.value)">
+      <option value="">Todos</option>
+      <option value="Conuee">CONUEE</option>
+      <option value="Manual">Manual</option>
+    </select>
+  </div>
+</form>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Modelos de vehículo"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="models.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay modelos de vehículo registrados."
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="models.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}

@@ -1,0 +1,19 @@
+<div class="form-field">
+  <label [for]="fieldId()">
+    {{ label() }}
+    @if (required()) {
+      <span aria-hidden="true">*</span>
+    }
+  </label>
+  <ng-content />
+  @if (hint(); as hintText) {
+    <p class="hint" [id]="hintId()">{{ hintText }}</p>
+  }
+  @if (messages().length > 0) {
+    <ul class="form-field__errors" [id]="errorId()">
+      @for (message of messages(); track message) {
+        <li>{{ message }}</li>
+      }
+    </ul>
+  }
+</div>

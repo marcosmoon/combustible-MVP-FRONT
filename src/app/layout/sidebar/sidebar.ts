@@ -18,6 +18,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Entidades federativas', route: '/stations-and-prices/states' },
       { label: 'Catálogo CONUEE', route: '/vehicle-reference/conuee-catalog' },
+      { label: 'Modelos de vehículo', route: '/vehicle-reference/vehicle-models' },
     ],
   },
   {

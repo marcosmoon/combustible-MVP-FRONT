@@ -24,6 +24,7 @@ export interface CatalogItem {
   versionFileName: string;
   versionImportedAt: string;
   versionSourceUrl: string;
+  allowedFuelTypeIds: string[];
 }
 
 export interface PagedResponse<T> {

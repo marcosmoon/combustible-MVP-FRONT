@@ -18,6 +18,7 @@ function item(overrides: Partial<CatalogItem> = {}): CatalogItem {
     versionFileName: 'catalogo_rendimientos_2026.csv',
     versionImportedAt: '2026-02-03T09:15:00',
     versionSourceUrl: 'upload',
+    allowedFuelTypeIds: [],
     ...overrides,
   };
 }
