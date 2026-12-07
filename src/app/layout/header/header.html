@@ -1,0 +1,18 @@
+<header class="header">
+  <button
+    type="button"
+    class="btn btn--secondary header__menu"
+    aria-controls="sidebar-nav"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="menuToggle.emit()"
+  >
+    Menú
+  </button>
+  <div class="header__brand">
+    <span class="header__name">Combustibles</span>
+    <span class="header__subtitle">Control de cargas</span>
+  </div>
+  <div class="header__actions">
+    <!-- Espacio reservado para el selector de empresa y el menú de usuario. -->
+  </div>
+</header>
