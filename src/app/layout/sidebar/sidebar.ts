@@ -1,0 +1,36 @@
+import { Component, input, output } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+export interface NavItem {
+  label: string;
+  route: string;
+  icon?: string;
+}
+
+export interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+export const NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'Catálogos',
+    items: [{ label: 'Entidades federativas', route: '/stations-and-prices/states' }],
+  },
+  {
+    title: 'Fuentes',
+    items: [{ label: 'Fuentes externas', route: '/external-sources' }],
+  },
+];
+
+@Component({
+  imports: [RouterLink, RouterLinkActive],
+  selector: 'app-sidebar',
+  styleUrl: './sidebar.scss',
+  templateUrl: './sidebar.html',
+})
+export class Sidebar {
+  readonly open = input(false);
+  readonly navigated = output();
+  protected readonly sections = NAV_SECTIONS;
+}

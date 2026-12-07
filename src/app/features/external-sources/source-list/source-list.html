@@ -1,11 +1,11 @@
-<h1>Fuentes externas</h1>
+<h1 class="page-title">Fuentes externas</h1>
 
 @if (failed()) {
   <app-api-error-notice [message]="errorMessage()" />
 }
 
 @if (loading()) {
-  <p>Cargando…</p>
+  <p class="loading">Cargando…</p>
 } @else {
   <table>
     <thead>
@@ -26,7 +26,7 @@
             <td>
               {{ statusLabel(run) }}
               @if (run.status === 'Failed' && run.errorMessage) {
-                <p role="alert">{{ run.errorMessage }}</p>
+                <p class="notice notice--error" role="alert">{{ run.errorMessage }}</p>
               }
             </td>
             <td>
@@ -42,12 +42,13 @@
             <input #file type="file" accept=".csv" hidden (change)="upload(source, file)" />
             <button
               type="button"
+              class="btn"
               [disabled]="uploading() || isActive(source.lastRun)"
               (click)="file.click()"
             >
               Importar archivo
             </button>
-            <p>Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)</p>
+            <p class="hint">Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)</p>
           </td>
         </tr>
       }

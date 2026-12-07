@@ -1,0 +1,21 @@
+<div class="shell">
+  <app-header class="shell__header" [menuOpen]="menuOpen()" (menuToggle)="toggleMenu()" />
+  <app-sidebar
+    class="shell__sidebar"
+    [class.shell__sidebar--open]="menuOpen()"
+    [attr.inert]="isMobile() && !menuOpen() ? '' : null"
+    [open]="menuOpen()"
+    (navigated)="closeMenu()"
+  />
+  @if (isMobile() && menuOpen()) {
+    <button
+      type="button"
+      class="shell__backdrop"
+      aria-label="Cerrar menú"
+      (click)="closeMenu()"
+    ></button>
+  }
+  <main class="shell__main" id="main-content">
+    <router-outlet />
+  </main>
+</div>
