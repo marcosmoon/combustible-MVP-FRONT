@@ -1,0 +1,56 @@
+<h1>Fuentes externas</h1>
+
+@if (failed()) {
+  <app-api-error-notice [message]="errorMessage()" />
+}
+
+@if (loading()) {
+  <p>Cargando…</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Fuente</th>
+        <th>Última sincronización</th>
+        <th>Estado</th>
+        <th>Registros</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (source of sources(); track source.code) {
+        <tr>
+          <td>{{ source.name }}</td>
+          @if (source.lastRun; as run) {
+            <td>{{ run.finishedAt ?? run.requestedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              {{ statusLabel(run) }}
+              @if (run.status === 'Failed' && run.errorMessage) {
+                <p role="alert">{{ run.errorMessage }}</p>
+              }
+            </td>
+            <td>
+              {{ run.importedCount }} importados / {{ run.notApplicableCount }} no aplicables /
+              {{ run.discardedCount }} descartados / {{ run.totalRows }} total
+            </td>
+          } @else {
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          }
+          <td>
+            <input #file type="file" accept=".csv" hidden (change)="upload(source, file)" />
+            <button
+              type="button"
+              [disabled]="uploading() || isActive(source.lastRun)"
+              (click)="file.click()"
+            >
+              Importar archivo
+            </button>
+            <p>Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)</p>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

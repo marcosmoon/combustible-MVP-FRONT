@@ -8,5 +8,12 @@ export const routes: Routes = [
         (m) => m.STATIONS_AND_PRICES_ROUTES,
       ),
   },
+  {
+    path: 'external-sources',
+    loadChildren: () =>
+      import('./features/external-sources/external-sources.routes').then(
+        (m) => m.EXTERNAL_SOURCES_ROUTES,
+      ),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'stations-and-prices/states' },
 ];
