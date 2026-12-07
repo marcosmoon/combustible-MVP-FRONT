@@ -1,0 +1,83 @@
+<app-page-header title="Catálogo CONUEE" />
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-year">Año</label>
+    <select
+      #yearSelect
+      id="filter-year"
+      [disabled]="versionsFailed()"
+      (change)="onYearChange(yearSelect.value)"
+    >
+      <option value="">Todos</option>
+      @for (year of years(); track year) {
+        <option [value]="year">{{ year }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filters__field">
+    <label for="filter-version">Versión</label>
+    <select
+      #versionSelect
+      id="filter-version"
+      [disabled]="versionsFailed() || year() === undefined"
+      (change)="onVersionChange(versionSelect.value)"
+    >
+      <option value="">Vigente</option>
+      @for (version of yearVersions(); track version.id) {
+        <option [value]="version.id">
+          {{ version.fileName }} · {{ version.importedAt | date: 'dd/MM/yyyy HH:mm' }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="filters__field">
+    <label for="filter-search">Buscar</label>
+    <input
+      #searchBox
+      id="filter-search"
+      type="search"
+      placeholder="Marca o modelo"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+
+  <div class="filters__field">
+    <label for="filter-applicable">Aplicables</label>
+    <select
+      #applicableSelect
+      id="filter-applicable"
+      (change)="onApplicableChange(applicableSelect.value)"
+    >
+      <option value="">Todos</option>
+      <option value="true">Sí</option>
+      <option value="false">No</option>
+    </select>
+  </div>
+</form>
+
+@if (versionsFailed()) {
+  <app-api-error-notice message="No se pudieron cargar las versiones del catálogo." />
+}
+
+@if (catalogFailed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Catálogo CONUEE"
+    [columns]="columns"
+    [rows]="items()"
+    [loading]="catalog.isLoading()"
+    [trackBy]="trackById"
+    emptyText="No hay registros en el catálogo con los filtros elegidos."
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="catalog.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}

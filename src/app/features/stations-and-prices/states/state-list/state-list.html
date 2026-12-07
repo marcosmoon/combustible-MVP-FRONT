@@ -1,24 +1,14 @@
-<h1 class="page-title">Entidades federativas</h1>
+<app-page-header title="Entidades federativas" />
 
-@if (loading()) {
-  <p class="loading">Cargando…</p>
-} @else if (failed()) {
+@if (failed()) {
   <app-api-error-notice />
 } @else {
-  <table>
-    <thead>
-      <tr>
-        <th>Clave INEGI</th>
-        <th>Nombre</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (state of states(); track state.id) {
-        <tr>
-          <td>{{ state.cveEnt }}</td>
-          <td>{{ state.name }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+  <app-data-table
+    caption="Entidades federativas"
+    [columns]="columns"
+    [rows]="states()"
+    [loading]="loading()"
+    [trackBy]="trackById"
+    emptyText="No hay entidades federativas registradas."
+  />
 }

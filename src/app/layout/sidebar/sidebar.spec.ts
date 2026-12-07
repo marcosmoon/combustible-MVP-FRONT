@@ -13,6 +13,7 @@ describe('Sidebar', () => {
       providers: [
         provideRouter([
           { path: 'stations-and-prices/states', component: Dummy },
+          { path: 'vehicle-reference/conuee-catalog', component: Dummy },
           { path: 'external-sources', component: Dummy },
         ]),
       ],
@@ -25,7 +26,7 @@ describe('Sidebar', () => {
   it('renders both links', async () => {
     const { el } = await setup();
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Entidades federativas', 'Fuentes externas']);
+    expect(links).toEqual(['Entidades federativas', 'Catálogo CONUEE', 'Fuentes externas']);
   });
 
   it('marks the link of the current route as active', async () => {
