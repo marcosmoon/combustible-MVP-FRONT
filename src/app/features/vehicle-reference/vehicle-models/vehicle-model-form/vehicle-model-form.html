@@ -1,0 +1,136 @@
+<app-page-header [title]="isEdit ? 'Editar modelo de vehículo' : 'Nuevo modelo de vehículo'" />
+
+@if (loadFailed()) {
+  <app-api-error-notice />
+} @else if (isEdit && existing.isLoading()) {
+  <p class="loading" role="status">Cargando…</p>
+} @else {
+  @if (!isEdit) {
+    <fieldset class="origin">
+      <legend>Origen</legend>
+      <label>
+        <input
+          type="radio"
+          name="origin"
+          value="Conuee"
+          [checked]="origin() === 'Conuee'"
+          (change)="selectOrigin('Conuee')"
+        />
+        CONUEE
+      </label>
+      <label>
+        <input
+          type="radio"
+          name="origin"
+          value="Manual"
+          [checked]="origin() === 'Manual'"
+          (change)="selectOrigin('Manual')"
+        />
+        Manual
+      </label>
+    </fieldset>
+  }
+
+  @if (isConuee()) {
+    @if (!isEdit && !picked()) {
+      <app-conuee-catalog-picker (picked)="onPick($event)" />
+    } @else {
+      <section class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="summary__title">Datos oficiales de CONUEE</h2>
+        <dl class="summary__list">
+          <dt>Marca</dt>
+          <dd>{{ form.brand().value() }}</dd>
+          <dt>Modelo</dt>
+          <dd>{{ form.model().value() }}</dd>
+          <dt>Año</dt>
+          <dd>{{ form.year().value() }}</dd>
+          <dt>Rendimiento combinado (km/l)</dt>
+          <dd>{{ form.combinedKmPerLiter().value() }}</dd>
+          @if (picked(); as item) {
+            <dt>Combustible CONUEE</dt>
+            <dd>{{ item.fuelTypeText }}</dd>
+          }
+        </dl>
+        <p class="hint">Dato oficial de CONUEE</p>
+        @if (!isEdit) {
+          <button type="button" class="btn btn--secondary" (click)="clearPick()">Cambiar</button>
+        }
+      </section>
+    }
+  }
+
+  @if (showForm()) {
+    <form class="vehicle-form" novalidate (submit)="onSubmit($event)">
+      @if (saveError(); as message) {
+        <app-api-error-notice [message]="message" />
+      }
+
+      @if (!isConuee()) {
+        <app-form-field
+          label="Marca"
+          fieldId="vm-brand"
+          [field]="form.brand"
+          [serverErrors]="errorsFor('brand')"
+        >
+          <input id="vm-brand" type="text" [formField]="form.brand" />
+        </app-form-field>
+        <app-form-field
+          label="Modelo"
+          fieldId="vm-model"
+          [field]="form.model"
+          [serverErrors]="errorsFor('model')"
+        >
+          <input id="vm-model" type="text" [formField]="form.model" />
+        </app-form-field>
+        <app-form-field
+          label="Año"
+          fieldId="vm-year"
+          [field]="form.year"
+          [serverErrors]="errorsFor('year')"
+        >
+          <input id="vm-year" type="number" [formField]="form.year" />
+        </app-form-field>
+      }
+
+      <app-form-field
+        label="Combustible"
+        fieldId="vm-fuel"
+        [field]="form.fuelTypeId"
+        [hint]="singleFuel() ? 'Asignado por CONUEE' : null"
+        [serverErrors]="errorsFor('fuelTypeId')"
+      >
+        <select id="vm-fuel" [formField]="form.fuelTypeId">
+          <option value="">Selecciona…</option>
+          @for (fuel of fuelOptions(); track fuel.id) {
+            <option [value]="fuel.id">{{ fuel.name }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      @if (!isConuee()) {
+        <app-form-field
+          label="Rendimiento combinado (km/l)"
+          fieldId="vm-km"
+          [field]="form.combinedKmPerLiter"
+          [serverErrors]="errorsFor('combinedKmPerLiter')"
+        >
+          <input id="vm-km" type="number" step="any" [formField]="form.combinedKmPerLiter" />
+        </app-form-field>
+      }
+
+      <app-form-field
+        label="Tanque (L)"
+        fieldId="vm-tank"
+        [field]="form.tankLiters"
+        [serverErrors]="errorsFor('tankLiters')"
+      >
+        <input id="vm-tank" type="number" step="any" [formField]="form.tankLiters" />
+      </app-form-field>
+
+      <div class="vehicle-form__actions">
+        <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+        <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+      </div>
+    </form>
+  }
+}

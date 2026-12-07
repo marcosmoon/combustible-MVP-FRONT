@@ -142,6 +142,7 @@ table {
 
 select,
 input[type='text'],
+input[type='number'],
 input[type='search'] {
   padding: var(--space-2) var(--space-3);
   font: inherit;

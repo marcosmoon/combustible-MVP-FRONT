@@ -26,7 +26,12 @@ describe('Sidebar', () => {
   it('renders both links', async () => {
     const { el } = await setup();
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Entidades federativas', 'Catálogo CONUEE', 'Fuentes externas']);
+    expect(links).toEqual([
+      'Entidades federativas',
+      'Catálogo CONUEE',
+      'Modelos de vehículo',
+      'Fuentes externas',
+    ]);
   });
 
   it('marks the link of the current route as active', async () => {

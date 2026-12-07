@@ -92,7 +92,12 @@ describe('SourceList', () => {
   it('resumes polling when the last run is still active', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const getRun = vi.fn().mockReturnValue(of(run('Failed', { errorMessage: 'Archivo inválido' })));
-    const fixture = setup({ list: () => of([source(run('Running'))]), getRun });
+    const failed = run('Failed', { errorMessage: 'Archivo inválido' });
+    const list = vi
+      .fn<() => Observable<ExternalSource[]>>()
+      .mockReturnValueOnce(of([source(run('Running'))]))
+      .mockReturnValue(of([source(failed)]));
+    const fixture = setup({ list, getRun });
     await fixture.whenStable();
 
     vi.advanceTimersByTime(3000);
