@@ -12,10 +12,13 @@ export interface SyncRun {
   notApplicableCount: number;
   discardedCount: number;
   errorMessage: string | null;
+  summary: string | null;
 }
 
 export interface ExternalSource {
   code: string;
   name: string;
+  canDownload: boolean;
+  canUpload: boolean;
   lastRun: SyncRun | null;
 }

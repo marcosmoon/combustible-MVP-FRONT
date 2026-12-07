@@ -1,0 +1,79 @@
+<app-page-header [title]="station.hasValue() ? station.value().name : 'Estación'">
+  <a actions class="btn btn--secondary" routerLink="/stations-and-prices/stations">Volver</a>
+</app-page-header>
+
+@if (station.error()) {
+  <app-api-error-notice message="No se pudo cargar la estación." />
+} @else {
+  @if (station.hasValue()) {
+    @let current = station.value();
+    <dl class="station-data">
+      <dt>Permiso</dt>
+      <dd>{{ current.creId ?? '—' }}</dd>
+      <dt>place_id</dt>
+      <dd>{{ current.placeId ?? '—' }}</dd>
+      <dt>Ubicación (lat, lon)</dt>
+      <dd>{{ current.latitude }}, {{ current.longitude }}</dd>
+    </dl>
+  }
+
+  <section aria-labelledby="price-at-title">
+    <h2 id="price-at-title">Precio vigente en una fecha</h2>
+    <div class="field">
+      <label for="price-date">Fecha</label>
+      <input #dateBox id="price-date" type="date" (change)="date.set(dateBox.value)" />
+    </div>
+    @if (pricesAt.error()) {
+      <app-api-error-notice />
+    } @else if (pricesAt.hasValue()) {
+      <ul aria-live="polite">
+        @for (item of pricesAt.value(); track item.fuelTypeId) {
+          <li>
+            {{ item.fuelTypeName }}:
+            @if (item.price === null) {
+              sin precio publicado
+            } @else {
+              <strong>{{ item.price | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
+              (desde {{ item.effectiveAt | date: 'dd/MM/yyyy HH:mm' }})
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Historial de precios</h2>
+    <div class="field">
+      <label for="history-fuel">Combustible</label>
+      <select #fuelSelect id="history-fuel" (change)="onFuelChange(fuelSelect.value)">
+        <option value="">Todos</option>
+        @if (fuels.hasValue()) {
+          @for (fuel of fuels.value(); track fuel.id) {
+            <option [value]="fuel.id">{{ fuel.name }}</option>
+          }
+        }
+      </select>
+    </div>
+
+    @if (history.error()) {
+      <app-api-error-notice />
+    } @else {
+      <app-data-table
+        caption="Historial de precios"
+        [columns]="columns"
+        [rows]="items()"
+        [loading]="history.isLoading()"
+        [trackBy]="trackById"
+        emptyText="La estación no tiene precios registrados."
+      />
+      <app-pagination
+        [page]="page()"
+        [pageSize]="query().pageSize"
+        [total]="total()"
+        [disabled]="history.isLoading()"
+        (pageChange)="page.set($event)"
+      />
+    }
+  </section>
+}

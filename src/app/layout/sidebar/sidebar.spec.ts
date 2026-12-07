@@ -27,6 +27,7 @@ describe('Sidebar', () => {
     const { el } = await setup();
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).toEqual([
+      'Estaciones',
       'Entidades federativas',
       'Catálogo CONUEE',
       'Modelos de vehículo',

@@ -18,12 +18,13 @@ function run(status: SyncStatus, overrides: Partial<SyncRun> = {}): SyncRun {
     notApplicableCount: 2,
     discardedCount: 1,
     errorMessage: null,
+    summary: null,
     ...overrides,
   };
 }
 
 function source(lastRun: SyncRun | null): ExternalSource {
-  return { code: 'conuee', name: 'CONUEE', lastRun };
+  return { code: 'conuee', name: 'CONUEE', canDownload: false, canUpload: true, lastRun };
 }
 
 function selectFile(input: HTMLInputElement, file: File): void {
@@ -103,6 +104,22 @@ describe('SourceList', () => {
     vi.advanceTimersByTime(3000);
     await fixture.whenStable();
     expect(getRun).toHaveBeenCalledWith('conuee', 'r1');
+  });
+
+  it('requests a sync, shows the summary and blocks the button while it runs', async () => {
+    const requestSync = vi.fn().mockReturnValue(of(run('Running', { summary: 'Estaciones: 2' })));
+    const cne = { ...source(null), code: 'cne', canDownload: true, canUpload: false };
+    const fixture = setup({ list: () => of([cne]), requestSync });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('input[type=file]')).toBeNull();
+    el.querySelector('button')?.click();
+    await fixture.whenStable();
+
+    expect(requestSync).toHaveBeenCalledWith('cne');
+    expect(el.querySelector('button')?.disabled).toBe(true);
+    expect(el.textContent).toContain('Estaciones: 2');
   });
 
   it('shows the error notice when the list fails', async () => {

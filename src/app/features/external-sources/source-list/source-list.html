@@ -30,8 +30,12 @@
               }
             </td>
             <td>
-              {{ run.importedCount }} importados / {{ run.notApplicableCount }} no aplicables /
-              {{ run.discardedCount }} descartados / {{ run.totalRows }} total
+              @if (run.summary) {
+                {{ run.summary }} · {{ run.discardedCount }} descartados
+              } @else {
+                {{ run.importedCount }} importados / {{ run.notApplicableCount }} no aplicables /
+                {{ run.discardedCount }} descartados / {{ run.totalRows }} total
+              }
             </td>
           } @else {
             <td>—</td>
@@ -39,16 +43,30 @@
             <td>—</td>
           }
           <td>
-            <input #file type="file" accept=".csv" hidden (change)="upload(source, file)" />
-            <button
-              type="button"
-              class="btn"
-              [disabled]="uploading() || isActive(source.lastRun)"
-              (click)="file.click()"
-            >
-              Importar archivo
-            </button>
-            <p class="hint">Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)</p>
+            @if (source.canDownload) {
+              <button
+                type="button"
+                class="btn"
+                [disabled]="requesting() || isActive(source.lastRun)"
+                (click)="sync(source)"
+              >
+                Sincronizar ahora
+              </button>
+            }
+            @if (source.canUpload) {
+              <input #file type="file" accept=".csv" hidden (change)="upload(source, file)" />
+              <button
+                type="button"
+                class="btn"
+                [disabled]="requesting() || isActive(source.lastRun)"
+                (click)="file.click()"
+              >
+                Importar archivo
+              </button>
+              <p class="hint">
+                Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)
+              </p>
+            }
           </td>
         </tr>
       }
