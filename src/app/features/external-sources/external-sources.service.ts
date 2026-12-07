@@ -11,6 +11,10 @@ export class ExternalSourcesService {
     return this.http.get<ExternalSource[]>('/api/external-sources');
   }
 
+  requestSync(code: string): Observable<SyncRun> {
+    return this.http.post<SyncRun>(`/api/external-sources/${code}/sync`, null);
+  }
+
   upload(code: string, file: File): Observable<SyncRun> {
     const body = new FormData();
     body.append('file', file);

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap, takeWhile, tap, timer } from 'rxjs';
+import { Observable, switchMap, takeWhile, tap, timer } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ExternalSource, SyncRun, SyncStatus } from '../external-source.model';
 import { ExternalSourcesService } from '../external-sources.service';
@@ -37,7 +37,7 @@ export class SourceList {
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly errorMessage = signal(DEFAULT_ERROR);
-  protected readonly uploading = signal(false);
+  protected readonly requesting = signal(false);
 
   constructor() {
     this.load();
@@ -57,16 +57,24 @@ export class SourceList {
     if (!file) {
       return;
     }
+    this.request(source.code, this.service.upload(source.code, file));
+  }
+
+  protected sync(source: ExternalSource): void {
+    this.request(source.code, this.service.requestSync(source.code));
+  }
+
+  private request(code: string, request: Observable<SyncRun>): void {
     this.failed.set(false);
-    this.uploading.set(true);
-    this.service.upload(source.code, file).subscribe({
+    this.requesting.set(true);
+    request.subscribe({
       next: (run) => {
-        this.uploading.set(false);
-        this.updateRun(source.code, run);
-        this.poll(source.code, run);
+        this.requesting.set(false);
+        this.updateRun(code, run);
+        this.poll(code, run);
       },
       error: (error: unknown) => {
-        this.uploading.set(false);
+        this.requesting.set(false);
         this.showError(error);
       },
     });

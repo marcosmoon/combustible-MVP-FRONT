@@ -2,6 +2,15 @@ import { Routes } from '@angular/router';
 
 export const STATIONS_AND_PRICES_ROUTES: Routes = [
   {
+    path: 'stations',
+    loadComponent: () => import('./stations/station-list/station-list').then((m) => m.StationList),
+  },
+  {
+    path: 'stations/:id',
+    loadComponent: () =>
+      import('./stations/station-detail/station-detail').then((m) => m.StationDetail),
+  },
+  {
     path: 'states',
     loadComponent: () => import('./states/state-list/state-list').then((m) => m.StateList),
   },
