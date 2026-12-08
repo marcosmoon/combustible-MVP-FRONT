@@ -5,8 +5,8 @@ export interface FuelStation {
   placeId: string | null;
   creId: string | null;
   name: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   origin: StationOrigin;
 }
 
