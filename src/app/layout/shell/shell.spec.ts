@@ -33,7 +33,7 @@ describe('Shell', () => {
   it('renders header and sidebar links', async () => {
     const { el } = await setup(false);
     expect(el.textContent).toContain('Combustibles');
-    expect(el.querySelectorAll('app-sidebar a').length).toBe(5);
+    expect(el.querySelectorAll('app-sidebar a').length).toBe(6);
   });
 
   it('keeps the sidebar reachable on desktop', async () => {
