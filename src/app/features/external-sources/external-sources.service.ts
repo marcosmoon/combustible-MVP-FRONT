@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ExternalSource, SyncRun } from './external-source.model';
+import { ExternalSource, PagedSyncErrors, SyncRun } from './external-source.model';
 
 @Injectable({ providedIn: 'root' })
 export class ExternalSourcesService {
@@ -23,5 +23,11 @@ export class ExternalSourcesService {
 
   getRun(code: string, id: string): Observable<SyncRun> {
     return this.http.get<SyncRun>(`/api/external-sources/${code}/runs/${id}`);
+  }
+
+  listErrors(code: string, runId: string, page = 1, pageSize = 50): Observable<PagedSyncErrors> {
+    return this.http.get<PagedSyncErrors>(`/api/external-sources/${code}/runs/${runId}/errors`, {
+      params: { page, pageSize },
+    });
   }
 }

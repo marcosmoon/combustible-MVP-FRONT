@@ -40,4 +40,15 @@ describe('ExternalSourcesService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
+
+  it('requests the errors of a run with pagination', () => {
+    service.listErrors('conuee', 'r1').subscribe();
+    const req = http.expectOne(
+      (request) => request.url === '/api/external-sources/conuee/runs/r1/errors',
+    );
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('page')).toBe('1');
+    expect(req.request.params.get('pageSize')).toBe('50');
+    req.flush({ items: [], page: 1, pageSize: 50, total: 0 });
+  });
 });
