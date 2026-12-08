@@ -1,0 +1,17 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 14rem;
+
+    label {
+      font-weight: 600;
+    }
+  }
+}

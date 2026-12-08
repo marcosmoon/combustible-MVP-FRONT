@@ -1,0 +1,51 @@
+<app-page-header title="Precios de referencia" />
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="field">
+    <label for="reference-state">Zona</label>
+    <select #stateSelect id="reference-state" (change)="onStateChange(stateSelect.value)">
+      <option value="">Todas</option>
+      @if (states.hasValue()) {
+        @for (state of states.value(); track state.id) {
+          <option [value]="state.id">{{ state.name }}</option>
+        }
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="reference-fuel">Combustible</label>
+    <select #fuelSelect id="reference-fuel" (change)="onFuelChange(fuelSelect.value)">
+      <option value="">Todos</option>
+      @if (fuels.hasValue()) {
+        @for (fuel of fuels.value(); track fuel.id) {
+          <option [value]="fuel.id">{{ fuel.name }}</option>
+        }
+      }
+    </select>
+  </div>
+</form>
+
+@if (filtersFailed()) {
+  <app-api-error-notice message="No se pudieron cargar los filtros." />
+}
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Precios de referencia por zona y combustible"
+    [columns]="columns"
+    [rows]="items()"
+    [loading]="referencePrices.isLoading()"
+    [trackBy]="trackById"
+    emptyText="No hay precios de referencia. Sincroniza CNE en Fuentes externas."
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="referencePrices.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}

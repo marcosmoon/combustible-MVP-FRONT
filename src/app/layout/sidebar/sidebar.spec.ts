@@ -28,6 +28,7 @@ describe('Sidebar', () => {
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).toEqual([
       'Estaciones',
+      'Precios de referencia',
       'Entidades federativas',
       'Catálogo CONUEE',
       'Modelos de vehículo',
