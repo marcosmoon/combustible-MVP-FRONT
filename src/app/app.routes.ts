@@ -2,6 +2,10 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'clients',
+    loadChildren: () => import('./features/clients/clients.routes').then((m) => m.CLIENTS_ROUTES),
+  },
+  {
     path: 'stations-and-prices',
     loadChildren: () =>
       import('./features/stations-and-prices/stations-and-prices.routes').then(

@@ -27,6 +27,10 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Fuentes',
     items: [{ label: 'Fuentes externas', route: '/external-sources' }],
   },
+  {
+    title: 'Administración',
+    items: [{ label: 'Clientes', route: '/clients' }],
+  },
 ];
 
 @Component({

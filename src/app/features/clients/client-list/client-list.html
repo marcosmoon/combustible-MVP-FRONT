@@ -1,0 +1,16 @@
+<app-page-header title="Clientes">
+  <a actions class="btn" routerLink="/clients/new">Activar empresa</a>
+</app-page-header>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Empresas activadas"
+    [columns]="columns"
+    [rows]="clients.hasValue() ? clients.value() : []"
+    [loading]="clients.isLoading()"
+    [trackBy]="trackById"
+    emptyText="No hay empresas activadas."
+  />
+}

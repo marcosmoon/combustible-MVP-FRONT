@@ -1,0 +1,52 @@
+<app-page-header title="Activar empresa" />
+
+@if (loadFailed()) {
+  <app-api-error-notice message="No se pudieron cargar las empresas de la corporativa." />
+} @else {
+  <form class="client-activate" novalidate (submit)="onSubmit($event)">
+    @if (saveError(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <div class="client-activate__search">
+      <label for="client-search">Buscar empresa</label>
+      <input
+        id="client-search"
+        type="search"
+        placeholder="Nombre o RFC"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <app-form-field
+      label="Empresa"
+      fieldId="client-company"
+      [field]="form.externalId"
+      hint="Solo aparecen las empresas de la corporativa que aún no están activadas."
+      [serverErrors]="errorsFor('externalId')"
+    >
+      <select id="client-company" [formField]="form.externalId">
+        <option value="">Selecciona…</option>
+        @for (company of options(); track company.externalId) {
+          <option [value]="company.externalId">{{ label(company) }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    @if (noCompanies()) {
+      <p class="hint">Todas las empresas de la corporativa ya están activadas.</p>
+    }
+
+    <p class="hint">
+      Al activar la empresa se crean sus parámetros iniciales con los valores por defecto.
+    </p>
+
+    <div class="client-activate__actions">
+      <button type="submit" class="btn" [disabled]="form().submitting() || noCompanies()">
+        Activar
+      </button>
+      <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+    </div>
+  </form>
+}

@@ -23,7 +23,7 @@ describe('Sidebar', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('renders both links', async () => {
+  it('renders the navigation links', async () => {
     const { el } = await setup();
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).toEqual([
@@ -33,6 +33,7 @@ describe('Sidebar', () => {
       'Catálogo CONUEE',
       'Modelos de vehículo',
       'Fuentes externas',
+      'Clientes',
     ]);
   });
 
