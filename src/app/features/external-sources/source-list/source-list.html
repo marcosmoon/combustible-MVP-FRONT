@@ -5,71 +5,154 @@
 }
 
 @if (loading()) {
-  <p class="loading">Cargando…</p>
+  <p class="loading" role="status">Cargando…</p>
 } @else {
-  <table>
-    <thead>
-      <tr>
-        <th>Fuente</th>
-        <th>Última sincronización</th>
-        <th>Estado</th>
-        <th>Registros</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (source of sources(); track source.code) {
+  <div class="table-scroll">
+    <table>
+      <thead>
         <tr>
-          <td>{{ source.name }}</td>
-          @if (source.lastRun; as run) {
-            <td>{{ run.finishedAt ?? run.requestedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
-            <td>
-              {{ statusLabel(run) }}
-              @if (run.status === 'Failed' && run.errorMessage) {
-                <p class="notice notice--error" role="alert">{{ run.errorMessage }}</p>
-              }
-            </td>
-            <td>
-              @if (run.summary) {
-                {{ run.summary }} · {{ run.discardedCount }} descartados
-              } @else {
-                {{ run.importedCount }} importados / {{ run.notApplicableCount }} no aplicables /
-                {{ run.discardedCount }} descartados / {{ run.totalRows }} total
-              }
-            </td>
-          } @else {
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-          }
-          <td>
-            @if (source.canDownload) {
-              <button
-                type="button"
-                class="btn"
-                [disabled]="requesting() || isActive(source.lastRun)"
-                (click)="sync(source)"
-              >
-                Sincronizar ahora
-              </button>
-            }
-            @if (source.canUpload) {
-              <input #file type="file" accept=".csv" hidden (change)="upload(source, file)" />
-              <button
-                type="button"
-                class="btn"
-                [disabled]="requesting() || isActive(source.lastRun)"
-                (click)="file.click()"
-              >
-                Importar archivo
-              </button>
-              <p class="hint">
-                Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)
-              </p>
-            }
-          </td>
+          <th scope="col">Fuente</th>
+          <th scope="col">Programación</th>
+          <th scope="col">Última sincronización exitosa</th>
+          <th scope="col">Último resultado</th>
+          <th scope="col">Publicación o corte</th>
+          <th scope="col">Errores</th>
+          <th scope="col">Acciones</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (source of sources(); track source.code) {
+          <tr>
+            <td>{{ source.name }}</td>
+            <td>{{ scheduleLabel(source) }}</td>
+            <td>
+              @if (source.lastSuccess; as success) {
+                {{ success.finishedAt ?? success.requestedAt | date: 'dd/MM/yyyy HH:mm' }}
+              } @else {
+                —
+              }
+            </td>
+            <td>
+              @if (source.lastRun; as run) {
+                <span aria-live="polite">{{ statusLabel(run) }}</span>
+                <p class="hint">
+                  {{ run.finishedAt ?? run.requestedAt | date: 'dd/MM/yyyy HH:mm' }}
+                </p>
+                @if (run.summary) {
+                  <p class="hint">{{ run.summary }}</p>
+                } @else {
+                  <p class="hint">
+                    {{ run.importedCount }} importados / {{ run.notApplicableCount }} no aplicables
+                    / {{ run.discardedCount }} descartados / {{ run.totalRows }} total
+                  </p>
+                }
+                @if (run.status === 'Failed' && run.errorMessage) {
+                  <p class="notice notice--error" role="alert">{{ run.errorMessage }}</p>
+                }
+              } @else {
+                —
+              }
+            </td>
+            <td>{{ dataDate(source) }}</td>
+            <td>
+              @if (source.lastRun; as run) {
+                @if (run.discardedCount > 0) {
+                  <button
+                    type="button"
+                    class="btn btn--secondary"
+                    [attr.aria-expanded]="errorsFor() === run.id"
+                    (click)="toggleErrors(source)"
+                  >
+                    {{
+                      errorsFor() === run.id
+                        ? 'Ocultar errores'
+                        : 'Ver errores (' + run.discardedCount + ')'
+                    }}
+                  </button>
+                } @else {
+                  —
+                }
+              } @else {
+                —
+              }
+            </td>
+            <td class="actions">
+              @if (source.canDownload) {
+                <button
+                  type="button"
+                  class="btn"
+                  [disabled]="requesting() || isActive(source.lastRun)"
+                  (click)="sync(source)"
+                >
+                  Sincronizar ahora
+                </button>
+              }
+              @if (source.canUpload) {
+                <input #file type="file" accept=".csv" hidden (change)="upload(source, file)" />
+                <button
+                  type="button"
+                  class="btn"
+                  [disabled]="requesting() || isActive(source.lastRun)"
+                  (click)="file.click()"
+                >
+                  Importar archivo
+                </button>
+                <p class="hint">
+                  Descarga el CSV desde datos.gob.mx (catalogo_rendimientos_AAAA.csv)
+                </p>
+              }
+            </td>
+          </tr>
+          @if (errorsFor() === source.lastRun?.id) {
+            <tr>
+              <td colspan="7" class="errors-cell">
+                @if (errorsLoading() && errors().length === 0) {
+                  <p class="loading" role="status">Cargando errores…</p>
+                } @else if (errors().length === 0) {
+                  <p class="hint">Sin errores registrados.</p>
+                } @else {
+                  <table class="errors-table">
+                    <caption>
+                      Errores de la última sincronización
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Archivo</th>
+                        <th scope="col">Registro</th>
+                        <th scope="col">Motivo</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (error of errors(); track error.id) {
+                        <tr>
+                          <td>{{ error.fileName }}</td>
+                          <td class="num">{{ error.rowNumber }}</td>
+                          <td>{{ error.reason }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                  @if (errorTotal() > errors().length) {
+                    <div class="errors-footer">
+                      <p class="hint">
+                        Mostrando {{ errors().length }} de {{ errorTotal() }} errores.
+                      </p>
+                      <button
+                        type="button"
+                        class="btn btn--secondary"
+                        [disabled]="errorsLoading()"
+                        (click)="loadMoreErrors(source)"
+                      >
+                        {{ errorsLoading() ? 'Cargando…' : 'Cargar más' }}
+                      </button>
+                    </div>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
 }
