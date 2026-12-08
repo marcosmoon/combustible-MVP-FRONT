@@ -6,6 +6,10 @@ export const STATIONS_AND_PRICES_ROUTES: Routes = [
     loadComponent: () => import('./stations/station-list/station-list').then((m) => m.StationList),
   },
   {
+    path: 'stations/new',
+    loadComponent: () => import('./stations/station-form/station-form').then((m) => m.StationForm),
+  },
+  {
     path: 'stations/:id',
     loadComponent: () =>
       import('./stations/station-detail/station-detail').then((m) => m.StationDetail),

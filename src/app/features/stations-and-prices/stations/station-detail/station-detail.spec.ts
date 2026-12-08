@@ -30,6 +30,11 @@ describe('StationDetail', () => {
           name: 'ESTACION UNO',
           latitude: 20,
           longitude: -99,
+          stateId: 'st-hgo',
+          stateName: 'Hidalgo',
+          municipalityId: 'm-pach',
+          municipalityName: 'Pachuca de Soto',
+          zoneName: 'Hidalgo',
           origin: 'Cne',
         }),
       priceHistory: () =>
@@ -67,6 +72,8 @@ describe('StationDetail', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.textContent).toContain('ESTACION UNO');
+    expect(element.textContent).toContain('Hidalgo');
+    expect(element.textContent).toContain('Pachuca de Soto');
     expect(element.querySelector('tbody')?.textContent).toContain('$22.95');
 
     const input = element.querySelector('input[type=date]') as HTMLInputElement;

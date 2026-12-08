@@ -42,8 +42,3 @@ export interface VehicleModelRequest {
   combinedKmPerLiter: number;
   tankLiters: number;
 }
-
-export interface ApiValidationProblem {
-  detail?: string;
-  errors?: Record<string, string[]>;
-}

@@ -14,12 +14,20 @@
       <dd>{{ current.placeId ?? '—' }}</dd>
       <dt>Ubicación (lat, lon)</dt>
       <dd>
-        @if (current.latitude === null) {
+        @if (current.latitude === null || current.longitude === null) {
           —
         } @else {
           {{ current.latitude }}, {{ current.longitude }}
         }
       </dd>
+      <dt>Estado</dt>
+      <dd>{{ current.stateName ?? '—' }}</dd>
+      <dt>Municipio</dt>
+      <dd>{{ current.municipalityName ?? '—' }}</dd>
+      <dt>Zona</dt>
+      <dd>{{ current.zoneName ?? 'Sin zona' }}</dd>
+      <dt>Origen</dt>
+      <dd>{{ originLabels[current.origin] }}</dd>
     </dl>
   }
 

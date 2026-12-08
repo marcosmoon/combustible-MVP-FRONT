@@ -1,0 +1,73 @@
+<app-page-header title="Nueva estación" />
+
+@if (loadFailed()) {
+  <app-api-error-notice message="No se pudieron cargar las entidades federativas." />
+} @else {
+  <form class="station-form" novalidate (submit)="onSubmit($event)">
+    @if (saveError(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Nombre"
+      fieldId="station-name"
+      [field]="form.name"
+      [serverErrors]="errorsFor('name')"
+    >
+      <input id="station-name" type="text" [formField]="form.name" />
+    </app-form-field>
+
+    <app-form-field
+      label="Entidad federativa"
+      fieldId="station-state"
+      [field]="form.stateId"
+      [serverErrors]="errorsFor('stateId')"
+    >
+      <select id="station-state" [formField]="form.stateId">
+        <option value="">Selecciona…</option>
+        @if (states.hasValue()) {
+          @for (state of states.value(); track state.id) {
+            <option [value]="state.id">{{ state.name }}</option>
+          }
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field
+      label="Permiso"
+      fieldId="station-permit"
+      [field]="form.creId"
+      hint="Opcional."
+      [serverErrors]="errorsFor('creId')"
+    >
+      <input id="station-permit" type="text" [formField]="form.creId" />
+    </app-form-field>
+
+    <app-form-field
+      label="Latitud"
+      fieldId="station-latitude"
+      [field]="form.latitude"
+      hint="Opcional; si la capturas, captura también la longitud."
+      [serverErrors]="errorsFor('latitude')"
+    >
+      <input id="station-latitude" type="number" step="any" [formField]="form.latitude" />
+    </app-form-field>
+
+    <app-form-field
+      label="Longitud"
+      fieldId="station-longitude"
+      [field]="form.longitude"
+      hint="Opcional; si la capturas, captura también la latitud."
+      [serverErrors]="errorsFor('longitude')"
+    >
+      <input id="station-longitude" type="number" step="any" [formField]="form.longitude" />
+    </app-form-field>
+
+    <p class="hint">La zona de una estación manual es su entidad federativa.</p>
+
+    <div class="station-form__actions">
+      <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+      <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+    </div>
+  </form>
+}
