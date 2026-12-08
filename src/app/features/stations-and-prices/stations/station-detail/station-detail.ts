@@ -7,7 +7,7 @@ import { DataTable } from '../../../../shared/ui/data-table/data-table';
 import { TableColumn } from '../../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../../shared/ui/pagination/pagination';
-import { FuelPrice, Paged, PriceHistoryQuery } from '../station.model';
+import { FuelPrice, Paged, PriceHistoryQuery, STATION_ORIGIN_LABELS } from '../station.model';
 import { StationsService } from '../stations.service';
 
 const PAGE_SIZE = 20;
@@ -22,6 +22,7 @@ export class StationDetail {
   private readonly service = inject(StationsService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
+  protected readonly originLabels = STATION_ORIGIN_LABELS;
   protected readonly fuelTypeId = signal('');
   protected readonly page = signal(1);
   protected readonly date = signal('');

@@ -6,6 +6,7 @@ import {
   FuelPriceAtDate,
   FuelStation,
   FuelType,
+  ManualStationRequest,
   Paged,
   PriceHistoryQuery,
   StationQuery,
@@ -22,11 +23,18 @@ export class StationsService {
     if (query.search) {
       params = params.set('search', query.search);
     }
+    if (query.withoutZone) {
+      params = params.set('withoutZone', true);
+    }
     return this.http.get<Paged<FuelStation>>(BASE_URL, { params });
   }
 
   get(id: string): Observable<FuelStation> {
     return this.http.get<FuelStation>(`${BASE_URL}/${id}`);
+  }
+
+  create(request: ManualStationRequest): Observable<FuelStation> {
+    return this.http.post<FuelStation>(BASE_URL, request);
   }
 
   fuelTypes(): Observable<FuelType[]> {

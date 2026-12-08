@@ -1,14 +1,22 @@
-<app-page-header title="Estaciones" />
+<app-page-header title="Estaciones">
+  <a actions class="btn" routerLink="/stations-and-prices/stations/new">Nueva estación</a>
+</app-page-header>
 
 <form class="filters" (submit)="$event.preventDefault()">
-  <label for="station-search">Buscar</label>
-  <input
-    #searchBox
-    id="station-search"
-    type="search"
-    placeholder="Nombre, permiso o place_id"
-    (input)="onSearchInput(searchBox.value)"
-  />
+  <div class="filters__field">
+    <label for="station-search">Buscar</label>
+    <input
+      #searchBox
+      id="station-search"
+      type="search"
+      placeholder="Nombre, permiso o place_id"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+  <label class="filters__check">
+    <input #withoutZoneBox type="checkbox" (change)="onWithoutZoneChange(withoutZoneBox.checked)" />
+    Solo sin zona
+  </label>
 </form>
 
 @if (failed()) {
@@ -21,7 +29,7 @@
     [rows]="items()"
     [loading]="stations.isLoading()"
     [trackBy]="trackById"
-    emptyText="No hay estaciones. Sincroniza CNE en Fuentes externas."
+    [emptyText]="emptyText()"
     (action)="onAction($event)"
   />
   <app-pagination

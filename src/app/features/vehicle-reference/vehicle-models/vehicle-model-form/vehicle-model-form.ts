@@ -5,16 +5,12 @@ import { FormField, disabled, form, required, submit, validate } from '@angular/
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../../shared/api-error-notice/api-error-notice';
+import { ApiValidationProblem } from '../../../../shared/api-error-notice/api-validation-problem';
 import { FormFieldWrapper } from '../../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { CatalogItem } from '../../conuee-catalog.model';
 import { ConueeCatalogPicker } from '../conuee-catalog-picker/conuee-catalog-picker';
-import {
-  ApiValidationProblem,
-  VehicleModel,
-  VehicleModelOrigin,
-  VehicleModelRequest,
-} from '../vehicle-model.model';
+import { VehicleModel, VehicleModelOrigin, VehicleModelRequest } from '../vehicle-model.model';
 import { VehicleModelsService } from '../vehicle-models.service';
 
 interface VehicleModelFormValue {
