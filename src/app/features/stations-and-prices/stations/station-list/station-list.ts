@@ -60,7 +60,8 @@ export class StationList {
     {
       id: 'location',
       header: 'Ubicación (lat, lon)',
-      value: (station) => `${station.latitude}, ${station.longitude}`,
+      value: (station) =>
+        station.latitude === null ? null : `${station.latitude}, ${station.longitude}`,
     },
   ];
   protected readonly actions: TableAction<FuelStation>[] = [{ id: 'prices', label: 'Ver precios' }];

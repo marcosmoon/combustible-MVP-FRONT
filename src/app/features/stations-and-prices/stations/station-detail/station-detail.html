@@ -13,7 +13,13 @@
       <dt>place_id</dt>
       <dd>{{ current.placeId ?? '—' }}</dd>
       <dt>Ubicación (lat, lon)</dt>
-      <dd>{{ current.latitude }}, {{ current.longitude }}</dd>
+      <dd>
+        @if (current.latitude === null) {
+          —
+        } @else {
+          {{ current.latitude }}, {{ current.longitude }}
+        }
+      </dd>
     </dl>
   }
 

@@ -38,6 +38,21 @@ describe('StationList', () => {
     expect(navigate).toHaveBeenCalledWith(['/stations-and-prices/stations', 's1']);
   });
 
+  it('shows a dash for a station without coordinates', async () => {
+    const element = await setup({
+      list: () =>
+        of({
+          items: [{ ...station, latitude: null, longitude: null }],
+          page: 1,
+          pageSize: 20,
+          total: 1,
+        }),
+    });
+
+    expect(element.querySelector('tbody')?.textContent).toContain('—');
+    expect(element.querySelector('tbody')?.textContent).not.toContain('null');
+  });
+
   it('shows the error notice when the API fails', async () => {
     const element = await setup({ list: () => throwError(() => new Error('boom')) });
 
