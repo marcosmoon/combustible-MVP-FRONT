@@ -64,4 +64,30 @@ describe('ClientsService', () => {
     expect(request.request.body).toEqual(body);
     request.flush({});
   });
+
+  it('lists the users of a client', () => {
+    service.listUsers('c1').subscribe();
+
+    const request = http.expectOne('/api/clients/c1/users');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+  });
+
+  it('creates a user of a client', () => {
+    const body = { email: 'ana@prueba.mx', firstName: 'Ana', lastName: 'López' };
+
+    service.createUser('c1', body).subscribe();
+
+    const request = http.expectOne((r) => r.url === '/api/clients/c1/users' && r.method === 'POST');
+    expect(request.request.body).toEqual(body);
+    request.flush({});
+  });
+
+  it('removes a user of a client', () => {
+    service.removeUser('c1', 'u1').subscribe();
+
+    const request = http.expectOne('/api/clients/c1/users/u1');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
 });

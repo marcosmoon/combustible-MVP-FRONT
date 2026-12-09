@@ -1,0 +1,105 @@
+<app-page-header [title]="title()">
+  <a actions class="btn btn--secondary" routerLink="/clients">Volver a clientes</a>
+</app-page-header>
+
+<section class="client-users__section" aria-labelledby="new-user-title">
+  <h2 id="new-user-title" class="client-users__subtitle">Dar de alta usuario</h2>
+
+  @if (created(); as user) {
+    <div class="notice client-users__created" role="status">
+      <p>
+        Se dio de alta a <strong>{{ user.name }}</strong> ({{ user.email }}). Comparte esta
+        contraseña temporal; <strong>solo se muestra una vez</strong> y Keycloak pedirá cambiarla en
+        el primer inicio de sesión.
+      </p>
+      <p class="client-users__password">
+        <code>{{ user.temporaryPassword }}</code>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          (click)="copyPassword(user.temporaryPassword)"
+        >
+          {{ copied() ? 'Copiada' : 'Copiar' }}
+        </button>
+        <button type="button" class="btn btn--secondary" (click)="dismissCreated()">
+          Ya la compartí
+        </button>
+      </p>
+    </div>
+  }
+
+  <form class="client-users__form" novalidate (submit)="onSubmit($event)">
+    @if (createError(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Correo"
+      fieldId="user-email"
+      [field]="form.email"
+      hint="Será el usuario para iniciar sesión. Puede ser un correo ficticio."
+      [serverErrors]="errorsFor('email')"
+    >
+      <input id="user-email" type="email" autocomplete="off" [formField]="form.email" />
+    </app-form-field>
+
+    <app-form-field
+      label="Nombre"
+      fieldId="user-first-name"
+      [field]="form.firstName"
+      [serverErrors]="errorsFor('firstName')"
+    >
+      <input id="user-first-name" type="text" autocomplete="off" [formField]="form.firstName" />
+    </app-form-field>
+
+    <app-form-field
+      label="Apellidos"
+      fieldId="user-last-name"
+      [field]="form.lastName"
+      [serverErrors]="errorsFor('lastName')"
+    >
+      <input id="user-last-name" type="text" autocomplete="off" [formField]="form.lastName" />
+    </app-form-field>
+
+    <div>
+      <button type="submit" class="btn" [disabled]="form().submitting()">Dar de alta</button>
+    </div>
+  </form>
+</section>
+
+<section class="client-users__section" aria-labelledby="users-title">
+  <h2 id="users-title" class="client-users__subtitle">Usuarios con acceso</h2>
+
+  @if (removeError(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+
+  @if (usersFailed()) {
+    <app-api-error-notice message="No se pudieron cargar los usuarios del cliente." />
+  } @else {
+    <app-data-table
+      caption="Usuarios con acceso"
+      [columns]="columns"
+      [actions]="actions"
+      [rows]="users.hasValue() ? users.value() : []"
+      [loading]="users.isLoading()"
+      [trackBy]="trackById"
+      emptyText="Este cliente aún no tiene usuarios."
+      (action)="onAction($event)"
+    />
+  }
+</section>
+
+<app-confirm-dialog
+  title="Quitar acceso"
+  [message]="
+    '¿Quitar el acceso de ' +
+    (toRemove()?.name ?? '') +
+    '? Su usuario se deshabilitará en Keycloak y ya no podrá iniciar sesión.'
+  "
+  confirmLabel="Quitar acceso"
+  [open]="toRemove() !== null"
+  [busy]="removing()"
+  (confirmed)="confirmRemove()"
+  (cancelled)="toRemove.set(null)"
+/>

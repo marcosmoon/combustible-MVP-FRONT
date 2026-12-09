@@ -49,6 +49,18 @@ describe('ClientList', () => {
     expect(navigate).toHaveBeenCalledWith(['/clients', 'c1', 'settings']);
   });
 
+  it('navigates to the users of the chosen client', async () => {
+    const { fixture, el, navigate } = setup(() => of([client]));
+    await fixture.whenStable();
+
+    const button = Array.from(el.querySelectorAll('button')).find(
+      (item) => item.textContent?.trim() === 'Usuarios',
+    );
+    button?.click();
+
+    expect(navigate).toHaveBeenCalledWith(['/clients', 'c1', 'users']);
+  });
+
   it('explains that there are no activated clients', async () => {
     const { fixture, el } = setup(() => of([]));
     await fixture.whenStable();

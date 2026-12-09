@@ -20,3 +20,25 @@ export interface UpdateClientSettingsRequest {
   priceTolerancePercent: number | null;
   defaultKmPerDay: number | null;
 }
+
+export interface CompanyUser {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface CreateCompanyUserRequest {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+/** `temporaryPassword` is returned only once; it is never stored. */
+export interface CreatedCompanyUser {
+  id: string;
+  email: string;
+  name: string;
+  temporaryPassword: string;
+}

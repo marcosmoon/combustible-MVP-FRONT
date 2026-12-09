@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { provideFakeSession } from '../../core/auth/session.testing';
 import { Sidebar } from './sidebar';
 
 @Component({ template: '' })
 class Dummy {}
 
 describe('Sidebar', () => {
-  async function setup() {
+  async function setup(superadmin = true) {
     TestBed.configureTestingModule({
       imports: [Sidebar],
       providers: [
@@ -17,6 +18,7 @@ describe('Sidebar', () => {
           { path: 'external-sources', component: Dummy },
           { path: 'rules', component: Dummy },
         ]),
+        provideFakeSession({ superadmin }),
       ],
     });
     const fixture = TestBed.createComponent(Sidebar);
@@ -37,6 +39,13 @@ describe('Sidebar', () => {
       'Clientes',
       'Reglas',
     ]);
+  });
+
+  it('hides superadmin-only links from a dispatcher', async () => {
+    const { el } = await setup(false);
+    const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
+    expect(links).not.toContain('Clientes');
+    expect(links).toContain('Reglas');
   });
 
   it('marks the link of the current route as active', async () => {

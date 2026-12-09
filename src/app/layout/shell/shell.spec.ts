@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { ClientsService } from '../../features/clients/clients.service';
+import { provideFakeSession } from '../../core/auth/session.testing';
 import { Shell } from './shell';
 
 function mockMatchMedia(matches: boolean): void {
@@ -22,7 +23,11 @@ describe('Shell', () => {
     mockMatchMedia(mobile);
     TestBed.configureTestingModule({
       imports: [Shell],
-      providers: [provideRouter([]), { provide: ClientsService, useValue: { list: () => of([]) } }],
+      providers: [
+        provideRouter([]),
+        { provide: ClientsService, useValue: { list: () => of([]) } },
+        provideFakeSession(),
+      ],
     });
     const fixture = TestBed.createComponent(Shell);
     await fixture.whenStable();

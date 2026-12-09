@@ -1,10 +1,13 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { SessionService } from '../../core/auth/session.service';
 
 export interface NavItem {
   label: string;
   route: string;
   icon?: string;
+  /** Hidden for dispatchers. Fine-grained permissions come in a later slice. */
+  superadminOnly?: boolean;
 }
 
 export interface NavSection {
@@ -30,7 +33,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Administración',
     items: [
-      { label: 'Clientes', route: '/clients' },
+      { label: 'Clientes', route: '/clients', superadminOnly: true },
       { label: 'Reglas', route: '/rules' },
     ],
   },
@@ -45,5 +48,11 @@ export const NAV_SECTIONS: NavSection[] = [
 export class Sidebar {
   readonly open = input(false);
   readonly navigated = output();
-  protected readonly sections = NAV_SECTIONS;
+  private readonly session = inject(SessionService);
+  protected readonly sections = computed(() =>
+    NAV_SECTIONS.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !item.superadminOnly || this.session.isSuperadmin()),
+    })).filter((section) => section.items.length > 0),
+  );
 }
