@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ClientSettings } from '../../shared/models/client-settings.model';
 import {
   ActivateClientRequest,
   AvailableCompany,
   Client,
-  ClientSettings,
   UpdateClientSettingsRequest,
 } from './client.model';
 
