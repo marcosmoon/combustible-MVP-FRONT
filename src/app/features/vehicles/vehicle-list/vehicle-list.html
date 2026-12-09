@@ -18,6 +18,9 @@
 @if (failed()) {
   <app-api-error-notice />
 } @else {
+  @if (statusError(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
   <app-data-table
     caption="Vehículos"
     [columns]="columns"
@@ -36,3 +39,17 @@
     (pageChange)="page.set($event)"
   />
 }
+
+<app-confirm-dialog
+  [open]="confirming() !== null"
+  title="Dar de baja vehículo"
+  [message]="
+    'El vehículo ' +
+    (confirming()?.plate ?? '') +
+    ' dejará de evaluarse en los controles. Sus cargas anteriores se conservan.'
+  "
+  confirmLabel="Dar de baja"
+  [busy]="savingStatus()"
+  (confirmed)="confirmDeactivate()"
+  (cancelled)="cancelDeactivate()"
+/>

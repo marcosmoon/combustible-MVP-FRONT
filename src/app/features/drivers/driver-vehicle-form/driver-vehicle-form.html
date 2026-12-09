@@ -24,7 +24,7 @@
       label="Vehículo habitual"
       fieldId="driver-vehicle"
       [field]="form.vehicleId"
-      hint="Las cargas con la tarjeta del conductor se asocian a este vehículo."
+      [hint]="vehicleHint()"
       [serverErrors]="errorsFor('vehicleId')"
     >
       <select id="driver-vehicle" [formField]="form.vehicleId">
@@ -36,7 +36,9 @@
     </app-form-field>
 
     <div class="vehicle-form__actions">
-      <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+      <button type="submit" class="btn" [disabled]="form().submitting() || saveBlocked()">
+        Guardar
+      </button>
       <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
     </div>
   </form>

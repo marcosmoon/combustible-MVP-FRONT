@@ -87,6 +87,26 @@ describe('DriverVehicleForm', () => {
     expect(select.selectedOptions[0].textContent).toContain('OLD-999');
   });
 
+  it('flags a deactivated current vehicle and blocks saving it unchanged', async () => {
+    const { fixture, el } = setup({ ...DRIVER, vehicleId: 'v3', vehiclePlate: 'OFF-000' });
+    await fixture.whenStable();
+
+    const select = el.querySelector<HTMLSelectElement>('#driver-vehicle')!;
+    expect(select.value).toBe('v3');
+    expect(select.selectedOptions[0].textContent).toContain('OFF-000 (actual, de baja)');
+    expect(el.querySelector('.hint')?.textContent).toContain('está dado de baja');
+
+    const save = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(save.disabled).toBe(true);
+
+    select.value = 'v2';
+    select.dispatchEvent(new Event('input'));
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(save.disabled).toBe(false);
+  });
+
   it('saves the chosen vehicle and goes back to the list', async () => {
     const { fixture, el, drivers } = setup();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

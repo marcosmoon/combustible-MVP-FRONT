@@ -47,21 +47,33 @@ export class DriverVehicleForm {
   protected readonly driver = computed<Driver | null>(() =>
     this.driverResource.hasValue() ? this.driverResource.value() : null,
   );
-  /** Active vehicles, plus the current one so the select never hides what is saved. */
+  private readonly vehicles = computed<Vehicle[]>(() =>
+    this.vehiclesResource.hasValue() ? this.vehiclesResource.value().items : [],
+  );
+  protected readonly currentIsInactive = computed(() => {
+    const currentId = this.driver()?.vehicleId;
+    return currentId != null && this.vehicles().some((v) => v.id === currentId && !v.active);
+  });
+  /** Active vehicles, plus the current one (flagged if deactivated) so the select never hides what is saved. */
   protected readonly options = computed<VehicleOption[]>(() => {
-    const items = this.vehiclesResource.hasValue() ? this.vehiclesResource.value().items : [];
-    const options = items
+    const options = this.vehicles()
       .filter((vehicle) => vehicle.active)
       .map((vehicle) => ({ id: vehicle.id, label: this.label(vehicle) }));
     const current = this.driver();
     if (current?.vehicleId && !options.some((option) => option.id === current.vehicleId)) {
+      const suffix = this.currentIsInactive() ? ' (actual, de baja)' : ' (actual)';
       options.unshift({
         id: current.vehicleId,
-        label: `${current.vehiclePlate ?? 'Vehículo actual'} (actual)`,
+        label: `${current.vehiclePlate ?? 'Vehículo actual'}${suffix}`,
       });
     }
     return options;
   });
+  protected readonly vehicleHint = computed(() =>
+    this.currentIsInactive()
+      ? 'El vehículo habitual actual está dado de baja. Elige otro vehículo o "Sin vehículo habitual" para poder guardar.'
+      : 'Las cargas con la tarjeta del conductor se asocian a este vehículo.',
+  );
   protected readonly loadFailed = computed(
     () => this.driverResource.error() !== undefined || this.vehiclesResource.error() !== undefined,
   );
@@ -73,6 +85,9 @@ export class DriverVehicleForm {
     computation: (driver) => ({ vehicleId: driver?.vehicleId ?? '' }),
   });
   protected readonly form = form(this.value);
+  protected readonly saveBlocked = computed(
+    () => this.currentIsInactive() && this.value().vehicleId === this.driver()?.vehicleId,
+  );
 
   protected label(vehicle: Vehicle): string {
     return `${vehicle.plate} — ${vehicle.brand} ${vehicle.model} ${vehicle.year}`;
