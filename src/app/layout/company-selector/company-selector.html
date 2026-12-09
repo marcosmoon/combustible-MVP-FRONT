@@ -9,9 +9,11 @@
       [disabled]="companies.isLoading()"
       (change)="onChange($event)"
     >
-      <option value="">Selecciona una empresa</option>
+      <option value="" [selected]="selectedId() === null">Selecciona una empresa</option>
       @for (company of companies.hasValue() ? companies.value() : []; track company.id) {
-        <option [value]="company.id">{{ company.name }}</option>
+        <option [value]="company.id" [selected]="company.id === selectedId()">
+          {{ company.name }}
+        </option>
       }
     </select>
   </div>
