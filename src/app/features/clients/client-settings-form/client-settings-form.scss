@@ -1,0 +1,11 @@
+.client-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 28rem;
+}
+
+.client-settings__actions {
+  display: flex;
+  gap: var(--space-3);
+}

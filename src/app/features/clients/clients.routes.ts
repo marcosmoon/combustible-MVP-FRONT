@@ -9,4 +9,9 @@ export const CLIENTS_ROUTES: Routes = [
     path: 'new',
     loadComponent: () => import('./client-activate/client-activate').then((m) => m.ClientActivate),
   },
+  {
+    path: ':id/settings',
+    loadComponent: () =>
+      import('./client-settings-form/client-settings-form').then((m) => m.ClientSettingsForm),
+  },
 ];
