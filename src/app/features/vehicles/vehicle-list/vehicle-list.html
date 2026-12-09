@@ -1,0 +1,38 @@
+<app-page-header title="Vehículos">
+  <a actions class="btn" routerLink="/vehicles/new">Nuevo vehículo</a>
+</app-page-header>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-search">Buscar</label>
+    <input
+      #searchBox
+      id="filter-search"
+      type="search"
+      placeholder="Placa, marca o modelo"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+</form>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Vehículos"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="vehicles.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay vehículos registrados."
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="vehicles.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}

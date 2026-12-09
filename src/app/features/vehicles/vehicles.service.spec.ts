@@ -1,0 +1,56 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { VehiclesService } from './vehicles.service';
+
+describe('VehiclesService', () => {
+  let http: HttpTestingController;
+  let service: VehiclesService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    service = TestBed.inject(VehiclesService);
+  });
+
+  afterEach(() => http.verify());
+
+  it('sends only defined list params', () => {
+    service.list({ page: 1, pageSize: 20 }).subscribe();
+    const bare = http.expectOne((r) => r.url === '/api/vehicles');
+    expect(bare.request.params.keys().sort()).toEqual(['page', 'pageSize']);
+    bare.flush({ items: [], page: 1, pageSize: 20, total: 0 });
+
+    service.list({ search: 'abc', page: 2, pageSize: 20 }).subscribe();
+    const full = http.expectOne((r) => r.url === '/api/vehicles');
+    expect(full.request.params.get('search')).toBe('abc');
+    full.flush({ items: [], page: 2, pageSize: 20, total: 0 });
+  });
+
+  it('requests GET /api/vehicles/{id}', () => {
+    service.get('v1').subscribe();
+    const req = http.expectOne('/api/vehicles/v1');
+    expect(req.request.method).toBe('GET');
+    req.flush({});
+  });
+
+  it('posts the create body', () => {
+    const body = { plate: 'ABC-123', vehicleModelId: 'm1' };
+    service.create(body).subscribe();
+    const req = http.expectOne('/api/vehicles');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(body);
+    req.flush({});
+  });
+
+  it('puts the update body', () => {
+    const body = { tankLiters: 55, combinedKmPerLiter: 12.5 };
+    service.update('v1', body).subscribe();
+    const req = http.expectOne('/api/vehicles/v1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(body);
+    req.flush({});
+  });
+});

@@ -1,0 +1,94 @@
+<app-page-header [title]="isEdit ? 'Editar vehículo' : 'Nuevo vehículo'" />
+
+@if (loadFailed()) {
+  <app-api-error-notice />
+} @else if (isEdit && existing.isLoading()) {
+  <p class="loading" role="status">Cargando…</p>
+} @else {
+  @if (isEdit) {
+    @if (existingVehicle(); as vehicle) {
+      <section class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="summary__title">Datos del vehículo</h2>
+        <dl class="summary__list">
+          <dt>Placa</dt>
+          <dd>{{ vehicle.plate }}</dd>
+          <dt>Vehículo</dt>
+          <dd>{{ vehicle.brand }} {{ vehicle.model }} {{ vehicle.year }}</dd>
+          <dt>Combustible</dt>
+          <dd>{{ vehicle.fuelTypeName }}</dd>
+        </dl>
+        <p class="hint">El modelo y el combustible no se editan en el vehículo.</p>
+      </section>
+    }
+  } @else if (picked(); as model) {
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title" class="summary__title">Modelo elegido</h2>
+      <dl class="summary__list">
+        <dt>Marca</dt>
+        <dd>{{ model.brand }}</dd>
+        <dt>Modelo</dt>
+        <dd>{{ model.model }}</dd>
+        <dt>Año</dt>
+        <dd>{{ model.year }}</dd>
+        <dt>Combustible</dt>
+        <dd>{{ model.fuelTypeName }}</dd>
+        <dt>Tanque (L)</dt>
+        <dd>{{ model.tankLiters | number: '1.2-2' }} L</dd>
+        <dt>Rendimiento combinado (km/l)</dt>
+        <dd>{{ model.combinedKmPerLiter | number: '1.2-2' }}</dd>
+      </dl>
+      <p class="hint">
+        El tanque y el rendimiento se copian del modelo; después podrás ajustarlos en el vehículo.
+      </p>
+      <button type="button" class="btn btn--secondary" (click)="clearPick()">Cambiar modelo</button>
+    </section>
+  } @else {
+    <app-vehicle-model-picker (picked)="onPick($event)" />
+  }
+
+  @if (isEdit ? existingVehicle() : picked()) {
+    <form class="vehicle-form" novalidate (submit)="onSubmit($event)">
+      @if (saveError(); as message) {
+        <app-api-error-notice [message]="message" />
+      }
+
+      @if (!isEdit) {
+        <app-form-field
+          label="Placa"
+          fieldId="vh-plate"
+          [field]="form.plate"
+          [serverErrors]="errorsFor('plate')"
+        >
+          <input id="vh-plate" type="text" placeholder="ABC-123" [formField]="form.plate" />
+        </app-form-field>
+      }
+
+      @if (isEdit && existingVehicle(); as vehicle) {
+        <app-form-field
+          label="Tanque (L)"
+          fieldId="vh-tank"
+          [field]="form.tankLiters"
+          [hint]="sourceHint(vehicle.tankSource)"
+          [serverErrors]="errorsFor('tankLiters')"
+        >
+          <input id="vh-tank" type="number" step="any" [formField]="form.tankLiters" />
+        </app-form-field>
+
+        <app-form-field
+          label="Rendimiento combinado (km/l)"
+          fieldId="vh-km"
+          [field]="form.combinedKmPerLiter"
+          [hint]="sourceHint(vehicle.performanceSource)"
+          [serverErrors]="errorsFor('combinedKmPerLiter')"
+        >
+          <input id="vh-km" type="number" step="any" [formField]="form.combinedKmPerLiter" />
+        </app-form-field>
+      }
+
+      <div class="vehicle-form__actions">
+        <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+        <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+      </div>
+    </form>
+  }
+}

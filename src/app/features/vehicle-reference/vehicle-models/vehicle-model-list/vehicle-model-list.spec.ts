@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
-import { PagedResponse } from '../../conuee-catalog.model';
+import { PagedResponse } from '../../../../shared/models/paged-response';
 import { VehicleModel, VehicleModelQuery } from '../vehicle-model.model';
 import { VehicleModelsService } from '../vehicle-models.service';
 import { VehicleModelList } from './vehicle-model-list';

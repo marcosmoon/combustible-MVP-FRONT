@@ -27,6 +27,10 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: 'Flota',
+    items: [{ label: 'Vehículos', route: '/vehicles' }],
+  },
+  {
     title: 'Fuentes',
     items: [{ label: 'Fuentes externas', route: '/external-sources' }],
   },
