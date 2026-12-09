@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { SessionService } from '../../core/auth/session.service';
 import { CompanySelector } from '../company-selector/company-selector';
 
 @Component({
@@ -10,4 +11,9 @@ import { CompanySelector } from '../company-selector/company-selector';
 export class Header {
   readonly menuOpen = input(false);
   readonly menuToggle = output();
+  protected readonly session = inject(SessionService);
+
+  protected logout(): void {
+    void this.session.logout();
+  }
 }

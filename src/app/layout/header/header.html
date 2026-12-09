@@ -13,6 +13,10 @@
     <span class="header__subtitle">Control de cargas</span>
   </div>
   <div class="header__actions">
-    <app-company-selector />
+    @if (session.isSuperadmin()) {
+      <app-company-selector />
+    }
+    <span class="header__user">{{ session.displayName() }}</span>
+    <button type="button" class="btn btn--secondary" (click)="logout()">Cerrar sesión</button>
   </div>
 </header>

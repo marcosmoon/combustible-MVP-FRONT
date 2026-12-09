@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { superadminGuard } from './core/auth/superadmin.guard';
 
 export const routes: Routes = [
   {
     path: 'clients',
+    canActivate: [superadminGuard],
     loadChildren: () => import('./features/clients/clients.routes').then((m) => m.CLIENTS_ROUTES),
   },
   {

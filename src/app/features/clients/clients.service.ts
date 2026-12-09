@@ -6,6 +6,9 @@ import {
   ActivateClientRequest,
   AvailableCompany,
   Client,
+  CompanyUser,
+  CreateCompanyUserRequest,
+  CreatedCompanyUser,
   UpdateClientSettingsRequest,
 } from './client.model';
 
@@ -36,5 +39,17 @@ export class ClientsService {
     request: UpdateClientSettingsRequest,
   ): Observable<ClientSettings> {
     return this.http.put<ClientSettings>(`${BASE_URL}/${clientId}/settings`, request);
+  }
+
+  listUsers(clientId: string): Observable<CompanyUser[]> {
+    return this.http.get<CompanyUser[]>(`${BASE_URL}/${clientId}/users`);
+  }
+
+  createUser(clientId: string, request: CreateCompanyUserRequest): Observable<CreatedCompanyUser> {
+    return this.http.post<CreatedCompanyUser>(`${BASE_URL}/${clientId}/users`, request);
+  }
+
+  removeUser(clientId: string, userId: string): Observable<void> {
+    return this.http.delete<void>(`${BASE_URL}/${clientId}/users/${userId}`);
   }
 }

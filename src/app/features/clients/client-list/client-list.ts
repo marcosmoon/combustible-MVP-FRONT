@@ -33,13 +33,14 @@ export class ClientList {
     },
   ];
   protected readonly actions: TableAction<Client>[] = [
+    { id: 'users', label: 'Usuarios', variant: 'secondary' },
     { id: 'settings', label: 'Editar parámetros' },
   ];
   protected readonly trackById = (client: Client): string => client.id;
 
   protected onAction(event: TableActionEvent<Client>): void {
-    if (event.actionId === 'settings') {
-      void this.router.navigate(['/clients', event.row.id, 'settings']);
+    if (event.actionId === 'settings' || event.actionId === 'users') {
+      void this.router.navigate(['/clients', event.row.id, event.actionId]);
     }
   }
 }

@@ -1,5 +1,5 @@
 <nav id="sidebar-nav" class="sidebar" [class.sidebar--open]="open()" aria-label="Principal">
-  @for (section of sections; track section.title) {
+  @for (section of sections(); track section.title) {
     <h2 class="sidebar__title">{{ section.title }}</h2>
     <ul class="sidebar__list">
       @for (item of section.items; track item.route) {

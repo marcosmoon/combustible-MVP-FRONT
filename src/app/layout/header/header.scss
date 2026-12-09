@@ -26,7 +26,14 @@
 }
 
 .header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-left: auto;
+}
+
+.header__user {
+  font-size: 0.875rem;
 }
 
 .header__menu {
@@ -42,7 +49,8 @@
     display: inline-block;
   }
 
-  .header__subtitle {
+  .header__subtitle,
+  .header__user {
     display: none;
   }
 }

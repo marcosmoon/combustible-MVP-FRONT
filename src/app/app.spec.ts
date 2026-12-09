@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { App } from './app';
+import { provideFakeSession } from './core/auth/session.testing';
 import { ClientsService } from './features/clients/clients.service';
 
 describe('App', () => {
@@ -16,7 +17,11 @@ describe('App', () => {
     );
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), { provide: ClientsService, useValue: { list: () => of([]) } }],
+      providers: [
+        provideRouter([]),
+        { provide: ClientsService, useValue: { list: () => of([]) } },
+        provideFakeSession(),
+      ],
     }).compileComponents();
   });
 
