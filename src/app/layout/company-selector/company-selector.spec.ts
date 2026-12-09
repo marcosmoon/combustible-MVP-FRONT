@@ -62,6 +62,7 @@ describe('CompanySelector', () => {
     await fixture.whenStable();
 
     expect(selectedCompany.companyId()).toBe('c2');
+    expect(selectedCompany.companyName()).toBe('Empresa B');
   });
 
   it('shows an error when the companies cannot be loaded', async () => {

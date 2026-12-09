@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { DataTable } from '../../../shared/ui/data-table/data-table';
 import {
@@ -34,9 +35,17 @@ function warnings(driver: Driver): string {
 })
 export class DriverList {
   private readonly service = inject(DriversService);
+  private readonly selectedCompany = inject(SelectedCompanyService);
+  protected readonly title = computed(() => {
+    const name = this.selectedCompany.companyName();
+    return name ? `Conductores de ${name}` : 'Conductores';
+  });
   private readonly router = inject(Router);
 
-  protected readonly drivers = rxResource({ stream: () => this.service.list() });
+  protected readonly drivers = rxResource({
+    params: () => this.selectedCompany.companyId(),
+    stream: () => this.service.list(),
+  });
   protected readonly rows = computed(() => (this.drivers.hasValue() ? this.drivers.value() : []));
   protected readonly failed = computed(() => this.drivers.error() !== undefined);
 

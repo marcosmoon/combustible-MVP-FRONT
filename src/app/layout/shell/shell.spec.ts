@@ -1,9 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { SelectedCompanyService } from '../../core/selected-company/selected-company.service';
 import { of } from 'rxjs';
 import { ClientsService } from '../../features/clients/clients.service';
 import { provideFakeSession } from '../../core/auth/session.testing';
 import { Shell } from './shell';
+
+@Component({ template: '' })
+class Dummy {}
 
 function mockMatchMedia(matches: boolean): void {
   vi.stubGlobal(
@@ -43,7 +48,7 @@ describe('Shell', () => {
   it('renders header and sidebar links', async () => {
     const { el } = await setup(false);
     expect(el.textContent).toContain('Combustibles');
-    expect(el.querySelectorAll('app-sidebar a').length).toBe(10);
+    expect(el.querySelectorAll('app-sidebar a').length).toBe(7);
   });
 
   it('keeps the sidebar reachable on desktop', async () => {
@@ -88,5 +93,61 @@ describe('Shell', () => {
 
     expect(sidebar.hasAttribute('inert')).toBe(true);
     expect(el.querySelector('.shell__backdrop')).toBeNull();
+  });
+
+  describe('company scope', () => {
+    async function setupRoutes(url: string) {
+      mockMatchMedia(false);
+      TestBed.configureTestingModule({
+        imports: [Shell],
+        providers: [
+          provideRouter([
+            { path: 'drivers', component: Dummy },
+            { path: 'drivers/:id', component: Dummy },
+            { path: 'company-required', component: Dummy },
+            { path: 'external-sources', component: Dummy },
+          ]),
+          { provide: ClientsService, useValue: { list: () => of([]) } },
+          provideFakeSession(),
+        ],
+      });
+      const company = TestBed.inject(SelectedCompanyService);
+      company.select('c1', 'PEPSI');
+      const router = TestBed.inject(Router);
+      const fixture = TestBed.createComponent(Shell);
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      return { fixture, company, router };
+    }
+
+    it('goes to the notice when leaving the company on a client screen', async () => {
+      const { fixture, company, router } = await setupRoutes('/drivers/abc');
+      company.clear();
+      await fixture.whenStable();
+      expect(router.url).toBe('/company-required');
+    });
+
+    it('returns to the section list when switching company', async () => {
+      const { fixture, company, router } = await setupRoutes('/drivers/abc');
+      company.select('c2', 'OXXO');
+      await fixture.whenStable();
+      expect(router.url).toBe('/drivers');
+    });
+
+    it('tints the shell while operating as a client', async () => {
+      const { fixture, company } = await setupRoutes('/drivers');
+      const shell = (fixture.nativeElement as HTMLElement).querySelector('.shell');
+      expect(shell?.classList.contains('shell--client')).toBe(true);
+      company.clear();
+      fixture.detectChanges();
+      expect(shell?.classList.contains('shell--client')).toBe(false);
+    });
+
+    it('does not move on global screens', async () => {
+      const { fixture, company, router } = await setupRoutes('/external-sources');
+      company.clear();
+      await fixture.whenStable();
+      expect(router.url).toBe('/external-sources');
+    });
   });
 });

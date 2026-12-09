@@ -13,6 +13,13 @@
   height: 100%;
 }
 
+/* Client mode: re-tint the shared tokens (header, buttons, links, banner). */
+.shell--client {
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-soft: #d9f2ee;
+}
+
 .shell__header {
   grid-area: header;
 }

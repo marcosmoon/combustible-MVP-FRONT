@@ -18,6 +18,9 @@ export class CompanySelector {
 
   protected onChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    this.selectedCompany.select(value === '' ? null : value);
+    const company = this.companies.hasValue()
+      ? this.companies.value().find((item) => item.id === value)
+      : undefined;
+    this.selectedCompany.select(value === '' ? null : value, company?.name ?? null);
   }
 }

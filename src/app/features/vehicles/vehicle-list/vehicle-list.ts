@@ -2,6 +2,7 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { PagedResponse } from '../../../shared/models/paged-response';
 import { DataTable } from '../../../shared/ui/data-table/data-table';
@@ -26,6 +27,11 @@ const SEARCH_DEBOUNCE_MS = 300;
 })
 export class VehicleList {
   private readonly service = inject(VehiclesService);
+  private readonly selectedCompany = inject(SelectedCompanyService);
+  protected readonly title = computed(() => {
+    const name = this.selectedCompany.companyName();
+    return name ? `Vehículos de ${name}` : 'Vehículos';
+  });
   private readonly router = inject(Router);
   private readonly searchInput = new Subject<string>();
 
@@ -39,8 +45,8 @@ export class VehicleList {
   }));
 
   protected readonly vehicles = rxResource({
-    params: () => this.query(),
-    stream: ({ params }) => this.service.list(params),
+    params: () => ({ query: this.query(), companyId: this.selectedCompany.companyId() }),
+    stream: ({ params }) => this.service.list(params.query),
   });
 
   // Keeps the last successful page while the next request is loading.

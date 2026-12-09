@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { superadminGuard } from './core/auth/superadmin.guard';
+import { companyRequiredGuard } from './core/guards/company-required.guard';
 
 export const routes: Routes = [
   {
@@ -30,16 +31,24 @@ export const routes: Routes = [
   },
   {
     path: 'vehicles',
+    canActivate: [companyRequiredGuard],
     loadChildren: () =>
       import('./features/vehicles/vehicles.routes').then((m) => m.VEHICLES_ROUTES),
   },
   {
     path: 'drivers',
+    canActivate: [companyRequiredGuard],
     loadChildren: () => import('./features/drivers/drivers.routes').then((m) => m.DRIVERS_ROUTES),
   },
   {
     path: 'rules',
+    canActivate: [companyRequiredGuard],
     loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
+  },
+  {
+    path: 'company-required',
+    loadComponent: () =>
+      import('./features/company-required/company-required').then((m) => m.CompanyRequired),
   },
   { path: '', pathMatch: 'full', redirectTo: 'stations-and-prices/states' },
 ];

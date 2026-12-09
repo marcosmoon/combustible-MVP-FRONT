@@ -1,4 +1,4 @@
-<app-page-header title="Reglas" />
+<app-page-header [title]="title()" />
 
 @if (failed()) {
   <app-api-error-notice [message]="errorMessage()" />

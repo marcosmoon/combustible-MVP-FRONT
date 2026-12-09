@@ -19,6 +19,10 @@ const DEFAULT_ERROR = 'No se pudieron cargar los parámetros de la empresa.';
 export class RulesPage {
   private readonly service = inject(RulesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  protected readonly title = computed(() => {
+    const name = this.selectedCompany.companyName();
+    return name ? `Reglas de ${name}` : 'Reglas';
+  });
 
   protected readonly settings = rxResource({
     params: () => this.selectedCompany.companyId(),
