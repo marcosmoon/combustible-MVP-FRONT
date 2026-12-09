@@ -1,0 +1,23 @@
+<app-page-header title="Conductores">
+  <a actions class="btn" routerLink="/drivers/new">Marcar conductor</a>
+</app-page-header>
+
+<p class="hint">
+  Los conductores son usuarios de la corporativa; su tarjeta se lee de allá y aquí solo se asigna el
+  vehículo habitual.
+</p>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Conductores"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="rows()"
+    [loading]="drivers.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay conductores. Marca a un usuario de la corporativa como conductor."
+    (action)="onAction($event)"
+  />
+}
