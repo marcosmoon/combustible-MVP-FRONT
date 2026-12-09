@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { ClientSettings, UpdateClientSettingsRequest } from '../client.model';
+import { ClientSettings } from '../../../shared/models/client-settings.model';
+import { UpdateClientSettingsRequest } from '../client.model';
 import { ClientsService } from '../clients.service';
 import { ClientSettingsForm } from './client-settings-form';
 

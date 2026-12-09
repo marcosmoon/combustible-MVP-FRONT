@@ -1,0 +1,38 @@
+<app-page-header title="Reglas" />
+
+@if (failed()) {
+  <app-api-error-notice [message]="errorMessage()" />
+} @else if (!settings.hasValue()) {
+  <p class="loading" role="status">Cargando…</p>
+} @else if (settings.value(); as value) {
+  <section class="rules" aria-labelledby="rules-company">
+    <h2 id="rules-company" class="rules__company">{{ value.clientName }}</h2>
+    <p class="hint">
+      Con estos parámetros se evalúan las cargas de tu empresa. Solo se pueden consultar.
+    </p>
+
+    <dl class="rules__list">
+      <div class="rules__row">
+        <dt>Tolerancia de rendimiento</dt>
+        <dd>{{ value.performanceTolerancePercent | number: '1.0-2' }} %</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Tolerancia de precio</dt>
+        <dd>{{ value.priceTolerancePercent | number: '1.0-2' }} %</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Km por día por defecto</dt>
+        <dd>{{ value.defaultKmPerDay | number: '1.0-2' }} km</dd>
+      </div>
+    </dl>
+
+    @if (value.updatedAt) {
+      <p class="hint">
+        Última actualización: {{ value.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+        @if (value.updatedBy) {
+          por {{ value.updatedBy }}
+        }
+      </p>
+    }
+  </section>
+}

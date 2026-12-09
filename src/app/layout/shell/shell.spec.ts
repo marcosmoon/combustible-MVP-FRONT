@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { ClientsService } from '../../features/clients/clients.service';
 import { Shell } from './shell';
 
 function mockMatchMedia(matches: boolean): void {
@@ -18,7 +20,10 @@ describe('Shell', () => {
 
   async function setup(mobile: boolean) {
     mockMatchMedia(mobile);
-    TestBed.configureTestingModule({ imports: [Shell], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [Shell],
+      providers: [provideRouter([]), { provide: ClientsService, useValue: { list: () => of([]) } }],
+    });
     const fixture = TestBed.createComponent(Shell);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -33,7 +38,7 @@ describe('Shell', () => {
   it('renders header and sidebar links', async () => {
     const { el } = await setup(false);
     expect(el.textContent).toContain('Combustibles');
-    expect(el.querySelectorAll('app-sidebar a').length).toBe(7);
+    expect(el.querySelectorAll('app-sidebar a').length).toBe(8);
   });
 
   it('keeps the sidebar reachable on desktop', async () => {

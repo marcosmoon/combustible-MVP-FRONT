@@ -7,9 +7,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
+import { ClientSettings } from '../../../shared/models/client-settings.model';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
-import { ClientSettings } from '../client.model';
 import { ClientsService } from '../clients.service';
 
 interface ClientSettingsFormValue {

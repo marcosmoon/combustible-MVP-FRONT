@@ -1,0 +1,31 @@
+.company-selector {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.company-selector__label {
+  font-size: 0.875rem;
+}
+
+.company-selector select {
+  max-width: 12rem;
+}
+
+.company-selector__error {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 767px) {
+  .company-selector__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

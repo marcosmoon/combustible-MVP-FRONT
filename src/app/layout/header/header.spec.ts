@@ -1,9 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { ClientsService } from '../../features/clients/clients.service';
 import { Header } from './header';
 
 describe('Header', () => {
   function setup() {
-    TestBed.configureTestingModule({ imports: [Header] });
+    TestBed.configureTestingModule({
+      imports: [Header],
+      providers: [{ provide: ClientsService, useValue: { list: () => of([]) } }],
+    });
     const fixture = TestBed.createComponent(Header);
     const el = fixture.nativeElement as HTMLElement;
     return { fixture, el, button: () => el.querySelector('button') as HTMLButtonElement };

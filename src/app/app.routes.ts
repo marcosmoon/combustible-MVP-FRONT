@@ -26,5 +26,9 @@ export const routes: Routes = [
         (m) => m.VEHICLE_REFERENCE_ROUTES,
       ),
   },
+  {
+    path: 'rules',
+    loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'stations-and-prices/states' },
 ];

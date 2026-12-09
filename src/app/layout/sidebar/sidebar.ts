@@ -29,7 +29,10 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     title: 'Administración',
-    items: [{ label: 'Clientes', route: '/clients' }],
+    items: [
+      { label: 'Clientes', route: '/clients' },
+      { label: 'Reglas', route: '/rules' },
+    ],
   },
 ];
 

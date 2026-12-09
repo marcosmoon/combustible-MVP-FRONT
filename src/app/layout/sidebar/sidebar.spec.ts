@@ -15,6 +15,7 @@ describe('Sidebar', () => {
           { path: 'stations-and-prices/states', component: Dummy },
           { path: 'vehicle-reference/conuee-catalog', component: Dummy },
           { path: 'external-sources', component: Dummy },
+          { path: 'rules', component: Dummy },
         ]),
       ],
     });
@@ -34,6 +35,7 @@ describe('Sidebar', () => {
       'Modelos de vehículo',
       'Fuentes externas',
       'Clientes',
+      'Reglas',
     ]);
   });
 
