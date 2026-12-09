@@ -36,6 +36,7 @@ describe('Sidebar', () => {
       'Catálogo CONUEE',
       'Modelos de vehículo',
       'Vehículos',
+      'Conductores',
       'Fuentes externas',
       'Clientes',
       'Reglas',

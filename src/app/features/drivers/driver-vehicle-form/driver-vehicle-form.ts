@@ -1,0 +1,107 @@
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { FormField, form, submit } from '@angular/forms/signals';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
+import { toSaveError } from '../../../shared/api-error-notice/save-error';
+import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
+import { PageHeader } from '../../../shared/ui/page-header/page-header';
+import { Vehicle } from '../../vehicles/vehicle.model';
+import { VehiclesService } from '../../vehicles/vehicles.service';
+import { Driver } from '../driver.model';
+import { DriversService } from '../drivers.service';
+
+interface VehicleOption {
+  id: string;
+  label: string;
+}
+
+interface VehicleFormValue {
+  /** Empty means "no usual vehicle". */
+  vehicleId: string;
+}
+
+const LIST_URL = '/drivers';
+const DEFAULT_ERROR = 'No se pudo asignar el vehículo. Intenta de nuevo.';
+const MAX_VEHICLES = 100;
+
+@Component({
+  imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
+  selector: 'app-driver-vehicle-form',
+  styleUrl: './driver-vehicle-form.scss',
+  templateUrl: './driver-vehicle-form.html',
+})
+export class DriverVehicleForm {
+  private readonly drivers = inject(DriversService);
+  private readonly vehiclesService = inject(VehiclesService);
+  private readonly router = inject(Router);
+  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+
+  protected readonly listUrl = LIST_URL;
+  protected readonly driverResource = rxResource({ stream: () => this.drivers.get(this.id) });
+  protected readonly vehiclesResource = rxResource({
+    stream: () => this.vehiclesService.list({ page: 1, pageSize: MAX_VEHICLES }),
+  });
+
+  protected readonly driver = computed<Driver | null>(() =>
+    this.driverResource.hasValue() ? this.driverResource.value() : null,
+  );
+  /** Active vehicles, plus the current one so the select never hides what is saved. */
+  protected readonly options = computed<VehicleOption[]>(() => {
+    const items = this.vehiclesResource.hasValue() ? this.vehiclesResource.value().items : [];
+    const options = items
+      .filter((vehicle) => vehicle.active)
+      .map((vehicle) => ({ id: vehicle.id, label: this.label(vehicle) }));
+    const current = this.driver();
+    if (current?.vehicleId && !options.some((option) => option.id === current.vehicleId)) {
+      options.unshift({
+        id: current.vehicleId,
+        label: `${current.vehiclePlate ?? 'Vehículo actual'} (actual)`,
+      });
+    }
+    return options;
+  });
+  protected readonly loadFailed = computed(
+    () => this.driverResource.error() !== undefined || this.vehiclesResource.error() !== undefined,
+  );
+  protected readonly saveError = signal<string | null>(null);
+  protected readonly serverErrors = signal<Record<string, string[]>>({});
+
+  private readonly value = linkedSignal<Driver | null, VehicleFormValue>({
+    source: this.driver,
+    computation: (driver) => ({ vehicleId: driver?.vehicleId ?? '' }),
+  });
+  protected readonly form = form(this.value);
+
+  protected label(vehicle: Vehicle): string {
+    return `${vehicle.plate} — ${vehicle.brand} ${vehicle.model} ${vehicle.year}`;
+  }
+
+  protected errorsFor(field: string): string[] {
+    return this.serverErrors()[field] ?? [];
+  }
+
+  protected async onSubmit(event: Event): Promise<void> {
+    event.preventDefault();
+    this.saveError.set(null);
+    this.serverErrors.set({});
+    await submit(this.form, async () => {
+      try {
+        await firstValueFrom(
+          this.drivers.setVehicle(this.id, { vehicleId: this.value().vehicleId || null }),
+        );
+        await this.router.navigate([LIST_URL]);
+      } catch (error) {
+        this.showSaveError(error);
+      }
+      return undefined;
+    });
+  }
+
+  private showSaveError(error: unknown): void {
+    const result = toSaveError(error, Object.keys(this.value()), DEFAULT_ERROR);
+    this.serverErrors.set(result.fieldErrors);
+    this.saveError.set(result.message);
+  }
+}

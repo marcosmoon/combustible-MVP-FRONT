@@ -1,0 +1,43 @@
+<app-page-header title="Vehículo habitual" />
+
+@if (loadFailed()) {
+  <app-api-error-notice />
+} @else if (driverResource.isLoading() || vehiclesResource.isLoading()) {
+  <p class="loading" role="status">Cargando…</p>
+} @else if (driver(); as current) {
+  <section class="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="summary__title">Conductor</h2>
+    <dl class="summary__list">
+      <dt>Nombre</dt>
+      <dd>{{ current.name }}</dd>
+      <dt>Tarjeta</dt>
+      <dd>{{ current.cardNumbers.join(', ') || 'Sin tarjeta en la corporativa' }}</dd>
+    </dl>
+  </section>
+
+  <form class="vehicle-form" novalidate (submit)="onSubmit($event)">
+    @if (saveError(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Vehículo habitual"
+      fieldId="driver-vehicle"
+      [field]="form.vehicleId"
+      hint="Las cargas con la tarjeta del conductor se asocian a este vehículo."
+      [serverErrors]="errorsFor('vehicleId')"
+    >
+      <select id="driver-vehicle" [formField]="form.vehicleId">
+        <option value="">Sin vehículo habitual</option>
+        @for (option of options(); track option.id) {
+          <option [value]="option.id">{{ option.label }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <div class="vehicle-form__actions">
+      <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+      <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+    </div>
+  </form>
+}

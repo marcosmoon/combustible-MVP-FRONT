@@ -1,0 +1,37 @@
+<app-page-header title="Marcar conductor" />
+
+@if (loadFailed()) {
+  <app-api-error-notice message="No se pudieron cargar los usuarios de la corporativa." />
+} @else {
+  <form class="driver-form" novalidate (submit)="onSubmit($event)">
+    @if (saveError(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Usuario"
+      fieldId="driver-user"
+      [field]="form.corporateUserId"
+      hint="Solo aparecen los usuarios de la empresa en la corporativa que aún no son conductores."
+      [serverErrors]="errorsFor('corporateUserId')"
+    >
+      <select id="driver-user" [formField]="form.corporateUserId">
+        <option value="">Selecciona…</option>
+        @for (user of options(); track user.corporateUserId) {
+          <option [value]="user.corporateUserId">{{ label(user) }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    @if (noUsers()) {
+      <p class="hint">Todos los usuarios de la empresa ya son conductores.</p>
+    }
+
+    <div class="driver-form__actions">
+      <button type="submit" class="btn" [disabled]="form().submitting() || noUsers()">
+        Marcar conductor
+      </button>
+      <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+    </div>
+  </form>
+}
