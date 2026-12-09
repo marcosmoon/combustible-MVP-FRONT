@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ActivateClientRequest, AvailableCompany, Client } from './client.model';
+import {
+  ActivateClientRequest,
+  AvailableCompany,
+  Client,
+  ClientSettings,
+  UpdateClientSettingsRequest,
+} from './client.model';
 
 const BASE_URL = '/api/clients';
 
@@ -19,5 +25,16 @@ export class ClientsService {
 
   activate(request: ActivateClientRequest): Observable<Client> {
     return this.http.post<Client>(BASE_URL, request);
+  }
+
+  getSettings(clientId: string): Observable<ClientSettings> {
+    return this.http.get<ClientSettings>(`${BASE_URL}/${clientId}/settings`);
+  }
+
+  updateSettings(
+    clientId: string,
+    request: UpdateClientSettingsRequest,
+  ): Observable<ClientSettings> {
+    return this.http.put<ClientSettings>(`${BASE_URL}/${clientId}/settings`, request);
   }
 }

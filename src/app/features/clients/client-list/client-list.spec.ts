@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { Client } from '../client.model';
 import { ClientsService } from '../clients.service';
@@ -13,14 +13,17 @@ const client: Client = {
 };
 
 describe('ClientList', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   function setup(list: () => Observable<Client[]>) {
     const service = { list: vi.fn(list) };
     TestBed.configureTestingModule({
       imports: [ClientList],
       providers: [provideRouter([]), { provide: ClientsService, useValue: service }],
     });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(ClientList);
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, el: fixture.nativeElement as HTMLElement, navigate };
   }
 
   it('renders the activated clients with their activation date', async () => {
@@ -32,6 +35,18 @@ describe('ClientList', () => {
     expect(row?.textContent).toContain('08/12/2026');
     expect(el.querySelector('thead')?.textContent).toContain('Fecha de activación');
     expect(el.querySelector('a[href="/clients/new"]')?.textContent).toContain('Activar empresa');
+  });
+
+  it('navigates to the parameters of the chosen client', async () => {
+    const { fixture, el, navigate } = setup(() => of([client]));
+    await fixture.whenStable();
+
+    const button = Array.from(el.querySelectorAll('button')).find((item) =>
+      item.textContent?.includes('Editar parámetros'),
+    );
+    button?.click();
+
+    expect(navigate).toHaveBeenCalledWith(['/clients', 'c1', 'settings']);
   });
 
   it('explains that there are no activated clients', async () => {

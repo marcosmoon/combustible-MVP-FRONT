@@ -14,3 +14,19 @@ export interface AvailableCompany {
 export interface ActivateClientRequest {
   externalId: string;
 }
+
+export interface ClientSettings {
+  clientId: string;
+  clientName: string;
+  performanceTolerancePercent: number;
+  priceTolerancePercent: number;
+  defaultKmPerDay: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+export interface UpdateClientSettingsRequest {
+  performanceTolerancePercent: number | null;
+  priceTolerancePercent: number | null;
+  defaultKmPerDay: number | null;
+}

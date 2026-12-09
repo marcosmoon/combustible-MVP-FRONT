@@ -1,9 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { DataTable } from '../../../shared/ui/data-table/data-table';
-import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
+import {
+  TableAction,
+  TableActionEvent,
+  TableColumn,
+} from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Client } from '../client.model';
 import { ClientsService } from '../clients.service';
@@ -15,6 +19,7 @@ import { ClientsService } from '../clients.service';
 })
 export class ClientList {
   private readonly service = inject(ClientsService);
+  private readonly router = inject(Router);
 
   protected readonly clients = rxResource({ stream: () => this.service.list() });
   protected readonly failed = computed(() => this.clients.error() !== undefined);
@@ -27,5 +32,14 @@ export class ClientList {
       format: 'date',
     },
   ];
+  protected readonly actions: TableAction<Client>[] = [
+    { id: 'settings', label: 'Editar parámetros' },
+  ];
   protected readonly trackById = (client: Client): string => client.id;
+
+  protected onAction(event: TableActionEvent<Client>): void {
+    if (event.actionId === 'settings') {
+      void this.router.navigate(['/clients', event.row.id, 'settings']);
+    }
+  }
 }

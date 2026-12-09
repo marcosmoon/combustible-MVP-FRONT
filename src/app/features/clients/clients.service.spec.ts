@@ -40,4 +40,28 @@ describe('ClientsService', () => {
     expect(request.request.body).toEqual({ externalId: 'empresa-a' });
     request.flush({});
   });
+
+  it('loads the parameters of a client', () => {
+    service.getSettings('c1').subscribe();
+
+    const request = http.expectOne('/api/clients/c1/settings');
+    expect(request.request.method).toBe('GET');
+    request.flush({});
+  });
+
+  it('updates the parameters of a client', () => {
+    const body = {
+      performanceTolerancePercent: 8,
+      priceTolerancePercent: 5,
+      defaultKmPerDay: 120,
+    };
+
+    service.updateSettings('c1', body).subscribe();
+
+    const request = http.expectOne(
+      (r) => r.url === '/api/clients/c1/settings' && r.method === 'PUT',
+    );
+    expect(request.request.body).toEqual(body);
+    request.flush({});
+  });
 });

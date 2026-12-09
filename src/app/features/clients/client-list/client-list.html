@@ -8,9 +8,11 @@
   <app-data-table
     caption="Empresas activadas"
     [columns]="columns"
+    [actions]="actions"
     [rows]="clients.hasValue() ? clients.value() : []"
     [loading]="clients.isLoading()"
     [trackBy]="trackById"
     emptyText="No hay empresas activadas."
+    (action)="onAction($event)"
   />
 }
