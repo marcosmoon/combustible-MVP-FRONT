@@ -11,7 +11,7 @@ import {
 } from '../../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../../shared/ui/pagination/pagination';
-import { PagedResponse } from '../../conuee-catalog.model';
+import { PagedResponse } from '../../../../shared/models/paged-response';
 import { VehicleModel, VehicleModelOrigin, VehicleModelQuery } from '../vehicle-model.model';
 import { VehicleModelsService } from '../vehicle-models.service';
 

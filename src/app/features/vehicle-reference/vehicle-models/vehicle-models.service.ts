@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PagedResponse } from '../conuee-catalog.model';
+import { PagedResponse } from '../../../shared/models/paged-response';
 import {
   CreateFromConueeRequest,
   FuelType,

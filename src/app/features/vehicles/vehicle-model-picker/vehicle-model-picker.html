@@ -1,0 +1,36 @@
+<section class="picker" aria-labelledby="picker-title">
+  <h2 id="picker-title" class="picker__title">Elige el modelo del vehículo</h2>
+
+  <div class="picker__search">
+    <label for="picker-search">Buscar</label>
+    <input
+      #searchBox
+      id="picker-search"
+      type="search"
+      placeholder="Marca o modelo"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+
+  @if (failed()) {
+    <app-api-error-notice />
+  } @else {
+    <app-data-table
+      caption="Modelos de vehículo"
+      [columns]="columns"
+      [actions]="actions"
+      [rows]="items()"
+      [loading]="models.isLoading()"
+      [trackBy]="trackById"
+      emptyText="No hay modelos de vehículo con esa búsqueda."
+      (action)="onAction($event)"
+    />
+    <app-pagination
+      [page]="page()"
+      [pageSize]="query().pageSize"
+      [total]="total()"
+      [disabled]="models.isLoading()"
+      (pageChange)="page.set($event)"
+    />
+  }
+</section>

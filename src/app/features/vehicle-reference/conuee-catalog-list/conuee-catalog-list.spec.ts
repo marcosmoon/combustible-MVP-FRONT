@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
-import { CatalogItem, CatalogQuery, CatalogVersion, PagedResponse } from '../conuee-catalog.model';
+import { PagedResponse } from '../../../shared/models/paged-response';
+import { CatalogItem, CatalogQuery, CatalogVersion } from '../conuee-catalog.model';
 import { ConueeCatalogService } from '../conuee-catalog.service';
 import { ConueeCatalogList } from './conuee-catalog-list';
 

@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CatalogItem, CatalogQuery, CatalogVersion, PagedResponse } from './conuee-catalog.model';
+import { PagedResponse } from '../../shared/models/paged-response';
+import { CatalogItem, CatalogQuery, CatalogVersion } from './conuee-catalog.model';
 
 @Injectable({ providedIn: 'root' })
 export class ConueeCatalogService {

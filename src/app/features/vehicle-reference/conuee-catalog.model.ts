@@ -27,13 +27,6 @@ export interface CatalogItem {
   allowedFuelTypeIds: string[];
 }
 
-export interface PagedResponse<T> {
-  items: T[];
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
 export interface CatalogQuery {
   year?: number;
   versionId?: string;

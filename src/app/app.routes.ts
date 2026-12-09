@@ -29,6 +29,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'vehicles',
+    loadChildren: () =>
+      import('./features/vehicles/vehicles.routes').then((m) => m.VEHICLES_ROUTES),
+  },
+  {
     path: 'rules',
     loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
   },

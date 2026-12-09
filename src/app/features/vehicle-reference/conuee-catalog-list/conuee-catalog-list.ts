@@ -7,7 +7,8 @@ import { DataTable } from '../../../shared/ui/data-table/data-table';
 import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
-import { CatalogItem, CatalogQuery, PagedResponse } from '../conuee-catalog.model';
+import { PagedResponse } from '../../../shared/models/paged-response';
+import { CatalogItem, CatalogQuery } from '../conuee-catalog.model';
 import { ConueeCatalogService } from '../conuee-catalog.service';
 
 const PAGE_SIZE = 20;

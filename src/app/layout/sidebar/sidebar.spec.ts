@@ -35,6 +35,7 @@ describe('Sidebar', () => {
       'Entidades federativas',
       'Catálogo CONUEE',
       'Modelos de vehículo',
+      'Vehículos',
       'Fuentes externas',
       'Clientes',
       'Reglas',
