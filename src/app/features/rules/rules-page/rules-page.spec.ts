@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ClientSettings } from '../../../shared/models/client-settings.model';
 import { RulesService } from '../rules.service';
 import { RulesPage } from './rules-page';
@@ -20,15 +21,18 @@ describe('RulesPage', () => {
 
   function setup(
     getMySettings: () => ReturnType<RulesService['getMySettings']> = () => of(SETTINGS),
+    companyId: string | null = 'c1',
   ) {
     const service = { getMySettings: vi.fn(getMySettings) };
     TestBed.configureTestingModule({
       imports: [RulesPage],
       providers: [{ provide: RulesService, useValue: service }],
     });
+    const selectedCompany = TestBed.inject(SelectedCompanyService);
+    selectedCompany.select(companyId);
     const fixture = TestBed.createComponent(RulesPage);
     const el = fixture.nativeElement as HTMLElement;
-    return { fixture, el, service };
+    return { fixture, el, service, selectedCompany };
   }
 
   async function load(fixture: ComponentFixture<RulesPage>): Promise<void> {
@@ -52,14 +56,16 @@ describe('RulesPage', () => {
   });
 
   it('shows the API detail when the company cannot be resolved', async () => {
-    const { fixture, el } = setup(() =>
-      throwError(
-        () =>
-          new HttpErrorResponse({
-            status: 403,
-            error: { detail: 'Selecciona una empresa para consultar sus parámetros.' },
-          }),
-      ),
+    const { fixture, el } = setup(
+      () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 403,
+              error: { detail: 'Selecciona una empresa para consultar sus parámetros.' },
+            }),
+        ),
+      null,
     );
     await load(fixture);
 
@@ -67,5 +73,17 @@ describe('RulesPage', () => {
       'Selecciona una empresa para consultar sus parámetros.',
     );
     expect(el.querySelector('.rules__list')).toBeNull();
+  });
+
+  it('reloads the parameters when the selected company changes', async () => {
+    const { fixture, service, selectedCompany } = setup();
+    await load(fixture);
+    expect(service.getMySettings).toHaveBeenCalledTimes(1);
+
+    selectedCompany.select('c2');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(service.getMySettings).toHaveBeenCalledTimes(2);
   });
 });

@@ -2,6 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
@@ -17,8 +18,12 @@ const DEFAULT_ERROR = 'No se pudieron cargar los parámetros de la empresa.';
 })
 export class RulesPage {
   private readonly service = inject(RulesService);
+  private readonly selectedCompany = inject(SelectedCompanyService);
 
-  protected readonly settings = rxResource({ stream: () => this.service.getMySettings() });
+  protected readonly settings = rxResource({
+    params: () => this.selectedCompany.companyId(),
+    stream: () => this.service.getMySettings(),
+  });
   protected readonly failed = computed(() => this.settings.error() !== undefined);
   protected readonly errorMessage = computed(() => {
     const error = this.settings.error();

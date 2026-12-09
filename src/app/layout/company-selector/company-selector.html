@@ -1,0 +1,18 @@
+@if (failed()) {
+  <span class="company-selector__error" role="alert">No se pudieron cargar las empresas.</span>
+} @else {
+  <div class="company-selector">
+    <label class="company-selector__label" for="company-selector">Empresa</label>
+    <select
+      id="company-selector"
+      [value]="selectedId() ?? ''"
+      [disabled]="companies.isLoading()"
+      (change)="onChange($event)"
+    >
+      <option value="">Selecciona una empresa</option>
+      @for (company of companies.hasValue() ? companies.value() : []; track company.id) {
+        <option [value]="company.id">{{ company.name }}</option>
+      }
+    </select>
+  </div>
+}
