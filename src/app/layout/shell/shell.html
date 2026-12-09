@@ -1,4 +1,4 @@
-<div class="shell">
+<div class="shell" [class.shell--client]="operatingAsClient()">
   <app-header class="shell__header" [menuOpen]="menuOpen()" (menuToggle)="toggleMenu()" />
   <app-sidebar
     class="shell__sidebar"
@@ -16,6 +16,7 @@
     ></button>
   }
   <main class="shell__main" id="main-content">
+    <app-company-banner />
     <router-outlet />
   </main>
 </div>

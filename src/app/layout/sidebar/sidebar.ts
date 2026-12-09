@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionService } from '../../core/auth/session.service';
+import { SelectedCompanyService } from '../../core/selected-company/selected-company.service';
 
 export interface NavItem {
   label: string;
@@ -8,6 +9,8 @@ export interface NavItem {
   icon?: string;
   /** Hidden for dispatchers. Fine-grained permissions come in a later slice. */
   superadminOnly?: boolean;
+  /** `company` items need a selected company when a superadmin operates. */
+  scope: 'global' | 'company';
 }
 
 export interface NavSection {
@@ -19,29 +22,33 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Catálogos',
     items: [
-      { label: 'Estaciones', route: '/stations-and-prices/stations' },
-      { label: 'Precios de referencia', route: '/stations-and-prices/reference-prices' },
-      { label: 'Entidades federativas', route: '/stations-and-prices/states' },
-      { label: 'Catálogo CONUEE', route: '/vehicle-reference/conuee-catalog' },
-      { label: 'Modelos de vehículo', route: '/vehicle-reference/vehicle-models' },
+      { label: 'Estaciones', route: '/stations-and-prices/stations', scope: 'global' },
+      {
+        label: 'Precios de referencia',
+        route: '/stations-and-prices/reference-prices',
+        scope: 'global',
+      },
+      { label: 'Entidades federativas', route: '/stations-and-prices/states', scope: 'global' },
+      { label: 'Catálogo CONUEE', route: '/vehicle-reference/conuee-catalog', scope: 'global' },
+      { label: 'Modelos de vehículo', route: '/vehicle-reference/vehicle-models', scope: 'global' },
     ],
   },
   {
     title: 'Flota',
     items: [
-      { label: 'Vehículos', route: '/vehicles' },
-      { label: 'Conductores', route: '/drivers' },
+      { label: 'Vehículos', route: '/vehicles', scope: 'company' },
+      { label: 'Conductores', route: '/drivers', scope: 'company' },
     ],
   },
   {
     title: 'Fuentes',
-    items: [{ label: 'Fuentes externas', route: '/external-sources' }],
+    items: [{ label: 'Fuentes externas', route: '/external-sources', scope: 'global' }],
   },
   {
     title: 'Administración',
     items: [
-      { label: 'Clientes', route: '/clients', superadminOnly: true },
-      { label: 'Reglas', route: '/rules' },
+      { label: 'Clientes', route: '/clients', superadminOnly: true, scope: 'global' },
+      { label: 'Reglas', route: '/rules', scope: 'company' },
     ],
   },
 ];
@@ -56,10 +63,16 @@ export class Sidebar {
   readonly open = input(false);
   readonly navigated = output();
   private readonly session = inject(SessionService);
-  protected readonly sections = computed(() =>
-    NAV_SECTIONS.map((section) => ({
+  private readonly selectedCompany = inject(SelectedCompanyService);
+  protected readonly sections = computed(() => {
+    const isSuperadmin = this.session.isSuperadmin();
+    const needsCompany = isSuperadmin && this.selectedCompany.companyId() === null;
+    return NAV_SECTIONS.map((section) => ({
       ...section,
-      items: section.items.filter((item) => !item.superadminOnly || this.session.isSuperadmin()),
-    })).filter((section) => section.items.length > 0),
-  );
+      items: section.items.filter(
+        (item) =>
+          (!item.superadminOnly || isSuperadmin) && !(needsCompany && item.scope === 'company'),
+      ),
+    })).filter((section) => section.items.length > 0);
+  });
 }
