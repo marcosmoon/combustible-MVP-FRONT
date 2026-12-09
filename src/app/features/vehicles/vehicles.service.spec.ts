@@ -53,4 +53,12 @@ describe('VehiclesService', () => {
     expect(req.request.body).toEqual(body);
     req.flush({});
   });
+
+  it('puts the status body', () => {
+    service.setStatus('v1', { active: false }).subscribe();
+    const req = http.expectOne('/api/vehicles/v1/status');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ active: false });
+    req.flush({});
+  });
 });

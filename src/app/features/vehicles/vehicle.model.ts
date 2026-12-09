@@ -32,6 +32,10 @@ export interface UpdateVehicleRequest {
   combinedKmPerLiter: number;
 }
 
+export interface SetVehicleStatusRequest {
+  active: boolean;
+}
+
 export function sourceLabel(source: VehicleValueSource): string {
   return source === 'Adjusted' ? 'Ajustado' : 'Catálogo';
 }

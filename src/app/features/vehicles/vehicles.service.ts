@@ -2,7 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
-import { CreateVehicleRequest, UpdateVehicleRequest, Vehicle, VehicleQuery } from './vehicle.model';
+import {
+  CreateVehicleRequest,
+  SetVehicleStatusRequest,
+  UpdateVehicleRequest,
+  Vehicle,
+  VehicleQuery,
+} from './vehicle.model';
 
 const BASE_URL = '/api/vehicles';
 
@@ -28,5 +34,9 @@ export class VehiclesService {
 
   update(id: string, request: UpdateVehicleRequest): Observable<Vehicle> {
     return this.http.put<Vehicle>(`${BASE_URL}/${id}`, request);
+  }
+
+  setStatus(id: string, request: SetVehicleStatusRequest): Observable<Vehicle> {
+    return this.http.put<Vehicle>(`${BASE_URL}/${id}/status`, request);
   }
 }

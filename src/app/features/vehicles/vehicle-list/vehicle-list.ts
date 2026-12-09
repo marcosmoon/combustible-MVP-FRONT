@@ -4,7 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
+import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { PagedResponse } from '../../../shared/models/paged-response';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { DataTable } from '../../../shared/ui/data-table/data-table';
 import {
   TableAction,
@@ -20,7 +22,7 @@ const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
 
 @Component({
-  imports: [ApiErrorNotice, DataTable, PageHeader, Pagination, RouterLink],
+  imports: [ApiErrorNotice, ConfirmDialog, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-vehicle-list',
   styleUrl: './vehicle-list.scss',
   templateUrl: './vehicle-list.html',
@@ -37,6 +39,9 @@ export class VehicleList {
 
   protected readonly search = signal('');
   protected readonly page = signal(1);
+  protected readonly statusError = signal<string | null>(null);
+  protected readonly confirming = signal<Vehicle | null>(null);
+  protected readonly savingStatus = signal(false);
 
   protected readonly query = computed<VehicleQuery>(() => ({
     search: this.search() || undefined,
@@ -63,6 +68,7 @@ export class VehicleList {
 
   protected readonly columns: TableColumn<Vehicle>[] = [
     { id: 'plate', header: 'Placa', value: (v) => v.plate },
+    { id: 'status', header: 'Estado', value: (v) => (v.active ? 'Activo' : 'Baja') },
     { id: 'vehicle', header: 'Vehículo', value: (v) => `${v.brand} ${v.model}` },
     { id: 'year', header: 'Año', value: (v) => v.year },
     { id: 'fuel', header: 'Combustible', value: (v) => v.fuelTypeName },
@@ -87,7 +93,11 @@ export class VehicleList {
       value: (v) => sourceLabel(v.performanceSource),
     },
   ];
-  protected readonly actions: TableAction<Vehicle>[] = [{ id: 'edit', label: 'Editar' }];
+  protected readonly actions: TableAction<Vehicle>[] = [
+    { id: 'edit', label: 'Editar' },
+    { id: 'deactivate', label: 'Dar de baja', variant: 'danger', visible: (v) => v.active },
+    { id: 'reactivate', label: 'Reactivar', visible: (v) => !v.active },
+  ];
   protected readonly trackById = (vehicle: Vehicle): string => vehicle.id;
 
   constructor() {
@@ -106,6 +116,51 @@ export class VehicleList {
   protected onAction(event: TableActionEvent<Vehicle>): void {
     if (event.actionId === 'edit') {
       void this.router.navigate(['/vehicles', event.row.id]);
+      return;
     }
+
+    if (event.actionId === 'deactivate') {
+      this.statusError.set(null);
+      this.confirming.set(event.row);
+      return;
+    }
+
+    if (event.actionId === 'reactivate') {
+      this.changeStatus(event.row, true);
+    }
+  }
+
+  protected confirmDeactivate(): void {
+    const vehicle = this.confirming();
+    if (vehicle) {
+      this.changeStatus(vehicle, false);
+    }
+  }
+
+  protected cancelDeactivate(): void {
+    this.confirming.set(null);
+  }
+
+  private changeStatus(vehicle: Vehicle, active: boolean): void {
+    if (this.savingStatus()) {
+      return;
+    }
+    this.savingStatus.set(true);
+    this.statusError.set(null);
+    this.service.setStatus(vehicle.id, { active }).subscribe({
+      next: () => {
+        this.savingStatus.set(false);
+        this.confirming.set(null);
+        this.vehicles.reload();
+      },
+      error: (error: unknown) => {
+        this.savingStatus.set(false);
+        this.confirming.set(null);
+        const fallback = active
+          ? 'No se pudo reactivar el vehículo. Intenta de nuevo.'
+          : 'No se pudo dar de baja el vehículo. Intenta de nuevo.';
+        this.statusError.set(toSaveError(error, [], fallback).message ?? fallback);
+      },
+    });
   }
 }
