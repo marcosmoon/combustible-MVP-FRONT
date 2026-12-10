@@ -42,7 +42,7 @@ class Host {
     { id: 'at', header: 'Fecha', value: (r) => r.at, format: 'datetime' },
   ];
   readonly actions: TableAction<Row>[] = [
-    { id: 'edit', label: 'Editar' },
+    { id: 'edit', label: 'Editar', ariaLabel: (r) => `Editar ${r.name}` },
     { id: 'off', label: 'Dar de baja', visible: (r) => r.active },
   ];
 }
@@ -79,6 +79,7 @@ describe('DataTable', () => {
     const rows = el.querySelectorAll('tbody tr');
     expect(rows[0].querySelectorAll('button').length).toBe(2);
     expect(rows[1].querySelectorAll('button').length).toBe(1);
+    expect(rows[0].querySelector('button')?.getAttribute('aria-label')).toBe('Editar Uno');
 
     rows[0].querySelector('button')?.click();
     expect(fixture.componentInstance.last?.actionId).toBe('edit');

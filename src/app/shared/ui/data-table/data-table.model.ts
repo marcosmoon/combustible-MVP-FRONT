@@ -11,6 +11,7 @@ export interface TableColumn<T> {
 export interface TableAction<T> {
   readonly id: string;
   readonly label: string;
+  readonly ariaLabel?: (row: T) => string;
   readonly variant?: 'primary' | 'secondary' | 'danger';
   readonly visible?: (row: T) => boolean;
   readonly disabled?: (row: T) => boolean;

@@ -1,0 +1,36 @@
+<section class="picker" aria-labelledby="station-picker-title">
+  <h2 id="station-picker-title" class="picker__title">Elige la estación</h2>
+
+  <div class="picker__search">
+    <label for="station-picker-search">Buscar</label>
+    <input
+      #searchBox
+      id="station-picker-search"
+      type="search"
+      placeholder="Nombre, permiso o zona"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+
+  @if (failed()) {
+    <app-api-error-notice message="No se pudieron cargar las estaciones." />
+  } @else {
+    <app-data-table
+      caption="Estaciones"
+      [columns]="columns"
+      [actions]="actions"
+      [rows]="items()"
+      [loading]="stations.isLoading()"
+      [trackBy]="trackById"
+      emptyText="No hay estaciones con esa búsqueda."
+      (action)="onAction($event)"
+    />
+    <app-pagination
+      [page]="page()"
+      [pageSize]="query().pageSize"
+      [total]="total()"
+      [disabled]="stations.isLoading()"
+      (pageChange)="page.set($event)"
+    />
+  }
+</section>

@@ -39,6 +39,7 @@ describe('Sidebar', () => {
       'Modelos de vehículo',
       'Vehículos',
       'Conductores',
+      'Cargas',
       'Fuentes externas',
       'Clientes',
       'Reglas',
