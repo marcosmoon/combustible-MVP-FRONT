@@ -1,8 +1,8 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, formatNumber } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormField, form, required, submit, validate } from '@angular/forms/signals';
+import { FormField, form, max, required, submit, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
@@ -19,6 +19,7 @@ interface VehicleFormValue {
   vehicleModelId: string;
   tankLiters: number | null;
   combinedKmPerLiter: number | null;
+  kmPerDay: number | null;
 }
 
 const EMPTY_VALUE: VehicleFormValue = {
@@ -26,9 +27,11 @@ const EMPTY_VALUE: VehicleFormValue = {
   vehicleModelId: '',
   tankLiters: null,
   combinedKmPerLiter: null,
+  kmPerDay: null,
 };
 const DEFAULT_ERROR = 'No se pudo guardar el vehículo. Intenta de nuevo.';
 const LIST_URL = '/vehicles';
+const MAX_KM_PER_DAY = 999_999.99;
 
 function toFormValue(vehicle: Vehicle): VehicleFormValue {
   return {
@@ -36,6 +39,7 @@ function toFormValue(vehicle: Vehicle): VehicleFormValue {
     vehicleModelId: vehicle.vehicleModelId,
     tankLiters: vehicle.tankLiters,
     combinedKmPerLiter: vehicle.combinedKmPerLiter,
+    kmPerDay: vehicle.kmPerDay,
   };
 }
 
@@ -86,6 +90,8 @@ export class VehicleForm {
     required(path.combinedKmPerLiter);
     validate(path.tankLiters, ({ value }) => this.positive(value()));
     validate(path.combinedKmPerLiter, ({ value }) => this.positive(value()));
+    validate(path.kmPerDay, ({ value }) => this.positive(value()));
+    max(path.kmPerDay, MAX_KM_PER_DAY, { message: 'Máximo 999,999.99 km/día.' });
   });
 
   protected onPick(model: VehicleModel): void {
@@ -113,6 +119,14 @@ export class VehicleForm {
     return `Origen actual: ${sourceLabel(source)}.`;
   }
 
+  protected kmPerDayHint(vehicle: Vehicle): string {
+    if (vehicle.kmPerDaySource === 'Vehicle') {
+      return 'Origen actual: Vehículo. Si lo dejas vacío, se usa el valor de la empresa.';
+    }
+    const companyDefault = formatNumber(vehicle.effectiveKmPerDay, 'es-MX', '1.0-2');
+    return `Origen actual: Empresa (${companyDefault} km/día).`;
+  }
+
   protected errorsFor(field: string): string[] {
     return this.serverErrors()[field] ?? [];
   }
@@ -138,6 +152,7 @@ export class VehicleForm {
       const body: UpdateVehicleRequest = {
         tankLiters: value.tankLiters ?? 0,
         combinedKmPerLiter: value.combinedKmPerLiter ?? 0,
+        kmPerDay: value.kmPerDay,
       };
       return this.service.update(this.id, body);
     }
@@ -151,7 +166,7 @@ export class VehicleForm {
     }
     const problem = (error.error ?? {}) as ApiValidationProblem;
     const fieldErrors = error.status === 400 ? (problem.errors ?? {}) : {};
-    const visible = this.isEdit ? ['tankLiters', 'combinedKmPerLiter'] : ['plate'];
+    const visible = this.isEdit ? ['tankLiters', 'combinedKmPerLiter', 'kmPerDay'] : ['plate'];
     const unmapped = Object.entries(fieldErrors)
       .filter(([key]) => !visible.includes(key))
       .flatMap(([, messages]) => messages);

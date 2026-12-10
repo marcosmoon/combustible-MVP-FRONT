@@ -83,6 +83,16 @@
         >
           <input id="vh-km" type="number" step="any" [formField]="form.combinedKmPerLiter" />
         </app-form-field>
+
+        <app-form-field
+          label="Km por día"
+          fieldId="vh-km-day"
+          [field]="form.kmPerDay"
+          [hint]="kmPerDayHint(vehicle)"
+          [serverErrors]="errorsFor('kmPerDay')"
+        >
+          <input id="vh-km-day" type="number" step="any" [formField]="form.kmPerDay" />
+        </app-form-field>
       }
 
       <div class="vehicle-form__actions">

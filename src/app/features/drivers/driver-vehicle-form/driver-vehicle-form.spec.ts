@@ -21,6 +21,9 @@ function vehicle(id: string, plate: string, active = true): Vehicle {
     tankSource: 'Catalog',
     combinedKmPerLiter: 17.5,
     performanceSource: 'Catalog',
+    kmPerDay: null,
+    effectiveKmPerDay: 120,
+    kmPerDaySource: 'CompanyDefault',
     active,
   };
 }

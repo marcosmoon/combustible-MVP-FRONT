@@ -1,3 +1,5 @@
+import { registerLocaleData } from '@angular/common';
+import localeEsMx from '@angular/common/locales/es-MX';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -7,6 +9,8 @@ import { VehicleModelsService } from '../../vehicle-reference/vehicle-models/veh
 import { Vehicle } from '../vehicle.model';
 import { VehiclesService } from '../vehicles.service';
 import { VehicleForm } from './vehicle-form';
+
+registerLocaleData(localeEsMx);
 
 const model: VehicleModel = {
   id: 'm1',
@@ -37,6 +41,9 @@ function vehicle(overrides: Partial<Vehicle> = {}): Vehicle {
     tankSource: 'Catalog',
     combinedKmPerLiter: 17.5,
     performanceSource: 'Adjusted',
+    kmPerDay: null,
+    effectiveKmPerDay: 120,
+    kmPerDaySource: 'CompanyDefault',
     active: true,
     ...overrides,
   };
@@ -129,6 +136,7 @@ describe('VehicleForm', () => {
     expect((el.querySelector('#vh-tank') as HTMLInputElement).value).toBe('41');
     expect(el.textContent).toContain('Origen actual: Ajustado.');
     expect(el.textContent).toContain('Origen actual: Catálogo.');
+    expect(el.textContent).toContain('Origen actual: Empresa (120 km/día).');
     expect(el.querySelector('#vh-plate')).toBeNull();
 
     await fill(fixture, el.querySelector('#vh-tank') as HTMLInputElement, '55');
@@ -139,8 +147,75 @@ describe('VehicleForm', () => {
     expect(service.update).toHaveBeenCalledWith('v1', {
       tankLiters: 55,
       combinedKmPerLiter: 12.5,
+      kmPerDay: null,
     });
     expect(navigate).toHaveBeenCalledWith('/vehicles');
+  });
+
+  it('edits the vehicle km per day showing its own value as source', async () => {
+    const { fixture, el, service } = setup({
+      id: 'v1',
+      existing: vehicle({ kmPerDay: 42, effectiveKmPerDay: 42, kmPerDaySource: 'Vehicle' }),
+    });
+    await fixture.whenStable();
+
+    expect((el.querySelector('#vh-km-day') as HTMLInputElement).value).toBe('42');
+    expect(el.textContent).toContain(
+      'Origen actual: Vehículo. Si lo dejas vacío, se usa el valor de la empresa.',
+    );
+
+    await fill(fixture, el.querySelector('#vh-km-day') as HTMLInputElement, '85.5');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.update).toHaveBeenCalledWith('v1', {
+      tankLiters: 41,
+      combinedKmPerLiter: 17.5,
+      kmPerDay: 85.5,
+    });
+  });
+
+  it('rejects a non-positive km per day', async () => {
+    const { fixture, el, service } = setup({ id: 'v1' });
+    await fixture.whenStable();
+
+    await fill(fixture, el.querySelector('#vh-km-day') as HTMLInputElement, '0');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.update).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Debe ser mayor a 0.');
+  });
+
+  it('rejects a km per day above the maximum', async () => {
+    const { fixture, el, service } = setup({ id: 'v1' });
+    await fixture.whenStable();
+
+    await fill(fixture, el.querySelector('#vh-km-day') as HTMLInputElement, '1000000');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.update).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Máximo 999,999.99 km/día.');
+  });
+
+  it('shows a server error about the km per day on the field', async () => {
+    const { fixture, el, service } = setup({ id: 'v1' });
+    service.update.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: { errors: { kmPerDay: ['El km por día no es válido.'] } },
+          }),
+      ),
+    );
+    await fixture.whenStable();
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('El km por día no es válido.');
+    expect(el.querySelector('#vh-km-day')?.getAttribute('aria-invalid')).toBe('true');
   });
 
   it('rejects a non-positive tank', async () => {

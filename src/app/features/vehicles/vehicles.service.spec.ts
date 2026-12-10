@@ -46,7 +46,7 @@ describe('VehiclesService', () => {
   });
 
   it('puts the update body', () => {
-    const body = { tankLiters: 55, combinedKmPerLiter: 12.5 };
+    const body = { tankLiters: 55, combinedKmPerLiter: 12.5, kmPerDay: 85 };
     service.update('v1', body).subscribe();
     const req = http.expectOne('/api/vehicles/v1');
     expect(req.request.method).toBe('PUT');

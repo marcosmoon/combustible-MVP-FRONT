@@ -1,5 +1,7 @@
 export type VehicleValueSource = 'Catalog' | 'Adjusted';
 
+export type VehicleKmPerDaySource = 'Vehicle' | 'CompanyDefault';
+
 export interface Vehicle {
   id: string;
   plate: string;
@@ -13,6 +15,9 @@ export interface Vehicle {
   tankSource: VehicleValueSource;
   combinedKmPerLiter: number;
   performanceSource: VehicleValueSource;
+  kmPerDay: number | null;
+  effectiveKmPerDay: number;
+  kmPerDaySource: VehicleKmPerDaySource;
   active: boolean;
 }
 
@@ -30,6 +35,7 @@ export interface CreateVehicleRequest {
 export interface UpdateVehicleRequest {
   tankLiters: number;
   combinedKmPerLiter: number;
+  kmPerDay: number | null;
 }
 
 export interface SetVehicleStatusRequest {
@@ -38,4 +44,8 @@ export interface SetVehicleStatusRequest {
 
 export function sourceLabel(source: VehicleValueSource): string {
   return source === 'Adjusted' ? 'Ajustado' : 'Catálogo';
+}
+
+export function kmPerDaySourceLabel(source: VehicleKmPerDaySource): string {
+  return source === 'Vehicle' ? 'Vehículo' : 'Empresa';
 }
