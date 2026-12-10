@@ -65,6 +65,7 @@
                       class="btn btn--secondary"
                       [class.btn--danger]="item.variant === 'danger'"
                       [disabled]="isDisabled(item, row)"
+                      [attr.aria-label]="item.ariaLabel?.(row) ?? null"
                       (click)="action.emit({ actionId: item.id, row })"
                     >
                       {{ item.label }}

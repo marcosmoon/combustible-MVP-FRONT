@@ -1,0 +1,34 @@
+<section class="result" aria-labelledby="fuel-load-result-title">
+  <div class="result__heading">
+    <div>
+      <h2 id="fuel-load-result-title">Carga guardada</h2>
+      <p class="result__subtitle">La carga se guardó correctamente.</p>
+    </div>
+    <button class="btn btn--secondary" type="button" (click)="again.emit()">
+      Registrar otra carga
+    </button>
+  </div>
+
+  <dl class="result__summary">
+    <div>
+      <dt>Estación</dt>
+      <dd>{{ load().fuelStationName }}</dd>
+    </div>
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ load().loadDate | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+    </div>
+    <div>
+      <dt>Tarjeta</dt>
+      <dd>{{ load().cardNumber }}</dd>
+    </div>
+    <div>
+      <dt>Importe</dt>
+      <dd>{{ load().amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
+    </div>
+    <div>
+      <dt>Precio por litro</dt>
+      <dd>{{ load().pricePerLiter | currency: 'MXN' : 'symbol-narrow' : '1.3-3' }}</dd>
+    </div>
+  </dl>
+</section>

@@ -38,6 +38,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Vehículos', route: '/vehicles', scope: 'company' },
       { label: 'Conductores', route: '/drivers', scope: 'company' },
+      { label: 'Cargas', route: '/fuel-loads', scope: 'company' },
     ],
   },
   {
