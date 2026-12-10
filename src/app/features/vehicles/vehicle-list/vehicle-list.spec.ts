@@ -21,6 +21,9 @@ function vehicle(overrides: Partial<Vehicle> = {}): Vehicle {
     tankSource: 'Catalog',
     combinedKmPerLiter: 17.5,
     performanceSource: 'Adjusted',
+    kmPerDay: null,
+    effectiveKmPerDay: 120,
+    kmPerDaySource: 'CompanyDefault',
     active: true,
     ...overrides,
   };
@@ -63,11 +66,14 @@ describe('VehicleList', () => {
     expect(row?.textContent).toContain('ABC-123');
     expect(row?.textContent).toContain('NISSAN VERSA');
     expect(row?.textContent).toContain('17.50');
+    expect(row?.textContent).toContain('120.00');
     expect(row?.textContent).toContain('41.00 L');
+    expect(row?.textContent).toContain('Empresa');
     expect(row?.textContent).toContain('Catálogo');
     expect(row?.textContent).toContain('Ajustado');
     expect(row?.textContent).toContain('Activo');
     expect(el.querySelector('a[href="/vehicles/new"]')?.textContent).toContain('Nuevo vehículo');
+    expect(el.querySelector('thead')?.textContent).toContain('Origen km/día');
   });
 
   it('navigates to the edit page', async () => {

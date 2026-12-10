@@ -15,7 +15,7 @@ import {
 } from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
-import { Vehicle, VehicleQuery, sourceLabel } from '../vehicle.model';
+import { Vehicle, VehicleQuery, kmPerDaySourceLabel, sourceLabel } from '../vehicle.model';
 import { VehiclesService } from '../vehicles.service';
 
 const PAGE_SIZE = 20;
@@ -85,6 +85,18 @@ export class VehicleList {
       value: (v) => v.combinedKmPerLiter,
       format: 'number',
       align: 'end',
+    },
+    {
+      id: 'kmPerDay',
+      header: 'Km/día',
+      value: (v) => v.effectiveKmPerDay,
+      format: 'number',
+      align: 'end',
+    },
+    {
+      id: 'kmPerDaySource',
+      header: 'Origen km/día',
+      value: (v) => kmPerDaySourceLabel(v.kmPerDaySource),
     },
     { id: 'tankSource', header: 'Origen tanque', value: (v) => sourceLabel(v.tankSource) },
     {
