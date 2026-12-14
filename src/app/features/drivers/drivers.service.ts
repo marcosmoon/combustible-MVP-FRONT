@@ -5,7 +5,7 @@ import {
   AvailableDriver,
   CreateDriverRequest,
   Driver,
-  SetDriverVehicleRequest,
+  SetDriverAssignmentRequest,
 } from './driver.model';
 
 const BASE_URL = '/api/drivers';
@@ -30,7 +30,7 @@ export class DriversService {
     return this.http.post<Driver>(BASE_URL, request);
   }
 
-  setVehicle(id: string, request: SetDriverVehicleRequest): Observable<Driver> {
-    return this.http.put<Driver>(`${BASE_URL}/${id}/vehicle`, request);
+  setAssignment(id: string, request: SetDriverAssignmentRequest): Observable<Driver> {
+    return this.http.put<Driver>(`${BASE_URL}/${id}/assignment`, request);
   }
 }

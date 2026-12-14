@@ -52,12 +52,12 @@ export class DriverList {
   protected readonly columns: TableColumn<Driver>[] = [
     { id: 'name', header: 'Conductor', value: (d) => d.name },
     { id: 'email', header: 'Correo', value: (d) => d.email },
-    { id: 'cards', header: 'Tarjeta', value: (d) => d.cardNumbers.join(', ') || null },
+    { id: 'card', header: 'Tarjeta', value: (d) => d.cardNumber },
     { id: 'vehicle', header: 'Vehículo habitual', value: (d) => d.vehiclePlate },
     { id: 'warnings', header: 'Avisos', value: (d) => warnings(d) || null },
   ];
   protected readonly actions: TableAction<Driver>[] = [
-    { id: 'vehicle', label: 'Asignar vehículo' },
+    { id: 'vehicle', label: 'Asignar vehículo y tarjeta' },
   ];
   protected readonly trackById = (driver: Driver): string => driver.id;
 
