@@ -1,4 +1,4 @@
-<app-page-header title="Vehículo habitual" />
+<app-page-header title="Vehículo y tarjeta" />
 
 @if (loadFailed()) {
   <app-api-error-notice />
@@ -10,8 +10,6 @@
     <dl class="summary__list">
       <dt>Nombre</dt>
       <dd>{{ current.name }}</dd>
-      <dt>Tarjeta</dt>
-      <dd>{{ current.cardNumbers.join(', ') || 'Sin tarjeta en la corporativa' }}</dd>
     </dl>
   </section>
 
@@ -31,6 +29,21 @@
         <option value="">Sin vehículo habitual</option>
         @for (option of options(); track option.id) {
           <option [value]="option.id">{{ option.label }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field
+      label="Tarjeta de combustible"
+      fieldId="driver-card"
+      [field]="form.cardNumber"
+      [hint]="cardHint()"
+      [serverErrors]="errorsFor('cardNumber')"
+    >
+      <select id="driver-card" [formField]="form.cardNumber">
+        <option value="">Sin tarjeta asignada</option>
+        @for (option of cardOptions(); track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
         }
       </select>
     </app-form-field>

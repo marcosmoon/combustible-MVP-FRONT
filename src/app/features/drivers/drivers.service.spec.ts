@@ -46,11 +46,11 @@ describe('DriversService', () => {
     req.flush({});
   });
 
-  it('puts the usual vehicle, allowing null to clear it', () => {
-    service.setVehicle('d1', { vehicleId: null }).subscribe();
-    const req = http.expectOne('/api/drivers/d1/vehicle');
+  it('puts the usual vehicle and card, allowing null to clear them', () => {
+    service.setAssignment('d1', { vehicleId: null, cardNumber: 'QR0001' }).subscribe();
+    const req = http.expectOne('/api/drivers/d1/assignment');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ vehicleId: null });
+    expect(req.request.body).toEqual({ vehicleId: null, cardNumber: 'QR0001' });
     req.flush({});
   });
 });

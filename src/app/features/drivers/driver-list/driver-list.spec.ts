@@ -12,6 +12,7 @@ function driver(overrides: Partial<Driver> = {}): Driver {
     name: 'Ana Pérez',
     email: 'ana@a.mx',
     cardNumbers: ['QR0001'],
+    cardNumber: 'QR0001',
     vehicleId: 'v1',
     vehiclePlate: 'ABC-123',
     missingCard: false,
@@ -47,6 +48,7 @@ describe('DriverList', () => {
       of([
         driver({
           cardNumbers: [],
+          cardNumber: null,
           vehicleId: null,
           vehiclePlate: null,
           missingCard: true,

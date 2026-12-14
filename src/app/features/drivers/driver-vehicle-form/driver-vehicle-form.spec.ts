@@ -1,6 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Vehicle } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { Driver } from '../driver.model';
@@ -33,7 +34,8 @@ const DRIVER: Driver = {
   corporateUserId: 'u1',
   name: 'Ana Pérez',
   email: null,
-  cardNumbers: ['QR0001'],
+  cardNumbers: ['PAY0001', 'QR0001'],
+  cardNumber: 'QR0001',
   vehicleId: 'v1',
   vehiclePlate: 'AAA-111',
   missingCard: false,
@@ -43,7 +45,7 @@ const DRIVER: Driver = {
 
 describe('DriverVehicleForm', () => {
   function setup(current: Driver = DRIVER) {
-    const drivers = { get: vi.fn(() => of(current)), setVehicle: vi.fn(() => of(DRIVER)) };
+    const drivers = { get: vi.fn(() => of(current)), setAssignment: vi.fn(() => of(DRIVER)) };
     const vehicles = {
       list: vi.fn(() =>
         of({
@@ -71,11 +73,10 @@ describe('DriverVehicleForm', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement, drivers };
   }
 
-  it('shows the driver card and only active vehicles, with the current one selected', async () => {
+  it('shows only active vehicles, with the current one selected', async () => {
     const { fixture, el } = setup();
     await fixture.whenStable();
 
-    expect(el.textContent).toContain('QR0001');
     const select = el.querySelector<HTMLSelectElement>('#driver-vehicle')!;
     expect([...select.options].map((o) => o.value)).toEqual(['', 'v1', 'v2']);
     expect(select.value).toBe('v1');
@@ -123,7 +124,10 @@ describe('DriverVehicleForm', () => {
     el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
-    expect(drivers.setVehicle).toHaveBeenCalledWith('d1', { vehicleId: 'v2' });
+    expect(drivers.setAssignment).toHaveBeenCalledWith('d1', {
+      vehicleId: 'v2',
+      cardNumber: 'QR0001',
+    });
     expect(navigate).toHaveBeenCalledWith(['/drivers']);
   });
 
@@ -140,6 +144,84 @@ describe('DriverVehicleForm', () => {
     el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
-    expect(drivers.setVehicle).toHaveBeenCalledWith('d1', { vehicleId: null });
+    expect(drivers.setAssignment).toHaveBeenCalledWith('d1', {
+      vehicleId: null,
+      cardNumber: 'QR0001',
+    });
+  });
+
+  it('offers the user cards with the assigned one selected', async () => {
+    const { fixture, el } = setup();
+    await fixture.whenStable();
+
+    const select = el.querySelector<HTMLSelectElement>('#driver-card')!;
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'PAY0001', 'QR0001']);
+    expect(select.value).toBe('QR0001');
+  });
+
+  it('flags an assigned card that is no longer active and blocks saving it unchanged', async () => {
+    const { fixture, el } = setup({
+      ...DRIVER,
+      cardNumbers: ['PAY0001'],
+      cardNumber: 'QR0001',
+      missingCard: true,
+    });
+    await fixture.whenStable();
+
+    const select = el.querySelector<HTMLSelectElement>('#driver-card')!;
+    expect(select.value).toBe('QR0001');
+    expect(select.selectedOptions[0].textContent).toContain('QR0001 (actual, inactiva)');
+    expect(el.textContent).toContain('ya no está activa en la corporativa');
+
+    const save = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(save.disabled).toBe(true);
+
+    select.value = 'PAY0001';
+    select.dispatchEvent(new Event('input'));
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(save.disabled).toBe(false);
+  });
+
+  it('saves the chosen card, or none to clear it', async () => {
+    const { fixture, el, drivers } = setup();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await fixture.whenStable();
+    const select = el.querySelector<HTMLSelectElement>('#driver-card')!;
+    select.value = 'PAY0001';
+    select.dispatchEvent(new Event('input'));
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+
+    expect(drivers.setAssignment).toHaveBeenCalledWith('d1', {
+      vehicleId: 'v1',
+      cardNumber: 'PAY0001',
+    });
+  });
+
+  it('shows the API error on the card field', async () => {
+    const { fixture, el, drivers } = setup();
+    drivers.setAssignment.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              errors: { cardNumber: ['La tarjeta no pertenece al conductor o no está activa.'] },
+            },
+          }),
+      ),
+    );
+    await fixture.whenStable();
+
+    el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('La tarjeta no pertenece al conductor o no está activa.');
   });
 });
