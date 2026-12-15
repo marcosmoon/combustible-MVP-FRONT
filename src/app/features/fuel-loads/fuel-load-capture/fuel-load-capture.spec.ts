@@ -31,6 +31,10 @@ const station: FuelStation = {
 const load: FuelLoad = {
   id: 'l1',
   cardNumber: 'T-123',
+  driverId: 'd1',
+  driverName: 'Ana Pérez',
+  vehicleId: 'v1',
+  vehiclePlate: 'ABC-123',
   fuelStationId: 's1',
   fuelStationName: 'ESTACION UNO',
   loadDate: '2026-12-09',

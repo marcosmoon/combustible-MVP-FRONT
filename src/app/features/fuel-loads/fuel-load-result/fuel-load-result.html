@@ -23,6 +23,14 @@
       <dd>{{ load().cardNumber }}</dd>
     </div>
     <div>
+      <dt>Conductor</dt>
+      <dd>{{ load().driverName ?? 'Sin conductor' }}</dd>
+    </div>
+    <div>
+      <dt>Vehículo</dt>
+      <dd>{{ load().vehiclePlate ?? 'Sin vehículo' }}</dd>
+    </div>
+    <div>
       <dt>Importe</dt>
       <dd>{{ load().amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
     </div>
