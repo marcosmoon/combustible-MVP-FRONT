@@ -40,6 +40,7 @@ const load: FuelLoad = {
   loadDate: '2026-12-09',
   amount: 500,
   pricePerLiter: 25,
+  liters: 20,
 };
 
 function futureDate(days = 1): string {

@@ -18,6 +18,7 @@ const load: FuelLoad = {
   loadDate: '2026-12-09',
   amount: 500,
   pricePerLiter: 25,
+  liters: 1234.5,
 };
 
 describe('FuelLoadResult', () => {
@@ -39,6 +40,7 @@ describe('FuelLoadResult', () => {
     expect(el.textContent).toContain('09/12/2026');
     expect(el.textContent).toContain('$500.00');
     expect(el.textContent).toContain('$25.000');
+    expect(el.textContent).toContain('1,234.50');
   });
 
   it('marks the missing driver and vehicle', () => {
