@@ -38,7 +38,15 @@ export const FUEL_LOAD_EVALUATION_LABELS: Readonly<Record<FuelLoadEvaluation, st
   LOAD_CHECK_RESULT_LABELS;
 
 export type LoadCheckValueOrigin =
-  'Catalog' | 'Adjusted' | 'Ticket' | 'Calculated' | 'Station' | 'Zone' | 'ClientSettings';
+  | 'Catalog'
+  | 'Adjusted'
+  | 'Ticket'
+  | 'Calculated'
+  | 'Station'
+  | 'Zone'
+  | 'ClientSettings'
+  | 'Vehicle'
+  | 'CompanyDefault';
 
 export const LOAD_CHECK_SEVERITY_LABELS: Readonly<Record<LoadCheckSeverity, string>> = {
   Critical: 'Crítica',
@@ -53,6 +61,8 @@ export const LOAD_CHECK_ORIGIN_LABELS: Readonly<Record<LoadCheckValueOrigin, str
   Station: 'Estación',
   Zone: 'Zona',
   ClientSettings: 'Parámetro del cliente',
+  Vehicle: 'Vehículo',
+  CompanyDefault: 'Predeterminado de la empresa',
 };
 
 /** One value a control used, saved by the API with its origin so history never changes. */

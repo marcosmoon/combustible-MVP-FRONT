@@ -240,6 +240,103 @@ describe('FuelLoadResult', () => {
     expect(item.querySelector('.result__check-values')?.textContent).toContain('(CONUEE)');
   });
 
+  const consumptionValues = (kmPerDayOrigin: 'Vehicle' | 'CompanyDefault') => [
+    { name: 'Litros cargados del día', value: 20, unit: 'L', origin: 'Calculated' as const },
+    { name: 'Días desde la carga anterior', value: 2, unit: 'días', origin: 'Calculated' as const },
+    { name: 'Km por día', value: 120, unit: 'km/día', origin: kmPerDayOrigin },
+    { name: 'Rendimiento', value: 15, unit: 'km/L', origin: 'Catalog' as const },
+    { name: 'Litros esperados', value: 16, unit: 'L', origin: 'Calculated' as const },
+    { name: 'Tolerancia de rendimiento', value: 20, unit: '%', origin: 'ClientSettings' as const },
+    { name: 'Límite', value: 19.2, unit: 'L', origin: 'Calculated' as const },
+  ];
+
+  it('shows the medium consumption alert with its values, units and origins', () => {
+    const { el } = setup({
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'ExpectedConsumption',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: null,
+          formula: 'litros del día > litros esperados × (1 + tolerancia)',
+          values: consumptionValues('CompanyDefault'),
+        },
+      ],
+    });
+
+    const item = el.querySelector('.result__check')!;
+    expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('Alerta · Media');
+    const values = Array.from(item.querySelectorAll('.result__check-values li')).map((li) =>
+      li.textContent?.replace(/[ \n]+/g, ' ').trim(),
+    );
+    expect(values).toEqual([
+      'Litros cargados del día: 20.00 L\u00a0(Calculado)',
+      'Días desde la carga anterior: 2 días\u00a0(Calculado)',
+      'Km por día: 120.00 km/día\u00a0(Predeterminado de la empresa)',
+      'Rendimiento: 15.00 km/L\u00a0(CONUEE)',
+      'Litros esperados: 16.00 L\u00a0(Calculado)',
+      'Tolerancia de rendimiento: 20.00 %\u00a0(Parámetro del cliente)',
+      'Límite: 19.20 L\u00a0(Calculado)',
+    ]);
+    expect(item.querySelector('.result__check-formula')?.textContent).toContain(
+      'litros del día > litros esperados × (1 + tolerancia)',
+    );
+  });
+
+  it('labels a km per day set on the vehicle', () => {
+    const { el } = setup({
+      checks: [
+        {
+          control: 'ExpectedConsumption',
+          result: 'Passed',
+          severity: null,
+          reason: null,
+          formula: 'litros del día > litros esperados × (1 + tolerancia)',
+          values: consumptionValues('Vehicle'),
+        },
+      ],
+    });
+
+    expect(el.querySelector('.result__check-values')?.textContent).toContain('(Vehículo)');
+  });
+
+  it('shows the first-load reason when the consumption control cannot be evaluated', () => {
+    const { el } = setup({
+      checks: [
+        {
+          ...load.checks[2],
+          reason: 'Es la primera carga del vehículo, no hay carga anterior.',
+        },
+      ],
+    });
+
+    const item = el.querySelector('.result__check')!;
+    expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
+    expect(item.textContent).toContain('Es la primera carga del vehículo, no hay carga anterior.');
+  });
+
+  it('shows a load with the three controls passed as passed', () => {
+    const passed = (control: 'TankCapacity' | 'FuelPrice' | 'ExpectedConsumption') => ({
+      control,
+      result: 'Passed' as const,
+      severity: null,
+      reason: null,
+      formula: 'f',
+      values: [],
+    });
+    const { el } = setup({
+      evaluation: 'Passed',
+      checks: [passed('TankCapacity'), passed('FuelPrice'), passed('ExpectedConsumption')],
+    });
+
+    expect(el.querySelector('.result__summary')?.textContent).toContain('Pasó');
+    const badges = Array.from(el.querySelectorAll('.result__check app-status-badge')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(badges).toEqual(['Pasó', 'Pasó', 'Pasó']);
+  });
+
   it('shows the evaluation returned by the API, never as passed by default', () => {
     const { el } = setup();
 
