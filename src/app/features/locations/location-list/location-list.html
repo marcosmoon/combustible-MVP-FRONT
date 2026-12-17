@@ -1,0 +1,51 @@
+<app-page-header [title]="title()">
+  <a actions class="btn" routerLink="/locations/new">Nueva ubicación</a>
+</app-page-header>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-search">Buscar</label>
+    <input
+      #searchBox
+      id="filter-search"
+      type="search"
+      placeholder="Nombre, estado o municipio"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+</form>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  @if (statusError(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+  <app-data-table
+    caption="Ubicaciones"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="locations.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay ubicaciones registradas."
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="locations.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}
+
+<app-confirm-dialog
+  [open]="confirming() !== null"
+  title="Dar de baja ubicación"
+  [message]="'La ubicación ' + (confirming()?.name ?? '') + ' dejará de estar disponible.'"
+  confirmLabel="Dar de baja"
+  [busy]="savingStatus()"
+  (confirmed)="confirmDeactivate()"
+  (cancelled)="cancelDeactivate()"
+/>

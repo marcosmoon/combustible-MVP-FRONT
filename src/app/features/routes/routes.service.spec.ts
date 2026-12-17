@@ -37,7 +37,13 @@ describe('RoutesService', () => {
   });
 
   it('posts the create body', () => {
-    const body = { name: 'Norte', origin: 'Monterrey', destination: 'Saltillo', distanceKm: 85 };
+    const body = {
+      name: 'Norte',
+      originId: 'l1',
+      destinationId: 'l2',
+      distanceKm: 85,
+      estimatedMinutes: null,
+    };
     service.create(body).subscribe();
     const req = http.expectOne('/api/routes');
     expect(req.request.method).toBe('POST');
@@ -46,7 +52,13 @@ describe('RoutesService', () => {
   });
 
   it('puts the update body', () => {
-    const body = { name: 'Norte', origin: 'Monterrey', destination: 'Saltillo', distanceKm: 90.5 };
+    const body = {
+      name: 'Norte',
+      originId: 'l1',
+      destinationId: 'l2',
+      distanceKm: 90.5,
+      estimatedMinutes: 75,
+    };
     service.update('r1', body).subscribe();
     const req = http.expectOne('/api/routes/r1');
     expect(req.request.method).toBe('PUT');

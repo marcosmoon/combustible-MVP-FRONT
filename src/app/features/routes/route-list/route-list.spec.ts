@@ -15,9 +15,12 @@ function route(overrides: Partial<FleetRoute> = {}): FleetRoute {
   return {
     id: 'r1',
     name: 'Norte',
-    origin: 'Monterrey',
-    destination: 'Saltillo',
+    originId: 'l1',
+    originName: 'Monterrey',
+    destinationId: 'l2',
+    destinationName: 'Saltillo',
     distanceKm: 1234.5,
+    estimatedMinutes: 135,
     active: true,
     ...overrides,
   };
@@ -67,9 +70,29 @@ describe('RouteList', () => {
     expect(row?.textContent).toContain('Monterrey');
     expect(row?.textContent).toContain('Saltillo');
     expect(row?.textContent).toContain('1,234.50');
+    expect(row?.textContent).toContain('2h 15m');
     expect(row?.textContent).toContain('Activa');
     expect(el.querySelector('a[href="/routes/new"]')?.textContent).toContain('Nueva ruta');
     expect(el.querySelector('thead')?.textContent).toContain('Distancia (km)');
+    expect(el.querySelector('thead')?.textContent).toContain('Duración');
+  });
+
+  it('formats short durations in minutes and shows a dash without an estimate', async () => {
+    const { fixture, el } = setup(() =>
+      of(
+        page([
+          route({ id: 'r1', estimatedMinutes: 45 }),
+          route({ id: 'r2', estimatedMinutes: null }),
+          route({ id: 'r3', estimatedMinutes: 120 }),
+        ]),
+      ),
+    );
+    await fixture.whenStable();
+
+    const durations = [...el.querySelectorAll('tbody tr')].map((row) =>
+      row.querySelectorAll('td')[4].textContent?.trim(),
+    );
+    expect(durations).toEqual(['45 min', '—', '2h 0m']);
   });
 
   it('searches after the debounce, going back to the first page', async () => {

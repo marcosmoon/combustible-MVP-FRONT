@@ -1,0 +1,54 @@
+<dialog
+  #dialog
+  class="location-dialog"
+  aria-labelledby="location-dialog-title"
+  (cancel)="onCancel($event)"
+>
+  <h2 id="location-dialog-title" class="location-dialog__title">Nueva ubicación</h2>
+  <form class="location-dialog__form" novalidate (submit)="onSubmit($event)">
+    @if (errorMessage(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Nombre"
+      fieldId="nl-name"
+      [field]="form.name"
+      [serverErrors]="errorsFor('name')"
+    >
+      <input id="nl-name" type="text" [formField]="form.name" />
+    </app-form-field>
+
+    <app-form-field
+      label="Estado"
+      fieldId="nl-state"
+      [field]="form.state"
+      [serverErrors]="errorsFor('state')"
+    >
+      <input id="nl-state" type="text" [formField]="form.state" />
+    </app-form-field>
+
+    <app-form-field
+      label="Municipio"
+      fieldId="nl-municipality"
+      [field]="form.municipality"
+      [serverErrors]="errorsFor('municipality')"
+    >
+      <input id="nl-municipality" type="text" [formField]="form.municipality" />
+    </app-form-field>
+
+    <app-form-field
+      label="Dirección"
+      fieldId="nl-address"
+      [field]="form.address"
+      [serverErrors]="errorsFor('address')"
+    >
+      <input id="nl-address" type="text" [formField]="form.address" />
+    </app-form-field>
+
+    <div class="location-dialog__actions">
+      <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="busy()">Guardar ubicación</button>
+    </div>
+  </form>
+</dialog>

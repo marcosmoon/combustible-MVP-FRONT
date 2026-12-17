@@ -1,48 +1,75 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormField, form, max, maxLength, required, submit, validate } from '@angular/forms/signals';
+import {
+  FormField,
+  form,
+  max,
+  maxLength,
+  required,
+  submit,
+  validate,
+} from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
-import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
+import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
-import { FleetRoute } from '../route.model';
+import { LocationDialog } from '../../locations/location-dialog/location-dialog';
+import { LOCATION_FIELDS, Location, SaveLocationRequest } from '../../locations/location.model';
+import { LocationsService } from '../../locations/locations.service';
+import { FleetRoute, SaveRouteRequest } from '../route.model';
 import { RoutesService } from '../routes.service';
 
 interface RouteFormValue {
   name: string;
-  origin: string;
-  destination: string;
+  originId: string;
+  destinationId: string;
   distanceKm: number | null;
+  estimatedMinutes: number | null;
 }
 
-const EMPTY_VALUE: RouteFormValue = { name: '', origin: '', destination: '', distanceKm: null };
+interface LocationOption {
+  id: string;
+  name: string;
+}
+
+type LocationTarget = 'originId' | 'destinationId';
+
+const EMPTY_VALUE: RouteFormValue = {
+  name: '',
+  originId: '',
+  destinationId: '',
+  distanceKm: null,
+  estimatedMinutes: null,
+};
 const DEFAULT_ERROR = 'No se pudo guardar la ruta. Intenta de nuevo.';
+const LOCATION_DEFAULT_ERROR = 'No se pudo guardar la ubicación. Intenta de nuevo.';
 const LIST_URL = '/routes';
-const FIELDS = ['name', 'origin', 'destination', 'distanceKm'];
+const FIELDS = ['name', 'originId', 'destinationId', 'distanceKm', 'estimatedMinutes'];
 const MAX_NAME_LENGTH = 100;
-const MAX_PLACE_LENGTH = 150;
 const MAX_DISTANCE_KM = 99_999.99;
+const LOCATION_PAGE_SIZE = 100;
 
 function toFormValue(route: FleetRoute): RouteFormValue {
   return {
     name: route.name,
-    origin: route.origin,
-    destination: route.destination,
+    originId: route.originId,
+    destinationId: route.destinationId,
     distanceKm: route.distanceKm,
+    estimatedMinutes: route.estimatedMinutes,
   };
 }
 
 @Component({
-  imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
+  imports: [ApiErrorNotice, FormField, FormFieldWrapper, LocationDialog, PageHeader, RouterLink],
   selector: 'app-route-form',
   styleUrl: './route-form.scss',
   templateUrl: './route-form.html',
 })
 export class RouteForm {
   private readonly service = inject(RoutesService);
+  private readonly locationsService = inject(LocationsService);
   private readonly router = inject(Router);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
@@ -57,7 +84,38 @@ export class RouteForm {
   private readonly existingRoute = computed(() =>
     this.existing.hasValue() ? this.existing.value() : null,
   );
-  protected readonly loadFailed = computed(() => this.existing.error() !== undefined);
+  protected readonly locations = rxResource({
+    stream: () =>
+      this.locationsService.list({ activeOnly: true, page: 1, pageSize: LOCATION_PAGE_SIZE }),
+  });
+  protected readonly loadFailed = computed(
+    () => this.existing.error() !== undefined || this.locations.error() !== undefined,
+  );
+  protected readonly loading = computed(
+    () => this.locations.isLoading() || (this.isEdit && this.existing.isLoading()),
+  );
+
+  // Locations created inline; the active catalog is read once.
+  private readonly createdLocations = signal<LocationOption[]>([]);
+  protected readonly options = computed<LocationOption[]>(() => {
+    const loaded: LocationOption[] = this.locations.hasValue()
+      ? this.locations.value().items.map((l) => ({ id: l.id, name: l.name }))
+      : [];
+    const route = this.existingRoute();
+    const saved: LocationOption[] = route
+      ? [
+          { id: route.originId, name: route.originName },
+          { id: route.destinationId, name: route.destinationName },
+        ]
+      : [];
+    const all = [...loaded, ...this.createdLocations(), ...saved];
+    return all.filter((option, index) => all.findIndex((o) => o.id === option.id) === index);
+  });
+
+  protected readonly dialogTarget = signal<LocationTarget | null>(null);
+  protected readonly savingLocation = signal(false);
+  protected readonly locationError = signal<string | null>(null);
+  protected readonly locationFieldErrors = signal<Record<string, string[]>>({});
   protected readonly saveError = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
 
@@ -67,13 +125,16 @@ export class RouteForm {
   });
 
   protected readonly form = form(this.value, (path) => {
-    required(path.name);
-    required(path.origin);
-    required(path.destination);
     maxLength(path.name, MAX_NAME_LENGTH, { message: 'Máximo 100 caracteres.' });
-    maxLength(path.origin, MAX_PLACE_LENGTH, { message: 'Máximo 150 caracteres.' });
-    maxLength(path.destination, MAX_PLACE_LENGTH, { message: 'Máximo 150 caracteres.' });
+    required(path.originId);
+    required(path.destinationId);
     required(path.distanceKm);
+    validate(path.estimatedMinutes, ({ value }) => {
+      const minutes = value();
+      return minutes !== null && (!Number.isInteger(minutes) || minutes <= 0)
+        ? { kind: 'positive', message: 'Debe ser un número entero mayor a 0.' }
+        : undefined;
+    });
     validate(path.distanceKm, ({ value }) => {
       const distance = value();
       return distance !== null && distance <= 0
@@ -102,32 +163,57 @@ export class RouteForm {
     });
   }
 
+  protected openLocationDialog(target: LocationTarget): void {
+    this.locationError.set(null);
+    this.locationFieldErrors.set({});
+    this.dialogTarget.set(target);
+  }
+
+  protected closeLocationDialog(): void {
+    if (!this.savingLocation()) {
+      this.dialogTarget.set(null);
+    }
+  }
+
+  protected createLocation(request: SaveLocationRequest): void {
+    const target = this.dialogTarget();
+    if (target === null || this.savingLocation()) {
+      return;
+    }
+    this.savingLocation.set(true);
+    this.locationError.set(null);
+    this.locationFieldErrors.set({});
+    this.locationsService.create(request).subscribe({
+      next: (location: Location) => {
+        this.savingLocation.set(false);
+        this.createdLocations.update((list) => [...list, { id: location.id, name: location.name }]);
+        this.value.update((current) => ({ ...current, [target]: location.id }));
+        this.dialogTarget.set(null);
+      },
+      error: (error: unknown) => {
+        this.savingLocation.set(false);
+        const result = toSaveError(error, LOCATION_FIELDS, LOCATION_DEFAULT_ERROR);
+        this.locationFieldErrors.set(result.fieldErrors);
+        this.locationError.set(result.message);
+      },
+    });
+  }
+
   private save() {
     const value = this.value();
-    const body = {
-      name: value.name,
-      origin: value.origin,
-      destination: value.destination,
+    const body: SaveRouteRequest = {
+      name: value.name.trim() || null,
+      originId: value.originId,
+      destinationId: value.destinationId,
       distanceKm: value.distanceKm ?? 0,
+      estimatedMinutes: value.estimatedMinutes,
     };
     return this.id !== null ? this.service.update(this.id, body) : this.service.create(body);
   }
 
   private showSaveError(error: unknown): void {
-    if (!(error instanceof HttpErrorResponse)) {
-      this.saveError.set(DEFAULT_ERROR);
-      return;
-    }
-    const problem = (error.error ?? {}) as ApiValidationProblem;
-    const fieldErrors = error.status === 400 ? (problem.errors ?? {}) : {};
-    const unmapped = Object.entries(fieldErrors)
-      .filter(([key]) => !FIELDS.includes(key))
-      .flatMap(([, messages]) => messages);
-    this.serverErrors.set(
-      Object.fromEntries(Object.entries(fieldErrors).filter(([key]) => FIELDS.includes(key))),
-    );
-    const generic = problem.detail ?? (unmapped.length > 0 ? unmapped.join(' ') : null);
-    const hasFieldErrors = Object.keys(this.serverErrors()).length > 0;
-    this.saveError.set(generic ?? (hasFieldErrors ? null : DEFAULT_ERROR));
+    const result = toSaveError(error, FIELDS, DEFAULT_ERROR);
+    this.serverErrors.set(result.fieldErrors);
+    this.saveError.set(result.message);
   }
 }
