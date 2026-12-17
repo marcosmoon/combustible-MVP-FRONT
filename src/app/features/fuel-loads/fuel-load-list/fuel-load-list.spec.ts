@@ -23,6 +23,7 @@ function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
     amount: 1234.5,
     pricePerLiter: 25,
     liters: 49.38,
+    loadLink: 'Complete',
     ...overrides,
   };
 }
@@ -69,15 +70,43 @@ describe('FuelLoadList', () => {
     expect(el.querySelector('a[href="/fuel-loads/new"]')?.textContent).toContain('Capturar carga');
   });
 
-  it('labels loads without driver or vehicle', async () => {
+  it('labels loads without driver', async () => {
     const { fixture, el } = setup(() =>
-      of(page([load({ driverId: null, driverName: null, vehicleId: null, vehiclePlate: null })])),
+      of(
+        page([
+          load({
+            driverId: null,
+            driverName: null,
+            vehicleId: null,
+            vehiclePlate: null,
+            loadLink: 'WithoutDriver',
+          }),
+        ]),
+      ),
     );
     await fixture.whenStable();
 
-    const row = el.querySelector('tbody tr');
-    expect(row?.textContent).toContain('Sin conductor');
-    expect(row?.textContent).toContain('Sin vehículo');
+    const badges = el.querySelectorAll('tbody app-status-badge');
+    expect(badges).toHaveLength(1);
+    expect(badges[0].textContent?.trim()).toBe('Sin conductor');
+  });
+
+  it('labels loads without vehicle', async () => {
+    const { fixture, el } = setup(() =>
+      of(page([load({ vehicleId: null, vehiclePlate: null, loadLink: 'WithoutVehicle' })])),
+    );
+    await fixture.whenStable();
+
+    const badges = el.querySelectorAll('tbody app-status-badge');
+    expect(badges).toHaveLength(1);
+    expect(badges[0].textContent?.trim()).toBe('Sin vehículo');
+  });
+
+  it('shows no label for complete loads', async () => {
+    const { fixture, el } = setup(() => of(page([load()])));
+    await fixture.whenStable();
+
+    expect(el.querySelector('tbody app-status-badge')).toBeNull();
   });
 
   it('shows the empty state', async () => {

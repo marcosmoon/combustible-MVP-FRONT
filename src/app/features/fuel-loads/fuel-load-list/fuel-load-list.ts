@@ -9,7 +9,7 @@ import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { VehiclesService } from '../../vehicles/vehicles.service';
-import { FuelLoad, FuelLoadQuery } from '../fuel-load.model';
+import { FUEL_LOAD_LINK_LABELS, FuelLoad, FuelLoadQuery } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
 
 const PAGE_SIZE = 20;
@@ -74,8 +74,14 @@ export class FuelLoadList {
     { id: 'date', header: 'Fecha', value: (l) => l.loadDate, format: 'date' },
     { id: 'station', header: 'Estación', value: (l) => l.fuelStationName },
     { id: 'card', header: 'Tarjeta', value: (l) => l.cardNumber },
-    { id: 'driver', header: 'Conductor', value: (l) => l.driverName ?? 'Sin conductor' },
-    { id: 'vehicle', header: 'Vehículo', value: (l) => l.vehiclePlate ?? 'Sin vehículo' },
+    { id: 'driver', header: 'Conductor', value: (l) => l.driverName },
+    { id: 'vehicle', header: 'Vehículo', value: (l) => l.vehiclePlate },
+    {
+      id: 'status',
+      header: 'Estado',
+      value: (l) => FUEL_LOAD_LINK_LABELS[l.loadLink],
+      format: 'badge',
+    },
     {
       id: 'amount',
       header: 'Importe',

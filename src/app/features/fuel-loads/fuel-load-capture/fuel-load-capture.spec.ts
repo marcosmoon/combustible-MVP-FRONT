@@ -41,6 +41,7 @@ const load: FuelLoad = {
   amount: 500,
   pricePerLiter: 25,
   liters: 20,
+  loadLink: 'Complete',
 };
 
 function futureDate(days = 1): string {

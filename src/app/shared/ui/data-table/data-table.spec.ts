@@ -40,6 +40,12 @@ class Host {
     { id: 'amount', header: 'Monto', value: (r) => r.amount, format: 'currency', align: 'end' },
     { id: 'liters', header: 'Litros', value: (r) => r.liters, format: 'liters', align: 'end' },
     { id: 'at', header: 'Fecha', value: (r) => r.at, format: 'datetime' },
+    {
+      id: 'state',
+      header: 'Estado',
+      value: (r) => (r.active ? null : 'Inactivo'),
+      format: 'badge',
+    },
   ];
   readonly actions: TableAction<Row>[] = [
     { id: 'edit', label: 'Editar', ariaLabel: (r) => `Editar ${r.name}` },
@@ -65,6 +71,7 @@ describe('DataTable', () => {
       'Monto',
       'Litros',
       'Fecha',
+      'Estado',
       'Acciones',
     ]);
     const first = el.querySelectorAll('tbody tr')[0].textContent ?? '';
@@ -72,6 +79,13 @@ describe('DataTable', () => {
     expect(first).toContain('10.00 L');
     expect(first).toContain('02/01/2026 10:30');
     expect(el.querySelectorAll('tbody tr')[1].textContent).toContain('—');
+  });
+
+  it('renders badge cells as text and a dash when empty', async () => {
+    const { el } = await setup();
+    const rows = el.querySelectorAll('tbody tr');
+    expect(rows[0].querySelector('app-status-badge')).toBeNull();
+    expect(rows[1].querySelector('app-status-badge')?.textContent?.trim()).toBe('Inactivo');
   });
 
   it('emits the action with its row and honours visible()', async () => {
