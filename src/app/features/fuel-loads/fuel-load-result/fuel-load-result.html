@@ -60,9 +60,26 @@
       @for (check of load().checks; track check.control) {
         <li class="result__check" [attr.data-control]="check.control">
           <span class="result__check-name">{{ controlLabels[check.control] }}</span>
-          <app-status-badge [label]="resultLabels[check.result]" />
+          <app-status-badge [label]="badgeLabel(check)" />
           @if (check.reason) {
             <p class="result__check-reason">{{ check.reason }}</p>
+          }
+          @if (check.values.length > 0) {
+            <ul
+              class="result__check-values"
+              [attr.aria-label]="'Valores de ' + controlLabels[check.control]"
+            >
+              @for (item of check.values; track item.name) {
+                <li>
+                  {{ item.name }}:
+                  <strong>{{ item.value | number: '1.2-2' }} {{ item.unit }}</strong>
+                  <span class="result__check-origin">&nbsp;({{ originLabels[item.origin] }})</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (check.formula) {
+            <p class="result__check-formula">Fórmula: {{ check.formula }}</p>
           }
         </li>
       }

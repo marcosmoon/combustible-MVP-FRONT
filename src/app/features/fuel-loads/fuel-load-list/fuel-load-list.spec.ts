@@ -172,6 +172,52 @@ describe('FuelLoadList', () => {
     });
   });
 
+  it('sends onlyAlerts only while the checkbox is checked and goes back to the first page', async () => {
+    const { fixture, el, service } = setup(() => of(page([load()])));
+    await fixture.whenStable();
+    expect(service.list).toHaveBeenLastCalledWith({
+      vehicleId: undefined,
+      onlyAlerts: undefined,
+      page: 1,
+      pageSize: 20,
+    });
+
+    const box = el.querySelector<HTMLInputElement>('.filters__check input')!;
+    expect(el.querySelector('.filters__check')?.textContent).toContain('Solo con alertas');
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(service.list).toHaveBeenLastCalledWith({
+      vehicleId: undefined,
+      onlyAlerts: true,
+      page: 1,
+      pageSize: 20,
+    });
+
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(service.list).toHaveBeenLastCalledWith({
+      vehicleId: undefined,
+      onlyAlerts: undefined,
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  it('shows a specific empty message when filtering only alerts', async () => {
+    const { fixture, el } = setup(() => of(page<FuelLoad>([])));
+    await fixture.whenStable();
+    const box = el.querySelector<HTMLInputElement>('.filters__check input')!;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('No hay cargas con alertas.');
+  });
+
   it('keeps the table when only the vehicle options fail', async () => {
     const { fixture, el } = setup(
       () => of(page([load()])),
