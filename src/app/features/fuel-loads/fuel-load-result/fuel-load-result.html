@@ -24,12 +24,18 @@
     </div>
     <div>
       <dt>Conductor</dt>
-      <dd>{{ load().driverName ?? 'Sin conductor' }}</dd>
+      <dd>{{ load().driverName ?? '—' }}</dd>
     </div>
     <div>
       <dt>Vehículo</dt>
-      <dd>{{ load().vehiclePlate ?? 'Sin vehículo' }}</dd>
+      <dd>{{ load().vehiclePlate ?? '—' }}</dd>
     </div>
+    @if (linkLabel(); as label) {
+      <div>
+        <dt>Estado</dt>
+        <dd><app-status-badge [label]="label" /></dd>
+      </div>
+    }
     <div>
       <dt>Importe</dt>
       <dd>{{ load().amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>

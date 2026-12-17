@@ -6,6 +6,15 @@ export interface CaptureFuelLoadRequest {
   pricePerLiter: number;
 }
 
+export type FuelLoadLink = 'Complete' | 'WithoutDriver' | 'WithoutVehicle';
+
+/** Badge text per link state; a complete load has no badge. */
+export const FUEL_LOAD_LINK_LABELS: Readonly<Record<FuelLoadLink, string | null>> = {
+  Complete: null,
+  WithoutDriver: 'Sin conductor',
+  WithoutVehicle: 'Sin vehículo',
+};
+
 export interface FuelLoad {
   id: string;
   cardNumber: string;
@@ -19,6 +28,7 @@ export interface FuelLoad {
   amount: number;
   pricePerLiter: number;
   liters: number;
+  loadLink: FuelLoadLink;
 }
 
 export interface FuelLoadQuery {

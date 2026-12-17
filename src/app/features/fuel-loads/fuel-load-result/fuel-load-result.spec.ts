@@ -19,6 +19,7 @@ const load: FuelLoad = {
   amount: 500,
   pricePerLiter: 25,
   liters: 1234.5,
+  loadLink: 'Complete',
 };
 
 describe('FuelLoadResult', () => {
@@ -43,11 +44,28 @@ describe('FuelLoadResult', () => {
     expect(el.textContent).toContain('1,234.50');
   });
 
-  it('marks the missing driver and vehicle', () => {
-    const { el } = setup({ driverId: null, driverName: null, vehicleId: null, vehiclePlate: null });
+  it('labels a load without driver', () => {
+    const { el } = setup({
+      driverId: null,
+      driverName: null,
+      vehicleId: null,
+      vehiclePlate: null,
+      loadLink: 'WithoutDriver',
+    });
 
-    expect(el.textContent).toContain('Sin conductor');
-    expect(el.textContent).toContain('Sin vehículo');
+    expect(el.querySelector('app-status-badge')?.textContent?.trim()).toBe('Sin conductor');
+  });
+
+  it('labels a load without vehicle', () => {
+    const { el } = setup({ vehicleId: null, vehiclePlate: null, loadLink: 'WithoutVehicle' });
+
+    expect(el.querySelector('app-status-badge')?.textContent?.trim()).toBe('Sin vehículo');
+  });
+
+  it('shows no label for a complete load', () => {
+    const { el } = setup();
+
+    expect(el.querySelector('app-status-badge')).toBeNull();
   });
 
   it('emits again when asking for another load', () => {

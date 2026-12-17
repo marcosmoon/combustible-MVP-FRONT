@@ -49,6 +49,9 @@
                     @case ('datetime') {
                       {{ value | date: 'dd/MM/yyyy HH:mm' }}
                     }
+                    @case ('badge') {
+                      <app-status-badge [label]="'' + value" />
+                    }
                     @default {
                       {{ value }}
                     }

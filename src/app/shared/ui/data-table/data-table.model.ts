@@ -1,4 +1,4 @@
-export type CellFormat = 'text' | 'number' | 'currency' | 'liters' | 'date' | 'datetime';
+export type CellFormat = 'text' | 'number' | 'currency' | 'liters' | 'date' | 'datetime' | 'badge';
 
 export interface TableColumn<T> {
   readonly id: string;

@@ -1,9 +1,10 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
+import { StatusBadge } from '../status-badge/status-badge';
 import { TableAction, TableActionEvent, TableColumn } from './data-table.model';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, StatusBadge],
   selector: 'app-data-table',
   styleUrl: './data-table.scss',
   templateUrl: './data-table.html',
