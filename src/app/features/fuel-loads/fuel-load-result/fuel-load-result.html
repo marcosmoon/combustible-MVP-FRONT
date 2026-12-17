@@ -1,12 +1,19 @@
 <section class="result" aria-labelledby="fuel-load-result-title">
   <div class="result__heading">
     <div>
-      <h2 id="fuel-load-result-title">Carga guardada</h2>
-      <p class="result__subtitle">La carga se guardó correctamente.</p>
+      @if (preview()) {
+        <h2 id="fuel-load-result-title">Resultado</h2>
+        <p class="result__subtitle">Vista previa: aún no se ha guardado nada.</p>
+      } @else {
+        <h2 id="fuel-load-result-title">Carga guardada</h2>
+        <p class="result__subtitle">La carga se guardó correctamente.</p>
+      }
     </div>
-    <button class="btn btn--secondary" type="button" (click)="again.emit()">
-      Registrar otra carga
-    </button>
+    @if (!preview()) {
+      <button class="btn btn--secondary" type="button" (click)="again.emit()">
+        Registrar otra carga
+      </button>
+    }
   </div>
 
   <dl class="result__summary">
@@ -19,9 +26,15 @@
       <dd>{{ load().loadDate | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
     </div>
     <div>
-      <dt>Tarjeta</dt>
-      <dd>{{ load().cardNumber }}</dd>
+      <dt>Hora</dt>
+      <dd>{{ load().loadTime }}</dd>
     </div>
+    @if (load().cardNumber) {
+      <div>
+        <dt>Tarjeta</dt>
+        <dd>{{ load().cardNumber }}</dd>
+      </div>
+    }
     <div>
       <dt>Conductor</dt>
       <dd>{{ load().driverName ?? '—' }}</dd>
@@ -52,7 +65,43 @@
       <dt>Litros</dt>
       <dd>{{ load().liters | number: '1.2-2' }}</dd>
     </div>
+    <div>
+      <dt>Odómetro</dt>
+      <dd>{{ load().odometer === null ? '—' : (load().odometer | number: '1.0-0') + ' km' }}</dd>
+    </div>
+    <div>
+      <dt>Ruta del día</dt>
+      <dd>{{ load().routeKm === null ? '—' : (load().routeKm | number: '1.0-2') + ' km' }}</dd>
+    </div>
+    <div>
+      <dt>CFDI</dt>
+      <dd>
+        @if (load().ticketUuid) {
+          {{ load().ticketUuid }}
+          @if (load().ticketAmount !== null) {
+            · {{ load().ticketAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+          }
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Ticket</dt>
+      <dd>
+        <app-status-badge [label]="load().hasTicket ? 'Comprobado' : 'Pendiente'" />
+      </dd>
+    </div>
   </dl>
+
+  <section aria-labelledby="fuel-load-validation-title">
+    <h3 id="fuel-load-validation-title">Validación previa</h3>
+    <ul class="result__flags">
+      <li>La selfie coincide: {{ load().faceMatch ? 'Sí' : 'No' }}</li>
+      <li>Ubicación en la gasolinera: {{ load().gpsOnStation ? 'Sí' : 'No' }}</li>
+      <li>Foto del odómetro con cámara: {{ load().odometerPhoto ? 'Sí' : 'No' }}</li>
+    </ul>
+  </section>
 
   <section class="result__checks" aria-labelledby="fuel-load-checks-title">
     <h3 id="fuel-load-checks-title">Controles</h3>

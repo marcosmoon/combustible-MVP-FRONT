@@ -24,4 +24,9 @@ export class FuelLoadsService {
   create(request: CaptureFuelLoadRequest): Observable<FuelLoad> {
     return this.http.post<FuelLoad>(BASE_URL, request);
   }
+
+  /** Same body and response as `create`, but nothing is saved. */
+  preview(request: CaptureFuelLoadRequest): Observable<FuelLoad> {
+    return this.http.post<FuelLoad>(`${BASE_URL}/preview`, request);
+  }
 }

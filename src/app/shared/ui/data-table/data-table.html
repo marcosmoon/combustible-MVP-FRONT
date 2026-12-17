@@ -37,6 +37,9 @@
                     @case ('number') {
                       {{ value | number: '1.2-2' }}
                     }
+                    @case ('integer') {
+                      {{ value | number: '1.0-0' }}
+                    }
                     @case ('currency') {
                       {{ value | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
                     }

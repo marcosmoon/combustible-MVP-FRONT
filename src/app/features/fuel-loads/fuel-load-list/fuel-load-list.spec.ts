@@ -26,6 +26,15 @@ function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
     fuelStationId: 's1',
     fuelStationName: 'Estación Centro',
     loadDate: '2026-12-09',
+    loadTime: '14:30',
+    odometer: 45230,
+    routeKm: 140,
+    ticketUuid: null,
+    ticketAmount: null,
+    hasTicket: false,
+    faceMatch: true,
+    gpsOnStation: true,
+    odometerPhoto: true,
     amount: 1234.5,
     pricePerLiter: 25,
     liters: 49.38,
@@ -78,6 +87,22 @@ describe('FuelLoadList', () => {
     expect(el.querySelector('a[href="/fuel-loads/new"]')?.textContent).toContain('Capturar carga');
   });
 
+  it('shows time, odometer and the ticket state', async () => {
+    const { fixture, el } = setup(() =>
+      of(page([load({ odometer: 45230 }), load({ id: 'l2', odometer: null, hasTicket: true })])),
+    );
+    await fixture.whenStable();
+
+    const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
+    expect(headers).toEqual(expect.arrayContaining(['Hora', 'Odómetro', 'Ticket']));
+    const rows = el.querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toContain('14:30');
+    expect(rows[0].textContent).toContain('45,230');
+    expect(rows[0].textContent).toContain('Pendiente');
+    expect(rows[1].textContent).toContain('Comprobado');
+    expect(rows[1].textContent).toContain('—');
+  });
+
   it('labels loads without driver', async () => {
     const { fixture, el } = setup(() =>
       of(
@@ -94,7 +119,7 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['Sin conductor', 'No evaluado']);
+    expect(badgeTexts(el)).toEqual(['Sin conductor', 'No evaluado', 'Pendiente']);
   });
 
   it('labels loads without vehicle', async () => {
@@ -103,14 +128,14 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['Sin vehículo', 'No evaluado']);
+    expect(badgeTexts(el)).toEqual(['Sin vehículo', 'No evaluado', 'Pendiente']);
   });
 
   it('shows no link label for complete loads', async () => {
     const { fixture, el } = setup(() => of(page([load()])));
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['No evaluado']);
+    expect(badgeTexts(el)).toEqual(['No evaluado', 'Pendiente']);
   });
 
   it.each([
@@ -123,7 +148,7 @@ describe('FuelLoadList', () => {
 
     const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
     expect(headers).toContain('Resultado');
-    expect(badgeTexts(el)).toEqual([label]);
+    expect(badgeTexts(el)).toEqual([label, 'Pendiente']);
   });
 
   it('shows the empty state', async () => {

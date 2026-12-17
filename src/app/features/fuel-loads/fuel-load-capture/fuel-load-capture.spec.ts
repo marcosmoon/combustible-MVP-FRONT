@@ -3,11 +3,13 @@ import localeEsMx from '@angular/common/locales/es-MX';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { FuelStation, StationQuery } from '../../stations-and-prices/stations/station.model';
 import { StationsService } from '../../stations-and-prices/stations/stations.service';
-import { FuelLoad } from '../fuel-load.model';
-import { FuelLoadCapture } from './fuel-load-capture';
+import { CaptureFuelLoadRequest, FuelLoad } from '../fuel-load.model';
+import { Vehicle } from '../../vehicles/vehicle.model';
+import { VehiclesService } from '../../vehicles/vehicles.service';
+import { FuelLoadCapture, PREVIEW_DEBOUNCE_MS } from './fuel-load-capture';
 import { FuelLoadsService } from '../fuel-loads.service';
 import { StationPicker } from '../station-picker/station-picker';
 
@@ -30,7 +32,7 @@ const station: FuelStation = {
 
 const load: FuelLoad = {
   id: 'l1',
-  cardNumber: 'T-123',
+  cardNumber: null,
   driverId: 'd1',
   driverName: 'Ana Pérez',
   vehicleId: 'v1',
@@ -38,6 +40,15 @@ const load: FuelLoad = {
   fuelStationId: 's1',
   fuelStationName: 'ESTACION UNO',
   loadDate: '2026-12-09',
+  loadTime: '14:30',
+  odometer: 45230,
+  routeKm: null,
+  ticketUuid: null,
+  ticketAmount: null,
+  hasTicket: false,
+  faceMatch: true,
+  gpsOnStation: true,
+  odometerPhoto: true,
   amount: 500,
   pricePerLiter: 25,
   liters: 20,
@@ -46,18 +57,36 @@ const load: FuelLoad = {
   checks: [],
 };
 
+const vehicles = [
+  { id: 'v1', plate: 'UFR-482-A' },
+  { id: 'v2', plate: 'UFR-517-B' },
+] as Vehicle[];
+
 function futureDate(days = 1): string {
   const date = new Date(Date.now() + days * 86_400_000);
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(date);
 }
 
 describe('FuelLoadCapture', () => {
-  function setup(create = vi.fn(() => of(load))) {
+  function setup(
+    overrides: {
+      create?: (request: CaptureFuelLoadRequest) => Observable<FuelLoad>;
+      preview?: (request: CaptureFuelLoadRequest) => Observable<FuelLoad>;
+    } = {},
+  ) {
+    const create = vi.fn(overrides.create ?? ((_request: CaptureFuelLoadRequest) => of(load)));
+    const preview = vi.fn(overrides.preview ?? ((_request: CaptureFuelLoadRequest) => of(load)));
     TestBed.configureTestingModule({
       imports: [FuelLoadCapture],
       providers: [
         provideRouter([]),
-        { provide: FuelLoadsService, useValue: { create } },
+        { provide: FuelLoadsService, useValue: { create, preview } },
+        {
+          provide: VehiclesService,
+          useValue: {
+            list: vi.fn(() => of({ items: vehicles, page: 1, pageSize: 100, total: 2 })),
+          },
+        },
         {
           provide: StationsService,
           useValue: {
@@ -67,25 +96,24 @@ describe('FuelLoadCapture', () => {
       ],
     });
     const fixture = TestBed.createComponent(FuelLoadCapture);
-    return { fixture, el: fixture.nativeElement as HTMLElement, create };
+    return { fixture, el: fixture.nativeElement as HTMLElement, create, preview };
   }
 
-  async function pickStation(
-    fixture: { whenStable(): Promise<void> },
-    el: HTMLElement,
-  ): Promise<void> {
+  type Fixture = { whenStable(): Promise<void> };
+
+  async function pickStation(fixture: Fixture, el: HTMLElement): Promise<void> {
     await fixture.whenStable();
     el.querySelector<HTMLButtonElement>('app-station-picker tbody button')?.click();
     await fixture.whenStable();
   }
 
   async function fill(
-    fixture: { whenStable(): Promise<void> },
+    fixture: Fixture,
     el: HTMLElement,
     selector: string,
     value: string,
   ): Promise<void> {
-    const input = el.querySelector<HTMLInputElement>(selector);
+    const input = el.querySelector<HTMLInputElement | HTMLSelectElement>(selector);
     if (!input) {
       throw new Error(`Input ${selector} not found`);
     }
@@ -94,34 +122,135 @@ describe('FuelLoadCapture', () => {
     await fixture.whenStable();
   }
 
+  async function choose(fixture: Fixture, el: HTMLElement, value: string): Promise<void> {
+    el.querySelector<HTMLInputElement>(`input[type="radio"][value="${value}"]`)?.click();
+    await fixture.whenStable();
+  }
+
+  async function fillRequired(fixture: Fixture, el: HTMLElement): Promise<void> {
+    await fill(fixture, el, '#fl-vehicle', 'v1');
+    await fill(fixture, el, '#fl-liters', '34');
+    await fill(fixture, el, '#fl-price', '25.54');
+    await fill(fixture, el, '#fl-odometer', '45230');
+  }
+
+  async function waitForPreview(fixture: Fixture): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, PREVIEW_DEBOUNCE_MS + 100));
+    await fixture.whenStable();
+  }
+
   function submitForm(el: HTMLElement): void {
     el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
-  it('creates a load and shows what was saved', async () => {
+  it('captures by vehicle with liters and sends the full body', async () => {
     const { fixture, el, create } = setup();
     await pickStation(fixture, el);
 
+    const options = Array.from(el.querySelectorAll('#fl-vehicle option')).map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(options).toEqual(['Selecciona un vehículo', 'UFR-482-A', 'UFR-517-B']);
     expect(el.querySelector<HTMLInputElement>('#fl-station')?.value).toBe('ESTACION UNO');
     const date = el.querySelector<HTMLInputElement>('#fl-date')?.value;
-    await fill(fixture, el, '#fl-card', '  T-123  ');
-    await fill(fixture, el, '#fl-amount', '500');
-    await fill(fixture, el, '#fl-price', '25');
+    const time = el.querySelector<HTMLInputElement>('#fl-time')?.value;
+    await fillRequired(fixture, el);
+    await fill(fixture, el, '#fl-route-km', '140');
     submitForm(el);
     await fixture.whenStable();
 
     expect(create).toHaveBeenCalledWith({
-      cardNumber: 'T-123',
+      vehicleId: 'v1',
       fuelStationId: 's1',
       loadDate: date,
-      amount: 500,
-      pricePerLiter: 25,
+      loadTime: time,
+      liters: 34,
+      pricePerLiter: 25.54,
+      odometer: 45230,
+      routeKm: 140,
+      faceMatch: true,
+      gpsOnStation: true,
+      odometerPhoto: true,
     });
     expect(el.textContent).toContain('Carga guardada');
     expect(el.querySelector('form')).toBeNull();
   });
 
-  it('requires the card before sending', async () => {
+  it('captures by card and sends the card instead of the vehicle', async () => {
+    const { fixture, el, create } = setup();
+    await pickStation(fixture, el);
+
+    await choose(fixture, el, 'card');
+    expect(el.querySelector('#fl-vehicle')).toBeNull();
+    await fill(fixture, el, '#fl-card', '  T-123  ');
+    await fill(fixture, el, '#fl-liters', '34');
+    await fill(fixture, el, '#fl-price', '25.54');
+    await fill(fixture, el, '#fl-odometer', '1000');
+    submitForm(el);
+    await fixture.whenStable();
+
+    const body = create.mock.calls[0][0];
+    expect(body.cardNumber).toBe('T-123');
+    expect('vehicleId' in body).toBe(false);
+  });
+
+  it('switches between liters and amount and sends only the chosen one', async () => {
+    const { fixture, el, create } = setup();
+    await pickStation(fixture, el);
+
+    expect(el.querySelector('#fl-liters')).not.toBeNull();
+    expect(el.querySelector('#fl-amount')).toBeNull();
+    await choose(fixture, el, 'amount');
+    expect(el.querySelector('#fl-liters')).toBeNull();
+
+    await fill(fixture, el, '#fl-vehicle', 'v1');
+    await fill(fixture, el, '#fl-amount', '868.36');
+    await fill(fixture, el, '#fl-price', '25.54');
+    await fill(fixture, el, '#fl-odometer', '1000');
+    submitForm(el);
+    await fixture.whenStable();
+
+    const body = create.mock.calls[0][0];
+    expect(body.amount).toBe(868.36);
+    expect('liters' in body).toBe(false);
+  });
+
+  it('sends the CFDI and the unchecked validation flags', async () => {
+    const { fixture, el, create } = setup();
+    await pickStation(fixture, el);
+    await fillRequired(fixture, el);
+
+    await fill(fixture, el, '#fl-ticket-uuid', '3f2504e0-4f89-41d3-9a0c-0305e82c3301');
+    await fill(fixture, el, '#fl-ticket-amount', '860');
+    el.querySelector<HTMLInputElement>('fieldset.choice--checks input')?.click();
+    await fixture.whenStable();
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ticketUuid: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+        ticketAmount: 860,
+        faceMatch: false,
+        gpsOnStation: true,
+        odometerPhoto: true,
+      }),
+    );
+  });
+
+  it('shows the three validation checkboxes checked and the app note', async () => {
+    const { fixture, el } = setup();
+    await pickStation(fixture, el);
+
+    const boxes = Array.from(
+      el.querySelectorAll<HTMLInputElement>('fieldset.choice--checks input[type="checkbox"]'),
+    );
+    expect(boxes).toHaveLength(3);
+    expect(boxes.every((box) => box.checked)).toBe(true);
+    expect(el.textContent).toContain('app del conductor');
+  });
+
+  it('requires vehicle, quantity, price and odometer before sending', async () => {
     const { fixture, el, create } = setup();
     await pickStation(fixture, el);
 
@@ -129,50 +258,126 @@ describe('FuelLoadCapture', () => {
     await fixture.whenStable();
 
     expect(create).not.toHaveBeenCalled();
-    expect(el.querySelector('#fl-card')?.getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('#fl-vehicle')?.getAttribute('aria-invalid')).toBe('true');
+    expect(el.textContent).toContain('Selecciona un vehículo.');
+    expect(el.textContent).toContain('Los litros son obligatorios.');
+    expect(el.textContent).toContain('El odómetro es obligatorio.');
+  });
+
+  it('requires the card when capturing by card', async () => {
+    const { fixture, el, create } = setup();
+    await pickStation(fixture, el);
+    await choose(fixture, el, 'card');
+
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(create).not.toHaveBeenCalled();
     expect(el.textContent).toContain('La tarjeta es obligatoria.');
   });
 
-  it('rejects a future load date', async () => {
+  it('rejects a future load date and a malformed CFDI UUID', async () => {
     const { fixture, el, create } = setup();
     await pickStation(fixture, el);
+    await fillRequired(fixture, el);
 
     await fill(fixture, el, '#fl-date', futureDate());
+    await fill(fixture, el, '#fl-ticket-uuid', 'no-es-uuid');
     submitForm(el);
     await fixture.whenStable();
 
     expect(create).not.toHaveBeenCalled();
     expect(el.textContent).toContain('La fecha no puede ser futura.');
+    expect(el.textContent).toContain('El UUID del CFDI no tiene un formato válido.');
   });
 
-  it('shows a server error on the card field', async () => {
-    const create = vi.fn(() =>
-      throwError(
-        () =>
-          new HttpErrorResponse({
-            status: 400,
-            error: { errors: { cardNumber: ['La tarjeta no está registrada.'] } },
-          }),
-      ),
-    );
-    const { fixture, el } = setup(create);
+  it('shows the live result after the debounce once the form is valid', async () => {
+    const { fixture, el, preview } = setup();
     await pickStation(fixture, el);
-    await fill(fixture, el, '#fl-card', 'T-999');
-    await fill(fixture, el, '#fl-amount', '500');
-    await fill(fixture, el, '#fl-price', '25');
+
+    expect(el.querySelector('aside')?.textContent).toContain('Completa los datos');
+    await fillRequired(fixture, el);
+    await waitForPreview(fixture);
+
+    expect(preview).toHaveBeenCalledTimes(1);
+    expect(preview).toHaveBeenCalledWith(
+      expect.objectContaining({ vehicleId: 'v1', liters: 34, odometer: 45230 }),
+    );
+    const panel = el.querySelector('aside');
+    expect(panel?.querySelector('app-fuel-load-result')).not.toBeNull();
+    expect(panel?.textContent).toContain('Resultado');
+    expect(panel?.textContent).toContain('Ana Pérez');
+    expect(panel?.textContent).toContain('$500.00');
+  });
+
+  it('does not call the preview while the form is invalid', async () => {
+    const { fixture, el, preview } = setup();
+    await pickStation(fixture, el);
+    await fill(fixture, el, '#fl-liters', '34');
+
+    await waitForPreview(fixture);
+
+    expect(preview).not.toHaveBeenCalled();
+  });
+
+  it('shows the error notice and the field errors when the preview fails', async () => {
+    const { fixture, el } = setup({
+      preview: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: { errors: { odometer: ['El odómetro es menor al de la carga anterior.'] } },
+            }),
+        ),
+    });
+    await pickStation(fixture, el);
+    await fillRequired(fixture, el);
+    await waitForPreview(fixture);
+
+    expect(el.querySelector('aside app-fuel-load-result')).toBeNull();
+    expect(el.textContent).toContain('El odómetro es menor al de la carga anterior.');
+    expect(el.querySelector('#fl-odometer')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('shows a generic notice when the preview fails with a server error', async () => {
+    const { fixture, el } = setup({
+      preview: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
+    await pickStation(fixture, el);
+    await fillRequired(fixture, el);
+    await waitForPreview(fixture);
+
+    expect(el.querySelector('aside app-api-error-notice')?.textContent).toContain(
+      'No se pudo calcular el resultado.',
+    );
+  });
+
+  it('shows a server error on the odometer field when saving', async () => {
+    const { fixture, el } = setup({
+      create: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: { errors: { odometer: ['El odómetro es menor al anterior.'] } },
+            }),
+        ),
+    });
+    await pickStation(fixture, el);
+    await fillRequired(fixture, el);
     submitForm(el);
     await fixture.whenStable();
 
-    expect(el.textContent).toContain('La tarjeta no está registrada.');
-    expect(el.querySelector('#fl-card')?.getAttribute('aria-invalid')).toBe('true');
+    expect(el.textContent).toContain('El odómetro es menor al anterior.');
+    expect(el.querySelector('#fl-odometer')?.getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('form')).not.toBeNull();
   });
 
   it('returns to the form to register another load', async () => {
     const { fixture, el } = setup();
     await pickStation(fixture, el);
-    await fill(fixture, el, '#fl-card', 'T-123');
-    await fill(fixture, el, '#fl-amount', '500');
-    await fill(fixture, el, '#fl-price', '25');
+    await fillRequired(fixture, el);
     submitForm(el);
     await fixture.whenStable();
 
@@ -180,7 +385,7 @@ describe('FuelLoadCapture', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('form')).not.toBeNull();
-    expect(el.querySelector<HTMLInputElement>('#fl-card')?.value).toBe('');
+    expect(el.querySelector<HTMLInputElement>('#fl-liters')?.value).toBe('');
     expect(el.querySelector<HTMLInputElement>('#fl-station')?.value).toBe('ESTACION UNO');
   });
 });
