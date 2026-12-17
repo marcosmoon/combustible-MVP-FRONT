@@ -9,6 +9,10 @@ export interface CaptureFuelLoadRequest {
 export interface FuelLoad {
   id: string;
   cardNumber: string;
+  driverId: string | null;
+  driverName: string | null;
+  vehicleId: string | null;
+  vehiclePlate: string | null;
   fuelStationId: string;
   fuelStationName: string;
   loadDate: string;

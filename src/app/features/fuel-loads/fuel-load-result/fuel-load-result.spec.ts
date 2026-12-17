@@ -9,6 +9,10 @@ registerLocaleData(localeEsMx);
 const load: FuelLoad = {
   id: 'l1',
   cardNumber: 'T-123',
+  driverId: 'd1',
+  driverName: 'Ana Pérez',
+  vehicleId: 'v1',
+  vehiclePlate: 'ABC-123',
   fuelStationId: 's1',
   fuelStationName: 'ESTACION UNO',
   loadDate: '2026-12-09',
@@ -17,9 +21,9 @@ const load: FuelLoad = {
 };
 
 describe('FuelLoadResult', () => {
-  function setup() {
+  function setup(overrides: Partial<FuelLoad> = {}) {
     const fixture = TestBed.createComponent(FuelLoadResult);
-    fixture.componentRef.setInput('load', load);
+    fixture.componentRef.setInput('load', { ...load, ...overrides });
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
@@ -30,9 +34,18 @@ describe('FuelLoadResult', () => {
     expect(el.textContent).toContain('Carga guardada');
     expect(el.textContent).toContain('ESTACION UNO');
     expect(el.textContent).toContain('T-123');
+    expect(el.textContent).toContain('Ana Pérez');
+    expect(el.textContent).toContain('ABC-123');
     expect(el.textContent).toContain('09/12/2026');
     expect(el.textContent).toContain('$500.00');
     expect(el.textContent).toContain('$25.000');
+  });
+
+  it('marks the missing driver and vehicle', () => {
+    const { el } = setup({ driverId: null, driverName: null, vehicleId: null, vehiclePlate: null });
+
+    expect(el.textContent).toContain('Sin conductor');
+    expect(el.textContent).toContain('Sin vehículo');
   });
 
   it('emits again when asking for another load', () => {
