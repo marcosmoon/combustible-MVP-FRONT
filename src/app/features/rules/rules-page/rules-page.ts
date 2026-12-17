@@ -5,6 +5,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
+import { AUTHORIZATION_MODE_LABELS } from '../../../shared/models/client-settings.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { RulesService } from '../rules.service';
 
@@ -19,6 +20,7 @@ const DEFAULT_ERROR = 'No se pudieron cargar los parámetros de la empresa.';
 export class RulesPage {
   private readonly service = inject(RulesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  protected readonly modeLabels = AUTHORIZATION_MODE_LABELS;
   protected readonly title = computed(() => {
     const name = this.selectedCompany.companyName();
     return name ? `Reglas de ${name}` : 'Reglas';

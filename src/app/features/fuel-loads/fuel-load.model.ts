@@ -35,9 +35,20 @@ export type LoadControl =
   | 'OdometerConsistency'
   | 'ActualYield'
   | 'Splitting'
-  | 'Schedule';
+  | 'Schedule'
+  | 'Identity'
+  | 'Gps'
+  | 'OdometerPhoto'
+  | 'AmountCap';
 export type LoadCheckResult = 'Passed' | 'Alert' | 'NotEvaluated';
 export type LoadCheckSeverity = 'Critical' | 'Medium' | 'Low';
+
+export type FuelLoadAuthorization = 'Authorized' | 'Unauthorized';
+
+export const FUEL_LOAD_AUTHORIZATION_LABELS: Readonly<Record<FuelLoadAuthorization, string>> = {
+  Authorized: 'Autorizada',
+  Unauthorized: 'No autorizada',
+};
 
 /** Overall result of a load, computed by the API (any alert, else any not evaluated, else passed). */
 export type FuelLoadEvaluation = LoadCheckResult;
@@ -50,6 +61,10 @@ export const LOAD_CONTROL_LABELS: Readonly<Record<LoadControl, string>> = {
   ActualYield: 'Litros vs km',
   Splitting: 'Fraccionamiento',
   Schedule: 'Horario permitido',
+  Identity: 'Identidad del conductor',
+  Gps: 'Presencia en la estación',
+  OdometerPhoto: 'Foto del odómetro',
+  AmountCap: 'Monto tope',
 };
 
 export const LOAD_CHECK_RESULT_LABELS: Readonly<Record<LoadCheckResult, string>> = {
@@ -137,12 +152,14 @@ export interface FuelLoad {
   odometerPhoto: boolean;
   loadLink: FuelLoadLink;
   evaluation: FuelLoadEvaluation;
+  authorization: FuelLoadAuthorization;
   checks: LoadCheck[];
 }
 
 export interface FuelLoadQuery {
   vehicleId?: string;
   onlyAlerts?: boolean;
+  authorization?: FuelLoadAuthorization;
   page: number;
   pageSize: number;
 }

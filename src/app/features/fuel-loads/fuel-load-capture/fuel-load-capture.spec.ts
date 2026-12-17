@@ -54,6 +54,7 @@ const load: FuelLoad = {
   liters: 20,
   loadLink: 'Complete',
   evaluation: 'NotEvaluated',
+  authorization: 'Authorized',
   checks: [],
 };
 

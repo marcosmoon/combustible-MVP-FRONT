@@ -98,6 +98,96 @@
       />
     </app-form-field>
 
+    <fieldset class="client-settings__group">
+      <legend>Controles de autorización</legend>
+
+      <app-form-field
+        label="Margen del monto tope (%)"
+        fieldId="client-cap-margin"
+        [field]="form.capMarginPercent"
+        hint="Se suma al precio de referencia para calcular el tope"
+        [serverErrors]="errorsFor('capMarginPercent')"
+      >
+        <input
+          id="client-cap-margin"
+          type="number"
+          step="0.5"
+          [formField]="form.capMarginPercent"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Distancia por defecto (km)"
+        fieldId="client-default-distance"
+        [field]="form.defaultDistanceKm"
+        hint="Se usa cuando la carga no tiene ruta ni días desde la carga anterior"
+        [serverErrors]="errorsFor('defaultDistanceKm')"
+      >
+        <input
+          id="client-default-distance"
+          type="number"
+          step="0.01"
+          [formField]="form.defaultDistanceKm"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Modo · Identidad"
+        fieldId="client-identity-mode"
+        [field]="form.identityMode"
+        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
+        [serverErrors]="errorsFor('identityMode')"
+      >
+        <select id="client-identity-mode" [formField]="form.identityMode">
+          @for (option of modeOptions; track option[0]) {
+            <option [value]="option[0]">{{ option[1] }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field
+        label="Modo · Monto tope"
+        fieldId="client-cap-mode"
+        [field]="form.amountCapMode"
+        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
+        [serverErrors]="errorsFor('amountCapMode')"
+      >
+        <select id="client-cap-mode" [formField]="form.amountCapMode">
+          @for (option of modeOptions; track option[0]) {
+            <option [value]="option[0]">{{ option[1] }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field
+        label="Modo · Presencia GPS"
+        fieldId="client-gps-mode"
+        [field]="form.gpsMode"
+        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
+        [serverErrors]="errorsFor('gpsMode')"
+      >
+        <select id="client-gps-mode" [formField]="form.gpsMode">
+          @for (option of modeOptions; track option[0]) {
+            <option [value]="option[0]">{{ option[1] }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field
+        label="Modo · Foto del odómetro"
+        fieldId="client-photo-mode"
+        [field]="form.odometerPhotoMode"
+        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
+        [serverErrors]="errorsFor('odometerPhotoMode')"
+      >
+        <select id="client-photo-mode" [formField]="form.odometerPhotoMode">
+          @for (option of modeOptions; track option[0]) {
+            <option [value]="option[0]">{{ option[1] }}</option>
+          }
+        </select>
+      </app-form-field>
+    </fieldset>
+
     <p class="hint">
       Los cambios aplican a las cargas que se capturen después; no se reevalúan las anteriores.
     </p>

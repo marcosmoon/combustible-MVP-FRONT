@@ -18,6 +18,19 @@
       }
     </select>
   </div>
+  <div class="filters__field">
+    <label for="filter-authorization">Autorización</label>
+    <select
+      #authorizationSelect
+      id="filter-authorization"
+      [value]="authorization()"
+      (change)="onAuthorizationChange(authorizationSelect.value)"
+    >
+      <option value="">Todas</option>
+      <option value="Authorized">Autorizadas</option>
+      <option value="Unauthorized">No autorizadas</option>
+    </select>
+  </div>
   <label class="filters__check">
     <input
       #onlyAlertsBox

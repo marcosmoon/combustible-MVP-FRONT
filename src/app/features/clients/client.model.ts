@@ -1,3 +1,5 @@
+import { AuthorizationMode } from '../../shared/models/client-settings.model';
+
 export interface Client {
   id: string;
   externalId: string;
@@ -22,6 +24,12 @@ export interface UpdateClientSettingsRequest {
   splittingWindowHours: number | null;
   restrictedHoursStart: number | null;
   restrictedHoursEnd: number | null;
+  capMarginPercent: number | null;
+  defaultDistanceKm: number | null;
+  identityMode: AuthorizationMode;
+  amountCapMode: AuthorizationMode;
+  gpsMode: AuthorizationMode;
+  odometerPhotoMode: AuthorizationMode;
 }
 
 export interface CompanyUser {

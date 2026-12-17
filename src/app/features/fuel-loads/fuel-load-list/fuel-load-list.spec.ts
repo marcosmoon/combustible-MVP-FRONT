@@ -40,6 +40,7 @@ function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
     liters: 49.38,
     loadLink: 'Complete',
     evaluation: 'NotEvaluated',
+    authorization: 'Authorized',
     checks: [],
     ...overrides,
   };
@@ -119,7 +120,7 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['Sin conductor', 'No evaluado', 'Pendiente']);
+    expect(badgeTexts(el)).toEqual(['Sin conductor', 'No evaluado', 'Autorizada', 'Pendiente']);
   });
 
   it('labels loads without vehicle', async () => {
@@ -128,14 +129,14 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['Sin vehículo', 'No evaluado', 'Pendiente']);
+    expect(badgeTexts(el)).toEqual(['Sin vehículo', 'No evaluado', 'Autorizada', 'Pendiente']);
   });
 
   it('shows no link label for complete loads', async () => {
     const { fixture, el } = setup(() => of(page([load()])));
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['No evaluado', 'Pendiente']);
+    expect(badgeTexts(el)).toEqual(['No evaluado', 'Autorizada', 'Pendiente']);
   });
 
   it.each([
@@ -148,7 +149,7 @@ describe('FuelLoadList', () => {
 
     const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
     expect(headers).toContain('Resultado');
-    expect(badgeTexts(el)).toEqual([label, 'Pendiente']);
+    expect(badgeTexts(el)).toEqual([label, 'Autorizada', 'Pendiente']);
   });
 
   it('shows the empty state', async () => {
@@ -230,6 +231,48 @@ describe('FuelLoadList', () => {
       page: 1,
       pageSize: 20,
     });
+  });
+
+  it('shows the authorization column with a badge per load', async () => {
+    const { fixture, el } = setup(() =>
+      of(page([load(), load({ id: 'l2', authorization: 'Unauthorized' })])),
+    );
+    await fixture.whenStable();
+
+    const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
+    expect(headers).toContain('Autorización');
+    expect(badgeTexts(el)).toContain('Autorizada');
+    expect(badgeTexts(el)).toContain('No autorizada');
+  });
+
+  it('sends the authorization filter, omits it for Todas and goes back to the first page', async () => {
+    const { fixture, el, service } = setup(() => of(page([load()])));
+    await fixture.whenStable();
+    const select = el.querySelector<HTMLSelectElement>('#filter-authorization')!;
+    expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual([
+      'Todas',
+      'Autorizadas',
+      'No autorizadas',
+    ]);
+    expect(service.list.mock.lastCall?.[0].authorization).toBeUndefined();
+
+    select.value = 'Unauthorized';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(service.list.mock.lastCall?.[0]).toMatchObject({
+      authorization: 'Unauthorized',
+      page: 1,
+    });
+
+    select.value = 'Authorized';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(service.list.mock.lastCall?.[0].authorization).toBe('Authorized');
+
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(service.list.mock.lastCall?.[0].authorization).toBeUndefined();
   });
 
   it('shows a specific empty message when filtering only alerts', async () => {

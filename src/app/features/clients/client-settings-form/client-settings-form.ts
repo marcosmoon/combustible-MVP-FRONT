@@ -16,7 +16,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
-import { ClientSettings } from '../../../shared/models/client-settings.model';
+import {
+  AUTHORIZATION_MODE_LABELS,
+  AuthorizationMode,
+  ClientSettings,
+} from '../../../shared/models/client-settings.model';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { ClientsService } from '../clients.service';
@@ -28,6 +32,12 @@ interface ClientSettingsFormValue {
   splittingWindowHours: number | null;
   restrictedHoursStart: number | null;
   restrictedHoursEnd: number | null;
+  capMarginPercent: number | null;
+  defaultDistanceKm: number | null;
+  identityMode: AuthorizationMode;
+  amountCapMode: AuthorizationMode;
+  gpsMode: AuthorizationMode;
+  odometerPhotoMode: AuthorizationMode;
 }
 
 interface LastUpdate {
@@ -42,10 +52,17 @@ const EMPTY_VALUE: ClientSettingsFormValue = {
   splittingWindowHours: null,
   restrictedHoursStart: null,
   restrictedHoursEnd: null,
+  capMarginPercent: null,
+  defaultDistanceKm: null,
+  identityMode: 'Blocking',
+  amountCapMode: 'Blocking',
+  gpsMode: 'Informative',
+  odometerPhotoMode: 'Informative',
 };
 const DEFAULT_ERROR = 'No se pudieron guardar los parámetros. Intenta de nuevo.';
 const LIST_URL = '/clients';
 const MAX_KM_PER_DAY = 999_999.99;
+const MAX_DISTANCE_KM = 9999.99;
 const MAX_WINDOW_HOURS = 168;
 const MAX_HOUR_OF_DAY = 23;
 
@@ -81,6 +98,10 @@ export class ClientSettingsForm {
     const settings = this.settings.hasValue() ? this.settings.value() : null;
     return settings ? `Parámetros de ${settings.clientName}` : 'Parámetros del cliente';
   });
+  protected readonly modeOptions = Object.entries(AUTHORIZATION_MODE_LABELS) as [
+    AuthorizationMode,
+    string,
+  ][];
   protected readonly saveError = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
   protected readonly lastUpdate = signal<LastUpdate | null>(null);
@@ -102,7 +123,13 @@ export class ClientSettingsForm {
       value.defaultKmPerDay === last.defaultKmPerDay &&
       value.splittingWindowHours === last.splittingWindowHours &&
       value.restrictedHoursStart === last.restrictedHoursStart &&
-      value.restrictedHoursEnd === last.restrictedHoursEnd
+      value.restrictedHoursEnd === last.restrictedHoursEnd &&
+      value.capMarginPercent === last.capMarginPercent &&
+      value.defaultDistanceKm === last.defaultDistanceKm &&
+      value.identityMode === last.identityMode &&
+      value.amountCapMode === last.amountCapMode &&
+      value.gpsMode === last.gpsMode &&
+      value.odometerPhotoMode === last.odometerPhotoMode
     );
   });
 
@@ -151,6 +178,23 @@ export class ClientSettingsForm {
     });
     hourOfDay(path.restrictedHoursStart, 'Captura el inicio del horario restringido.');
     hourOfDay(path.restrictedHoursEnd, 'Captura el fin del horario restringido.');
+    required(path.capMarginPercent, { message: 'Captura el margen del monto tope.' });
+    min(path.capMarginPercent, 0, {
+      message: 'El margen del monto tope debe estar entre 0 y 100.',
+    });
+    max(path.capMarginPercent, 100, {
+      message: 'El margen del monto tope debe estar entre 0 y 100.',
+    });
+    required(path.defaultDistanceKm, { message: 'Captura la distancia por defecto.' });
+    max(path.defaultDistanceKm, MAX_DISTANCE_KM, {
+      message: 'La distancia por defecto no puede ser mayor que 9,999.99 km.',
+    });
+    validate(path.defaultDistanceKm, ({ value }) => {
+      const distance = value();
+      return distance !== null && distance <= 0
+        ? { kind: 'positive', message: 'La distancia por defecto debe ser mayor que cero.' }
+        : undefined;
+    });
   });
 
   constructor() {
@@ -192,6 +236,12 @@ export class ClientSettingsForm {
       splittingWindowHours: settings.splittingWindowHours,
       restrictedHoursStart: settings.restrictedHoursStart,
       restrictedHoursEnd: settings.restrictedHoursEnd,
+      capMarginPercent: settings.capMarginPercent,
+      defaultDistanceKm: settings.defaultDistanceKm,
+      identityMode: settings.identityMode,
+      amountCapMode: settings.amountCapMode,
+      gpsMode: settings.gpsMode,
+      odometerPhotoMode: settings.odometerPhotoMode,
     };
     this.value.set({ ...applied });
     this.lastApplied.set(applied);

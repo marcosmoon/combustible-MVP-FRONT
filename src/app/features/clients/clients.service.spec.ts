@@ -57,6 +57,12 @@ describe('ClientsService', () => {
       splittingWindowHours: 2.5,
       restrictedHoursStart: 22,
       restrictedHoursEnd: 6,
+      capMarginPercent: 10,
+      defaultDistanceKm: 300,
+      identityMode: 'Blocking' as const,
+      amountCapMode: 'Blocking' as const,
+      gpsMode: 'Informative' as const,
+      odometerPhotoMode: 'Informative' as const,
     };
 
     service.updateSettings('c1', body).subscribe();

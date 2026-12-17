@@ -18,6 +18,9 @@ export class FuelLoadsService {
     if (query.onlyAlerts) {
       params = params.set('onlyAlerts', true);
     }
+    if (query.authorization) {
+      params = params.set('authorization', query.authorization);
+    }
     return this.http.get<PagedResponse<FuelLoad>>(BASE_URL, { params });
   }
 

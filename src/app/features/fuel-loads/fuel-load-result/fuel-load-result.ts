@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { StatusBadge, StatusBadgeTone } from '../../../shared/ui/status-badge/status-badge';
 import {
+  FUEL_LOAD_AUTHORIZATION_LABELS,
   FUEL_LOAD_EVALUATION_LABELS,
   FUEL_LOAD_LINK_LABELS,
   FuelLoad,
@@ -48,6 +49,13 @@ export class FuelLoadResult {
     return item.unit === 'días' ? '1.0-0' : '1.2-2';
   }
 
+  protected readonly authorizationLabel = computed(
+    () => FUEL_LOAD_AUTHORIZATION_LABELS[this.load().authorization],
+  );
+  /** An unauthorized load uses the error tone; an authorized one the neutral tone. */
+  protected readonly authorizationTone = computed<StatusBadgeTone>(() =>
+    this.load().authorization === 'Unauthorized' ? 'alert' : 'info',
+  );
   protected readonly evaluationLabel = computed(
     () => FUEL_LOAD_EVALUATION_LABELS[this.load().evaluation],
   );
