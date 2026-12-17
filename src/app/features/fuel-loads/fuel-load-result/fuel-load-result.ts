@@ -33,9 +33,12 @@ export class FuelLoadResult {
       : result;
   }
 
-  /** Prices per liter keep the three decimals the ticket carries; every other value shows two. */
+  /** Prices per liter keep the three decimals the ticket carries, day counts are whole numbers; every other value shows two. */
   protected valueFormat(item: LoadCheckValue): string {
-    return item.unit === 'MXN/L' ? '1.3-3' : '1.2-2';
+    if (item.unit === 'MXN/L') {
+      return '1.3-3';
+    }
+    return item.unit === 'días' ? '1.0-0' : '1.2-2';
   }
 
   protected readonly evaluationLabel = computed(
