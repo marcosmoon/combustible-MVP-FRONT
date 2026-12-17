@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
-import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { StatusBadge, StatusBadgeTone } from '../../../shared/ui/status-badge/status-badge';
 import {
   FUEL_LOAD_EVALUATION_LABELS,
   FUEL_LOAD_LINK_LABELS,
@@ -33,6 +33,11 @@ export class FuelLoadResult {
     return check.result === 'Alert' && check.severity
       ? `${result} · ${LOAD_CHECK_SEVERITY_LABELS[check.severity]}`
       : result;
+  }
+
+  /** Low severity alerts use the neutral tone; the text still carries the severity. */
+  protected badgeTone(check: LoadCheck): StatusBadgeTone {
+    return check.result === 'Alert' && check.severity === 'Low' ? 'info' : 'alert';
   }
 
   /** Prices per liter keep the three decimals the ticket carries, day counts are whole numbers; every other value shows two. */

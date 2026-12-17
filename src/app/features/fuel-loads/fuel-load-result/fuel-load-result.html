@@ -109,7 +109,7 @@
       @for (check of load().checks; track check.control) {
         <li class="result__check" [attr.data-control]="check.control">
           <span class="result__check-name">{{ controlLabels[check.control] }}</span>
-          <app-status-badge [label]="badgeLabel(check)" />
+          <app-status-badge [label]="badgeLabel(check)" [tone]="badgeTone(check)" />
           @if (check.reason) {
             <p class="result__check-reason">{{ check.reason }}</p>
           }

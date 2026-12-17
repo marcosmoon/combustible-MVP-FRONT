@@ -9,3 +9,9 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+:host(.status-badge--info) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}

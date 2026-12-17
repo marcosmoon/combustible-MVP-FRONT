@@ -28,9 +28,16 @@ export const FUEL_LOAD_LINK_LABELS: Readonly<Record<FuelLoadLink, string | null>
   WithoutVehicle: 'Sin vehículo',
 };
 
-export type LoadControl = 'TankCapacity' | 'FuelPrice' | 'ExpectedConsumption';
+export type LoadControl =
+  | 'TankCapacity'
+  | 'FuelPrice'
+  | 'ExpectedConsumption'
+  | 'OdometerConsistency'
+  | 'ActualYield'
+  | 'Splitting'
+  | 'Schedule';
 export type LoadCheckResult = 'Passed' | 'Alert' | 'NotEvaluated';
-export type LoadCheckSeverity = 'Critical' | 'Medium';
+export type LoadCheckSeverity = 'Critical' | 'Medium' | 'Low';
 
 /** Overall result of a load, computed by the API (any alert, else any not evaluated, else passed). */
 export type FuelLoadEvaluation = LoadCheckResult;
@@ -39,6 +46,10 @@ export const LOAD_CONTROL_LABELS: Readonly<Record<LoadControl, string>> = {
   TankCapacity: 'Capacidad del tanque',
   FuelPrice: 'Precio por litro',
   ExpectedConsumption: 'Consumo esperado',
+  OdometerConsistency: 'Odómetro coherente',
+  ActualYield: 'Litros vs km',
+  Splitting: 'Fraccionamiento',
+  Schedule: 'Horario permitido',
 };
 
 export const LOAD_CHECK_RESULT_LABELS: Readonly<Record<LoadCheckResult, string>> = {
@@ -59,11 +70,15 @@ export type LoadCheckValueOrigin =
   | 'Zone'
   | 'ClientSettings'
   | 'Vehicle'
-  | 'CompanyDefault';
+  | 'CompanyDefault'
+  | 'Capture'
+  | 'PreviousLoad'
+  | 'OtherLoad';
 
 export const LOAD_CHECK_SEVERITY_LABELS: Readonly<Record<LoadCheckSeverity, string>> = {
   Critical: 'Crítica',
   Medium: 'Media',
+  Low: 'Baja',
 };
 
 export const LOAD_CHECK_ORIGIN_LABELS: Readonly<Record<LoadCheckValueOrigin, string>> = {
@@ -76,6 +91,9 @@ export const LOAD_CHECK_ORIGIN_LABELS: Readonly<Record<LoadCheckValueOrigin, str
   ClientSettings: 'Parámetro del cliente',
   Vehicle: 'Vehículo',
   CompanyDefault: 'Predeterminado de la empresa',
+  Capture: 'Captura',
+  PreviousLoad: 'Carga anterior',
+  OtherLoad: 'Otra carga',
 };
 
 /** One value a control used, saved by the API with its origin so history never changes. */

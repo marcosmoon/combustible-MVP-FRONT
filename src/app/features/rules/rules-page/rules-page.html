@@ -24,6 +24,18 @@
         <dt>Km por día por defecto</dt>
         <dd>{{ value.defaultKmPerDay | number: '1.0-2' }} km</dd>
       </div>
+      <div class="rules__row">
+        <dt>Ventana de fraccionamiento (h)</dt>
+        <dd>{{ value.splittingWindowHours | number: '1.0-2' }} h</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Inicio del horario restringido (h)</dt>
+        <dd>{{ value.restrictedHoursStart }} h</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Fin del horario restringido (h)</dt>
+        <dd>{{ value.restrictedHoursEnd }} h</dd>
+      </div>
     </dl>
 
     @if (value.updatedAt) {

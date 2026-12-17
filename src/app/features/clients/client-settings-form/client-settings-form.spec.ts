@@ -13,6 +13,9 @@ const SETTINGS: ClientSettings = {
   performanceTolerancePercent: 20,
   priceTolerancePercent: 5,
   defaultKmPerDay: 120,
+  splittingWindowHours: 2,
+  restrictedHoursStart: 22,
+  restrictedHoursEnd: 6,
   updatedAt: null,
   updatedBy: null,
 };
@@ -32,6 +35,9 @@ describe('ClientSettingsForm', () => {
             request.performanceTolerancePercent ?? SETTINGS.performanceTolerancePercent,
           priceTolerancePercent: request.priceTolerancePercent ?? SETTINGS.priceTolerancePercent,
           defaultKmPerDay: request.defaultKmPerDay ?? SETTINGS.defaultKmPerDay,
+          splittingWindowHours: request.splittingWindowHours ?? SETTINGS.splittingWindowHours,
+          restrictedHoursStart: request.restrictedHoursStart ?? SETTINGS.restrictedHoursStart,
+          restrictedHoursEnd: request.restrictedHoursEnd ?? SETTINGS.restrictedHoursEnd,
           updatedAt: '2026-12-09T10:00:00Z',
           updatedBy: 'sin-autenticar',
         };
@@ -78,7 +84,7 @@ describe('ClientSettingsForm', () => {
     return el.querySelector(`#${fieldId}`) as HTMLInputElement;
   }
 
-  it('loads the three parameters of the client', async () => {
+  it('loads the six parameters of the client', async () => {
     const { fixture, el } = setup();
     await load(fixture);
 
@@ -86,6 +92,11 @@ describe('ClientSettingsForm', () => {
     expect(input(el, 'client-performance-tolerance').value).toBe('20');
     expect(input(el, 'client-price-tolerance').value).toBe('5');
     expect(input(el, 'client-default-km').value).toBe('120');
+    expect(input(el, 'client-splitting-window').value).toBe('2');
+    expect(input(el, 'client-restricted-start').value).toBe('22');
+    expect(input(el, 'client-restricted-end').value).toBe('6');
+    expect(el.textContent).toContain('Dos cargas del mismo vehículo dentro de este lapso');
+    expect(el.textContent).toContain('Si el inicio es mayor que el fin');
   });
 
   it('sends the edited values and confirms the save', async () => {
@@ -100,6 +111,9 @@ describe('ClientSettingsForm', () => {
       performanceTolerancePercent: 20,
       priceTolerancePercent: 8,
       defaultKmPerDay: 120,
+      splittingWindowHours: 2,
+      restrictedHoursStart: 22,
+      restrictedHoursEnd: 6,
     });
     expect(input(el, 'client-price-tolerance').value).toBe('8');
     expect(el.textContent).toContain('Parámetros guardados.');
@@ -131,6 +145,86 @@ describe('ClientSettingsForm', () => {
 
     expect(service.updateSettings).not.toHaveBeenCalled();
     expect(el.textContent).toContain('no pueden ser mayores que 999,999.99.');
+  });
+
+  it('sends the edited splitting window and restricted hours', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    await fill(fixture, input(el, 'client-splitting-window'), '1.5');
+    await fill(fixture, input(el, 'client-restricted-start'), '23');
+    await fill(fixture, input(el, 'client-restricted-end'), '5');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.updateSettings).toHaveBeenCalledWith('c1', {
+      performanceTolerancePercent: 20,
+      priceTolerancePercent: 5,
+      defaultKmPerDay: 120,
+      splittingWindowHours: 1.5,
+      restrictedHoursStart: 23,
+      restrictedHoursEnd: 5,
+    });
+  });
+
+  it('rejects a splitting window that is not positive or above 168 hours', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    await fill(fixture, input(el, 'client-splitting-window'), '0');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('La ventana de fraccionamiento debe ser mayor que cero.');
+
+    await fill(fixture, input(el, 'client-splitting-window'), '168.5');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('no puede ser mayor que 168 horas.');
+    expect(service.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('rejects restricted hours outside 0..23 or not whole', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    await fill(fixture, input(el, 'client-restricted-start'), '24');
+    await fill(fixture, input(el, 'client-restricted-end'), '5.5');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.updateSettings).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('La hora debe estar entre 0 y 23.');
+    expect(el.textContent).toContain('La hora debe ser un número entero.');
+  });
+
+  it('shows 400 errors of the new fields on their fields', async () => {
+    const { fixture, el, service } = setup();
+    service.updateSettings.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              errors: {
+                splittingWindowHours: ['La ventana no es válida.'],
+                restrictedHoursEnd: ['La hora no es válida.'],
+              },
+            },
+          }),
+      ),
+    );
+    await load(fixture);
+
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(el.querySelector('#client-splitting-window-error')?.textContent).toContain(
+      'La ventana no es válida.',
+    );
+    expect(el.querySelector('#client-restricted-end-error')?.textContent).toContain(
+      'La hora no es válida.',
+    );
+    expect(el.querySelector('app-api-error-notice')).toBeNull();
   });
 
   it('shows 400 field errors on their fields', async () => {
