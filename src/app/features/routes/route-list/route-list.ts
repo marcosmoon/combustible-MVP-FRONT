@@ -20,6 +20,17 @@ import { RoutesService } from '../routes.service';
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
+const MINUTES_PER_HOUR = 60;
+
+/** Presentation only: "Xh Ym" from one hour up, "N min" below, null when there is no estimate. */
+function formatDuration(minutes: number | null): string | null {
+  if (minutes === null) {
+    return null;
+  }
+  return minutes >= MINUTES_PER_HOUR
+    ? `${Math.floor(minutes / MINUTES_PER_HOUR)}h ${minutes % MINUTES_PER_HOUR}m`
+    : `${minutes} min`;
+}
 
 @Component({
   imports: [ApiErrorNotice, ConfirmDialog, DataTable, PageHeader, Pagination, RouterLink],
@@ -68,13 +79,19 @@ export class RouteList {
 
   protected readonly columns: TableColumn<FleetRoute>[] = [
     { id: 'name', header: 'Nombre', value: (r) => r.name },
-    { id: 'origin', header: 'Origen', value: (r) => r.origin },
-    { id: 'destination', header: 'Destino', value: (r) => r.destination },
+    { id: 'origin', header: 'Origen', value: (r) => r.originName },
+    { id: 'destination', header: 'Destino', value: (r) => r.destinationName },
     {
       id: 'distance',
       header: 'Distancia (km)',
       value: (r) => r.distanceKm,
       format: 'number',
+      align: 'end',
+    },
+    {
+      id: 'duration',
+      header: 'Duración',
+      value: (r) => formatDuration(r.estimatedMinutes),
       align: 'end',
     },
     { id: 'status', header: 'Estado', value: (r) => (r.active ? 'Activa' : 'Baja') },

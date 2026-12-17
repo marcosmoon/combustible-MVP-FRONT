@@ -1,7 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
+import { PagedResponse } from '../../../shared/models/paged-response';
+import { Location } from '../../locations/location.model';
+import { LocationsService } from '../../locations/locations.service';
 import { FleetRoute } from '../route.model';
 import { RoutesService } from '../routes.service';
 import { RouteForm } from './route-form';
@@ -10,18 +13,52 @@ function route(overrides: Partial<FleetRoute> = {}): FleetRoute {
   return {
     id: 'r1',
     name: 'Norte',
-    origin: 'Monterrey',
-    destination: 'Saltillo',
+    originId: 'l1',
+    originName: 'Monterrey',
+    destinationId: 'l2',
+    destinationName: 'Saltillo',
     distanceKm: 85,
+    estimatedMinutes: null,
     active: true,
     ...overrides,
   };
 }
 
+function location(id: string, name: string): Location {
+  return { id, name, state: null, municipality: null, address: null, active: true };
+}
+
+function page(items: Location[]): PagedResponse<Location> {
+  return { items, page: 1, pageSize: 100, total: items.length };
+}
+
 describe('RouteForm', () => {
+  beforeAll(() => {
+    // jsdom does not implement the modal methods of <dialog>.
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
   afterEach(() => vi.restoreAllMocks());
 
-  function setup(options: { id?: string; existing?: FleetRoute } = {}) {
+  function setup(
+    options: {
+      id?: string;
+      existing?: FleetRoute;
+      catalog?: Location[];
+      createLocation?: () => Observable<Location>;
+    } = {},
+  ) {
+    const locations = {
+      list: vi.fn(() =>
+        of(page(options.catalog ?? [location('l1', 'Monterrey'), location('l2', 'Saltillo')])),
+      ),
+      create: vi.fn(options.createLocation ?? (() => of(location('l3', 'Torreón')))),
+    };
     const service = {
       get: vi.fn(() => of(options.existing ?? route())),
       create: vi.fn(() => of(route())),
@@ -32,6 +69,7 @@ describe('RouteForm', () => {
       providers: [
         provideRouter([]),
         { provide: RoutesService, useValue: service },
+        { provide: LocationsService, useValue: locations },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -43,7 +81,7 @@ describe('RouteForm', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(RouteForm);
     const el = fixture.nativeElement as HTMLElement;
-    return { fixture, el, service, navigate };
+    return { fixture, el, service, locations, navigate };
   }
 
   async function fill(
@@ -58,12 +96,29 @@ describe('RouteForm', () => {
     await fixture.whenStable();
   }
 
+  async function select(
+    fixture: { whenStable(): Promise<void> },
+    el: HTMLElement,
+    id: string,
+    value: string,
+  ) {
+    const control = el.querySelector(`#${id}`) as HTMLSelectElement;
+    control.value = value;
+    control.dispatchEvent(new Event('input'));
+    control.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
   async function fillAll(fixture: { whenStable(): Promise<void> }, el: HTMLElement) {
     await fixture.whenStable();
     await fill(fixture, el, 'rt-name', 'Norte');
-    await fill(fixture, el, 'rt-origin', 'Monterrey');
-    await fill(fixture, el, 'rt-destination', 'Saltillo');
+    await select(fixture, el, 'rt-origin', 'l1');
+    await select(fixture, el, 'rt-destination', 'l2');
     await fill(fixture, el, 'rt-distance', '85.5');
+  }
+
+  function optionLabels(el: HTMLElement, id: string): string[] {
+    return [...el.querySelectorAll(`#${id} option`)].map((o) => o.textContent?.trim() ?? '');
   }
 
   function submitForm(el: HTMLElement): void {
@@ -78,23 +133,143 @@ describe('RouteForm', () => {
 
     expect(service.create).toHaveBeenCalledWith({
       name: 'Norte',
-      origin: 'Monterrey',
-      destination: 'Saltillo',
+      originId: 'l1',
+      destinationId: 'l2',
       distanceKm: 85.5,
+      estimatedMinutes: null,
     });
     expect(navigate).toHaveBeenCalledWith('/routes');
   });
 
-  it('requires every field before sending', async () => {
+  it('loads the active locations and sends a null name and the estimate', async () => {
+    const { fixture, el, service, locations } = setup();
+    await fillAll(fixture, el);
+    await fill(fixture, el, 'rt-name', '   ');
+    await fill(fixture, el, 'rt-minutes', '90');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(locations.list).toHaveBeenCalledWith({ activeOnly: true, page: 1, pageSize: 100 });
+    expect(optionLabels(el, 'rt-origin')).toEqual(['Selecciona…', 'Monterrey', 'Saltillo']);
+    expect(el.textContent).toContain('Si lo dejas vacío se llamará «Origen → Destino»');
+    expect(service.create).toHaveBeenCalledWith({
+      name: null,
+      originId: 'l1',
+      destinationId: 'l2',
+      distanceKm: 85.5,
+      estimatedMinutes: 90,
+    });
+  });
+
+  it('rejects a non-positive or fractional estimate', async () => {
+    const { fixture, el, service } = setup();
+    await fillAll(fixture, el);
+    await fill(fixture, el, 'rt-minutes', '0');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(service.create).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Debe ser un número entero mayor a 0.');
+
+    await fill(fixture, el, 'rt-minutes', '1.5');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(service.create).not.toHaveBeenCalled();
+  });
+
+  it('creates a location inline and selects it only for that field', async () => {
+    const { fixture, el, locations } = setup();
+    await fillAll(fixture, el);
+
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.route-form__location button')];
+    expect(buttons.map((b) => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Nueva ubicación de origen',
+      'Nueva ubicación de destino',
+    ]);
+    buttons[1].click();
+    await fixture.whenStable();
+    expect(el.querySelector('dialog')?.open).toBe(true);
+    expect(el.querySelector('form.route-form dialog')).toBeNull();
+
+    await fill(fixture, el, 'nl-name', 'Torreón');
+    el.querySelector('dialog form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+
+    expect(locations.create).toHaveBeenCalledWith({
+      name: 'Torreón',
+      state: null,
+      municipality: null,
+      address: null,
+    });
+    expect(el.querySelector('dialog')?.open).toBe(false);
+    expect(optionLabels(el, 'rt-origin')).toContain('Torreón');
+    expect(optionLabels(el, 'rt-destination')).toContain('Torreón');
+    expect((el.querySelector('#rt-destination') as HTMLSelectElement).value).toBe('l3');
+    expect((el.querySelector('#rt-origin') as HTMLSelectElement).value).toBe('l1');
+  });
+
+  it('keeps the dialog open and shows the server error when the location fails', async () => {
+    const { fixture, el } = setup({
+      createLocation: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: { errors: { name: ['Ya existe una ubicación con ese nombre.'] } },
+            }),
+        ),
+    });
+    await fixture.whenStable();
+    el.querySelector<HTMLButtonElement>('.route-form__location button')?.click();
+    await fixture.whenStable();
+    await fill(fixture, el, 'nl-name', 'Monterrey');
+    el.querySelector('dialog form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+
+    expect(el.querySelector('dialog')?.open).toBe(true);
+    expect(el.querySelector('dialog')?.textContent).toContain(
+      'Ya existe una ubicación con ese nombre.',
+    );
+  });
+
+  it('shows the field errors of the origin, destination and estimate from the API', async () => {
+    const { fixture, el, service } = setup();
+    service.create.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              errors: {
+                originId: ['El origen y el destino no pueden ser iguales.'],
+                destinationId: ['La ubicación está inactiva.'],
+                estimatedMinutes: ['Duración no válida.'],
+              },
+            },
+          }),
+      ),
+    );
+    await fillAll(fixture, el);
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('El origen y el destino no pueden ser iguales.');
+    expect(el.textContent).toContain('La ubicación está inactiva.');
+    expect(el.textContent).toContain('Duración no válida.');
+    expect(el.querySelector('#rt-origin')?.getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('app-api-error-notice')).toBeNull();
+  });
+
+  it('requires origin, destination and distance but not the name', async () => {
     const { fixture, el, service } = setup();
     await fixture.whenStable();
     submitForm(el);
     await fixture.whenStable();
 
     expect(service.create).not.toHaveBeenCalled();
-    for (const id of ['rt-name', 'rt-origin', 'rt-destination', 'rt-distance']) {
+    for (const id of ['rt-origin', 'rt-destination', 'rt-distance']) {
       expect(el.querySelector(`#${id}`)?.getAttribute('aria-invalid'), id).toBe('true');
     }
+    expect(el.querySelector('#rt-name')?.getAttribute('aria-invalid')).toBe('false');
   });
 
   it('rejects a non-positive distance', async () => {
@@ -119,21 +294,32 @@ describe('RouteForm', () => {
     expect(el.textContent).toContain('Máximo 99,999.99 km.');
   });
 
-  it('loads and updates an existing route', async () => {
-    const { fixture, el, service, navigate } = setup({ id: 'r1' });
+  it('loads and updates an existing route, keeping an inactive saved location as option', async () => {
+    const { fixture, el, service, navigate } = setup({
+      id: 'r1',
+      existing: route({
+        originId: 'l9',
+        originName: 'Bodega vieja',
+        estimatedMinutes: 120,
+      }),
+    });
     await fixture.whenStable();
 
     expect((el.querySelector('#rt-name') as HTMLInputElement).value).toBe('Norte');
     expect((el.querySelector('#rt-distance') as HTMLInputElement).value).toBe('85');
-    await fill(fixture, el, 'rt-destination', 'Torreón');
+    expect((el.querySelector('#rt-minutes') as HTMLInputElement).value).toBe('120');
+    expect(optionLabels(el, 'rt-origin')).toContain('Bodega vieja');
+    expect((el.querySelector('#rt-origin') as HTMLSelectElement).value).toBe('l9');
+    await select(fixture, el, 'rt-destination', 'l1');
     submitForm(el);
     await fixture.whenStable();
 
     expect(service.update).toHaveBeenCalledWith('r1', {
       name: 'Norte',
-      origin: 'Monterrey',
-      destination: 'Torreón',
+      originId: 'l9',
+      destinationId: 'l1',
       distanceKm: 85,
+      estimatedMinutes: 120,
     });
     expect(navigate).toHaveBeenCalledWith('/routes');
   });

@@ -1,9 +1,12 @@
 export interface FleetRoute {
   id: string;
   name: string;
-  origin: string;
-  destination: string;
+  originId: string;
+  originName: string;
+  destinationId: string;
+  destinationName: string;
   distanceKm: number;
+  estimatedMinutes: number | null;
   active: boolean;
 }
 
@@ -14,10 +17,11 @@ export interface RouteQuery {
 }
 
 export interface SaveRouteRequest {
-  name: string;
-  origin: string;
-  destination: string;
+  name: string | null;
+  originId: string;
+  destinationId: string;
   distanceKm: number;
+  estimatedMinutes: number | null;
 }
 
 export interface SetRouteStatusRequest {
