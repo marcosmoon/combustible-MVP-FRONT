@@ -16,6 +16,15 @@ const load: FuelLoad = {
   fuelStationId: 's1',
   fuelStationName: 'ESTACION UNO',
   loadDate: '2026-12-09',
+  loadTime: '14:30',
+  odometer: 45230,
+  routeKm: 140,
+  ticketUuid: null,
+  ticketAmount: null,
+  hasTicket: false,
+  faceMatch: true,
+  gpsOnStation: true,
+  odometerPhoto: true,
   amount: 500,
   pricePerLiter: 25,
   liters: 1234.5,
@@ -69,6 +78,48 @@ describe('FuelLoadResult', () => {
     expect(el.textContent).toContain('$500.00');
     expect(el.textContent).toContain('$25.000');
     expect(el.textContent).toContain('1,234.50');
+  });
+
+  it('shows time, odometer, route, ticket state and the validation flags', () => {
+    const { el } = setup({ faceMatch: false });
+
+    const text = el.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('14:30');
+    expect(text).toContain('45,230 km');
+    expect(text).toContain('140 km');
+    expect(text).toContain('Pendiente');
+    expect(text).toContain('La selfie coincide: No');
+    expect(text).toContain('Ubicación en la gasolinera: Sí');
+  });
+
+  it('shows the CFDI and the proven ticket', () => {
+    const { el } = setup({
+      ticketUuid: '3F2504E0-4F89-41D3-9A0C-0305E82C3301',
+      ticketAmount: 868.36,
+      hasTicket: true,
+    });
+
+    const text = el.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('3F2504E0-4F89-41D3-9A0C-0305E82C3301 · $868.36');
+    expect(text).toContain('Comprobado');
+  });
+
+  it('shows a card-less load without the card row', () => {
+    const { el } = setup({ cardNumber: null });
+
+    expect(el.textContent).not.toContain('Tarjeta');
+  });
+
+  it('as a preview shows a preview heading and no repeat button', () => {
+    const fixture = TestBed.createComponent(FuelLoadResult);
+    fixture.componentRef.setInput('load', load);
+    fixture.componentRef.setInput('preview', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('h2')?.textContent).toContain('Resultado');
+    expect(el.textContent).not.toContain('Carga guardada');
+    expect(el.querySelector('.result__heading button')).toBeNull();
   });
 
   it('lists the three controls with their state and the visible reason', () => {

@@ -1,9 +1,22 @@
+/** Body of the capture and of the preview: exactly one of card/vehicle and exactly one of liters/amount. */
 export interface CaptureFuelLoadRequest {
-  cardNumber: string;
+  cardNumber?: string;
+  vehicleId?: string;
   fuelStationId: string;
+  /** `YYYY-MM-DD`, Mexico local date. */
   loadDate: string;
-  amount: number;
+  /** `HH:mm`, Mexico local time. */
+  loadTime: string;
+  liters?: number;
+  amount?: number;
   pricePerLiter: number;
+  odometer: number;
+  routeKm?: number;
+  ticketUuid?: string;
+  ticketAmount?: number;
+  faceMatch?: boolean;
+  gpsOnStation?: boolean;
+  odometerPhoto?: boolean;
 }
 
 export type FuelLoadLink = 'Complete' | 'WithoutDriver' | 'WithoutVehicle';
@@ -84,7 +97,7 @@ export interface LoadCheck {
 
 export interface FuelLoad {
   id: string;
-  cardNumber: string;
+  cardNumber: string | null;
   driverId: string | null;
   driverName: string | null;
   vehicleId: string | null;
@@ -92,9 +105,18 @@ export interface FuelLoad {
   fuelStationId: string;
   fuelStationName: string;
   loadDate: string;
+  loadTime: string;
   amount: number;
   pricePerLiter: number;
   liters: number;
+  odometer: number | null;
+  routeKm: number | null;
+  ticketUuid: string | null;
+  ticketAmount: number | null;
+  hasTicket: boolean;
+  faceMatch: boolean;
+  gpsOnStation: boolean;
+  odometerPhoto: boolean;
   loadLink: FuelLoadLink;
   evaluation: FuelLoadEvaluation;
   checks: LoadCheck[];

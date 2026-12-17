@@ -85,6 +85,7 @@ export class FuelLoadList {
 
   protected readonly columns: TableColumn<FuelLoad>[] = [
     { id: 'date', header: 'Fecha', value: (l) => l.loadDate, format: 'date' },
+    { id: 'time', header: 'Hora', value: (l) => l.loadTime },
     { id: 'station', header: 'Estación', value: (l) => l.fuelStationName },
     { id: 'card', header: 'Tarjeta', value: (l) => l.cardNumber },
     { id: 'driver', header: 'Conductor', value: (l) => l.driverName },
@@ -116,6 +117,19 @@ export class FuelLoadList {
       align: 'end',
     },
     { id: 'liters', header: 'Litros', value: (l) => l.liters, format: 'liters', align: 'end' },
+    {
+      id: 'odometer',
+      header: 'Odómetro',
+      value: (l) => l.odometer,
+      format: 'integer',
+      align: 'end',
+    },
+    {
+      id: 'ticket',
+      header: 'Ticket',
+      value: (l) => (l.hasTicket ? 'Comprobado' : 'Pendiente'),
+      format: 'badge',
+    },
   ];
   protected readonly trackById = (load: FuelLoad): string => load.id;
 

@@ -20,15 +20,38 @@ describe('FuelLoadsService', () => {
 
   it('posts the capture body', () => {
     const body: CaptureFuelLoadRequest = {
-      cardNumber: 'T-123',
+      vehicleId: 'v1',
       fuelStationId: 's1',
       loadDate: '2026-12-09',
-      amount: 500,
-      pricePerLiter: 25,
+      loadTime: '14:30',
+      liters: 34,
+      pricePerLiter: 25.54,
+      odometer: 45230,
+      ticketUuid: '3F2504E0-4F89-41D3-9A0C-0305E82C3301',
+      faceMatch: false,
     };
 
     service.create(body).subscribe();
     const request = http.expectOne('/api/fuel-loads');
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(body);
+    request.flush({});
+  });
+
+  it('posts the same body to the preview endpoint', () => {
+    const body: CaptureFuelLoadRequest = {
+      cardNumber: 'T-123',
+      fuelStationId: 's1',
+      loadDate: '2026-12-09',
+      loadTime: '08:05',
+      amount: 868.36,
+      pricePerLiter: 25.54,
+      odometer: 1000,
+    };
+
+    service.preview(body).subscribe();
+    const request = http.expectOne('/api/fuel-loads/preview');
 
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(body);
