@@ -55,6 +55,38 @@ const load: FuelLoad = {
       formula: null,
       values: [],
     },
+    {
+      control: 'OdometerConsistency',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'ActualYield',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'Splitting',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'Schedule',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
   ],
 };
 
@@ -122,20 +154,23 @@ describe('FuelLoadResult', () => {
     expect(el.querySelector('.result__heading button')).toBeNull();
   });
 
-  it('lists the three controls with their state and the visible reason', () => {
+  it('lists the seven controls with their state and the visible reason', () => {
     const { el } = setup();
 
     const items = Array.from(el.querySelectorAll('.result__check'));
-    expect(items).toHaveLength(3);
     expect(items.map((i) => i.querySelector('.result__check-name')?.textContent?.trim())).toEqual([
       'Capacidad del tanque',
       'Precio por litro',
       'Consumo esperado',
+      'Odómetro coherente',
+      'Litros vs km',
+      'Fraccionamiento',
+      'Horario permitido',
     ]);
     for (const item of items) {
       expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
-      expect(item.querySelector('.result__check-reason')?.textContent).toContain(
-        'Control aún no disponible.',
+      expect(item.querySelector('.result__check-reason')?.textContent).toMatch(
+        /Control aún no disponible\.|Carga anterior a este control\./,
       );
     }
   });
@@ -428,5 +463,91 @@ describe('FuelLoadResult', () => {
     el.querySelector<HTMLButtonElement>('button')?.click();
 
     expect(emitted).toBe(true);
+  });
+
+  it('shows the not evaluated reason of the legacy loads on the four new controls', () => {
+    const { el } = setup();
+
+    for (const control of ['OdometerConsistency', 'ActualYield', 'Splitting', 'Schedule']) {
+      const item = el.querySelector(`[data-control="${control}"]`)!;
+      expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
+      expect(item.querySelector('.result__check-reason')?.textContent).toContain(
+        'Carga anterior a este control.',
+      );
+    }
+  });
+
+  it('shows the values of the new controls with their origins', () => {
+    const { el } = setup({
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'OdometerConsistency',
+          result: 'Alert',
+          severity: 'Critical',
+          reason: null,
+          formula: 'odómetro − odómetro anterior > 0',
+          values: [
+            { name: 'Odómetro', value: 45000, unit: 'km', origin: 'Capture' },
+            { name: 'Odómetro anterior', value: 45230, unit: 'km', origin: 'PreviousLoad' },
+          ],
+        },
+        {
+          control: 'Splitting',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: null,
+          formula: 'horas desde otra carga < ventana',
+          values: [
+            { name: 'Horas desde la otra carga', value: 1.5, unit: 'h', origin: 'OtherLoad' },
+            { name: 'Ventana', value: 2, unit: 'h', origin: 'ClientSettings' },
+          ],
+        },
+      ],
+    });
+
+    const text = (control: string) =>
+      el.querySelector(`[data-control="${control}"]`)?.textContent?.replace(/\s+/g, ' ');
+    expect(text('OdometerConsistency')).toContain('Alerta · Crítica');
+    expect(text('OdometerConsistency')).toContain('Odómetro: 45,000.00 km (Captura)');
+    expect(text('OdometerConsistency')).toContain(
+      'Odómetro anterior: 45,230.00 km (Carga anterior)',
+    );
+    expect(text('Splitting')).toContain('Alerta · Media');
+    expect(text('Splitting')).toContain('Horas desde la otra carga: 1.50 h (Otra carga)');
+  });
+
+  it('shows a low alert with the neutral tone and the severity in the text', () => {
+    const { el } = setup({
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'Schedule',
+          result: 'Alert',
+          severity: 'Low',
+          reason: null,
+          formula: 'hora dentro del horario restringido',
+          values: [
+            { name: 'Hora de la carga', value: 23, unit: 'h', origin: 'Capture' },
+            { name: 'Inicio restringido', value: 22, unit: 'h', origin: 'ClientSettings' },
+          ],
+        },
+        {
+          control: 'ActualYield',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: null,
+          formula: null,
+          values: [{ name: 'Rendimiento real', value: 6.5, unit: 'km/L', origin: 'Calculated' }],
+        },
+      ],
+    });
+
+    const low = el.querySelector('[data-control="Schedule"] app-status-badge')!;
+    expect(low.textContent?.trim()).toBe('Alerta · Baja');
+    expect(low.classList.contains('status-badge--info')).toBe(true);
+    const medium = el.querySelector('[data-control="ActualYield"] app-status-badge')!;
+    expect(medium.textContent?.trim()).toBe('Alerta · Media');
+    expect(medium.classList.contains('status-badge--info')).toBe(false);
   });
 });

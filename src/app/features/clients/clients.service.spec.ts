@@ -54,6 +54,9 @@ describe('ClientsService', () => {
       performanceTolerancePercent: 8,
       priceTolerancePercent: 5,
       defaultKmPerDay: 120,
+      splittingWindowHours: 2.5,
+      restrictedHoursStart: 22,
+      restrictedHoursEnd: 6,
     };
 
     service.updateSettings('c1', body).subscribe();

@@ -2,7 +2,16 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormField, form, max, min, required, submit, validate } from '@angular/forms/signals';
+import {
+  FormField,
+  SchemaPath,
+  form,
+  max,
+  min,
+  required,
+  submit,
+  validate,
+} from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
@@ -16,6 +25,9 @@ interface ClientSettingsFormValue {
   performanceTolerancePercent: number | null;
   priceTolerancePercent: number | null;
   defaultKmPerDay: number | null;
+  splittingWindowHours: number | null;
+  restrictedHoursStart: number | null;
+  restrictedHoursEnd: number | null;
 }
 
 interface LastUpdate {
@@ -27,10 +39,28 @@ const EMPTY_VALUE: ClientSettingsFormValue = {
   performanceTolerancePercent: null,
   priceTolerancePercent: null,
   defaultKmPerDay: null,
+  splittingWindowHours: null,
+  restrictedHoursStart: null,
+  restrictedHoursEnd: null,
 };
 const DEFAULT_ERROR = 'No se pudieron guardar los parámetros. Intenta de nuevo.';
 const LIST_URL = '/clients';
 const MAX_KM_PER_DAY = 999_999.99;
+const MAX_WINDOW_HOURS = 168;
+const MAX_HOUR_OF_DAY = 23;
+
+/** The hour of a day: required, a whole number from 0 to 23. */
+function hourOfDay(field: SchemaPath<number | null>, requiredMessage: string): void {
+  required(field, { message: requiredMessage });
+  min(field, 0, { message: 'La hora debe estar entre 0 y 23.' });
+  max(field, MAX_HOUR_OF_DAY, { message: 'La hora debe estar entre 0 y 23.' });
+  validate(field, ({ value }) => {
+    const hour = value();
+    return hour !== null && !Number.isInteger(hour)
+      ? { kind: 'integer', message: 'La hora debe ser un número entero.' }
+      : undefined;
+  });
+}
 
 @Component({
   imports: [ApiErrorNotice, DatePipe, FormField, FormFieldWrapper, PageHeader, RouterLink],
@@ -69,7 +99,10 @@ export class ClientSettingsForm {
       this.saved() &&
       value.performanceTolerancePercent === last.performanceTolerancePercent &&
       value.priceTolerancePercent === last.priceTolerancePercent &&
-      value.defaultKmPerDay === last.defaultKmPerDay
+      value.defaultKmPerDay === last.defaultKmPerDay &&
+      value.splittingWindowHours === last.splittingWindowHours &&
+      value.restrictedHoursStart === last.restrictedHoursStart &&
+      value.restrictedHoursEnd === last.restrictedHoursEnd
     );
   });
 
@@ -103,6 +136,21 @@ export class ClientSettingsForm {
           }
         : undefined;
     });
+    required(path.splittingWindowHours, { message: 'Captura la ventana de fraccionamiento.' });
+    max(path.splittingWindowHours, MAX_WINDOW_HOURS, {
+      message: 'La ventana de fraccionamiento no puede ser mayor que 168 horas.',
+    });
+    validate(path.splittingWindowHours, ({ value }) => {
+      const hours = value();
+      return hours !== null && hours <= 0
+        ? {
+            kind: 'positive',
+            message: 'La ventana de fraccionamiento debe ser mayor que cero.',
+          }
+        : undefined;
+    });
+    hourOfDay(path.restrictedHoursStart, 'Captura el inicio del horario restringido.');
+    hourOfDay(path.restrictedHoursEnd, 'Captura el fin del horario restringido.');
   });
 
   constructor() {
@@ -141,6 +189,9 @@ export class ClientSettingsForm {
       performanceTolerancePercent: settings.performanceTolerancePercent,
       priceTolerancePercent: settings.priceTolerancePercent,
       defaultKmPerDay: settings.defaultKmPerDay,
+      splittingWindowHours: settings.splittingWindowHours,
+      restrictedHoursStart: settings.restrictedHoursStart,
+      restrictedHoursEnd: settings.restrictedHoursEnd,
     };
     this.value.set({ ...applied });
     this.lastApplied.set(applied);

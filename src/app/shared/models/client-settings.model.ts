@@ -4,6 +4,9 @@ export interface ClientSettings {
   performanceTolerancePercent: number;
   priceTolerancePercent: number;
   defaultKmPerDay: number;
+  splittingWindowHours: number;
+  restrictedHoursStart: number;
+  restrictedHoursEnd: number;
   updatedAt: string | null;
   updatedBy: string | null;
 }

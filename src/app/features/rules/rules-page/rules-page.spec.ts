@@ -12,6 +12,9 @@ const SETTINGS: ClientSettings = {
   performanceTolerancePercent: 8,
   priceTolerancePercent: 5,
   defaultKmPerDay: 120,
+  splittingWindowHours: 2.5,
+  restrictedHoursStart: 22,
+  restrictedHoursEnd: 6,
   updatedAt: null,
   updatedBy: null,
 };
@@ -41,7 +44,7 @@ describe('RulesPage', () => {
     await fixture.whenStable();
   }
 
-  it('shows the three parameters of the company in read-only mode', async () => {
+  it('shows the six parameters of the company in read-only mode', async () => {
     const { fixture, el } = setup();
     await load(fixture);
 
@@ -52,6 +55,12 @@ describe('RulesPage', () => {
     expect(el.textContent).toContain('5 %');
     expect(el.textContent).toContain('Km por día por defecto');
     expect(el.textContent).toContain('120 km');
+    expect(el.textContent).toContain('Ventana de fraccionamiento (h)');
+    expect(el.textContent).toContain('2.5 h');
+    expect(el.textContent).toContain('Inicio del horario restringido (h)');
+    expect(el.textContent).toContain('22 h');
+    expect(el.textContent).toContain('Fin del horario restringido (h)');
+    expect(el.textContent).toContain('6 h');
     expect(el.querySelector('input, select, textarea, button')).toBeNull();
   });
 

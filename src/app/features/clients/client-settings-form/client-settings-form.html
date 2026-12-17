@@ -53,6 +53,51 @@
       <input id="client-default-km" type="number" step="0.01" [formField]="form.defaultKmPerDay" />
     </app-form-field>
 
+    <app-form-field
+      label="Ventana de fraccionamiento (h)"
+      fieldId="client-splitting-window"
+      [field]="form.splittingWindowHours"
+      hint="Dos cargas del mismo vehículo dentro de este lapso generan alerta"
+      [serverErrors]="errorsFor('splittingWindowHours')"
+    >
+      <input
+        id="client-splitting-window"
+        type="number"
+        step="0.5"
+        [formField]="form.splittingWindowHours"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Inicio del horario restringido (h)"
+      fieldId="client-restricted-start"
+      [field]="form.restrictedHoursStart"
+      hint="Hora del día, de 0 a 23. Si el inicio es mayor que el fin, el horario cruza la medianoche."
+      [serverErrors]="errorsFor('restrictedHoursStart')"
+    >
+      <input
+        id="client-restricted-start"
+        type="number"
+        step="1"
+        [formField]="form.restrictedHoursStart"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Fin del horario restringido (h)"
+      fieldId="client-restricted-end"
+      [field]="form.restrictedHoursEnd"
+      hint="Hora del día, de 0 a 23. Si el inicio es mayor que el fin, el horario cruza la medianoche."
+      [serverErrors]="errorsFor('restrictedHoursEnd')"
+    >
+      <input
+        id="client-restricted-end"
+        type="number"
+        step="1"
+        [formField]="form.restrictedHoursEnd"
+      />
+    </app-form-field>
+
     <p class="hint">
       Los cambios aplican a las cargas que se capturen después; no se reevalúan las anteriores.
     </p>

@@ -19,6 +19,9 @@ export interface UpdateClientSettingsRequest {
   performanceTolerancePercent: number | null;
   priceTolerancePercent: number | null;
   defaultKmPerDay: number | null;
+  splittingWindowHours: number | null;
+  restrictedHoursStart: number | null;
+  restrictedHoursEnd: number | null;
 }
 
 export interface CompanyUser {
