@@ -39,6 +39,7 @@ describe('Sidebar', () => {
       'Modelos de vehículo',
       'Vehículos',
       'Conductores',
+      'Rutas',
       'Cargas',
       'Fuentes externas',
       'Clientes',
@@ -58,6 +59,7 @@ describe('Sidebar', () => {
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).not.toContain('Vehículos');
     expect(links).not.toContain('Conductores');
+    expect(links).not.toContain('Rutas');
     expect(links).not.toContain('Reglas');
     expect(links).toContain('Estaciones');
     expect(links).toContain('Clientes');

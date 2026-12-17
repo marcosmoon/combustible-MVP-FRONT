@@ -36,6 +36,11 @@ export const routes: Routes = [
       import('./features/vehicles/vehicles.routes').then((m) => m.VEHICLES_ROUTES),
   },
   {
+    path: 'routes',
+    canActivate: [companyRequiredGuard],
+    loadChildren: () => import('./features/routes/routes.routes').then((m) => m.ROUTES_ROUTES),
+  },
+  {
     path: 'drivers',
     canActivate: [companyRequiredGuard],
     loadChildren: () => import('./features/drivers/drivers.routes').then((m) => m.DRIVERS_ROUTES),
