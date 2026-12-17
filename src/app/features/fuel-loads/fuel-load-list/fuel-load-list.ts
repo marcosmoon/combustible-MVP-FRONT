@@ -5,9 +5,14 @@ import { SelectedCompanyService } from '../../../core/selected-company/selected-
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { PagedResponse } from '../../../shared/models/paged-response';
 import { DataTable } from '../../../shared/ui/data-table/data-table';
-import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
+import {
+  TableAction,
+  TableActionEvent,
+  TableColumn,
+} from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
+import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import {
   FUEL_LOAD_AUTHORIZATION_LABELS,
@@ -23,7 +28,7 @@ const PAGE_SIZE = 20;
 const VEHICLE_OPTIONS_LIMIT = 100;
 
 @Component({
-  imports: [ApiErrorNotice, DataTable, PageHeader, Pagination, RouterLink],
+  imports: [ApiErrorNotice, AttachTicket, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-fuel-load-list',
   styleUrl: './fuel-load-list.scss',
   templateUrl: './fuel-load-list.html',
@@ -144,7 +149,28 @@ export class FuelLoadList {
       format: 'badge',
     },
   ];
+  protected readonly actions: TableAction<FuelLoad>[] = [
+    {
+      id: 'attach-ticket',
+      label: 'Adjuntar ticket',
+      visible: (l) => !l.hasTicket,
+      ariaLabel: (l) => `Adjuntar ticket a la carga del ${l.loadDate} en ${l.fuelStationName}`,
+    },
+  ];
   protected readonly trackById = (load: FuelLoad): string => load.id;
+
+  protected readonly ticketTarget = signal<FuelLoad | null>(null);
+
+  protected onAction(event: TableActionEvent<FuelLoad>): void {
+    if (event.actionId === 'attach-ticket') {
+      this.ticketTarget.set(event.row);
+    }
+  }
+
+  protected onTicketAttached(): void {
+    this.ticketTarget.set(null);
+    this.loads.reload();
+  }
 
   protected onOnlyAlertsChange(value: boolean): void {
     this.onlyAlerts.set(value);

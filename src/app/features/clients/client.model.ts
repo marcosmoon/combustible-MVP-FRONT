@@ -26,6 +26,8 @@ export interface UpdateClientSettingsRequest {
   restrictedHoursEnd: number | null;
   capMarginPercent: number | null;
   defaultDistanceKm: number | null;
+  ticketDeadlineDays: number | null;
+  ticketAmountTolerancePercent: number | null;
   identityMode: AuthorizationMode;
   amountCapMode: AuthorizationMode;
   gpsMode: AuthorizationMode;

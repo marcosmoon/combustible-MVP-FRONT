@@ -5,7 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { PagedResponse } from '../../../shared/models/paged-response';
 import { Vehicle } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
-import { FuelLoad, FuelLoadQuery } from '../fuel-load.model';
+import { AttachTicketRequest, FuelLoad, FuelLoadQuery } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
 import { FuelLoadList } from './fuel-load-list';
 
@@ -50,6 +50,10 @@ function page<T>(items: T[]): PagedResponse<T> {
   return { items, page: 1, pageSize: 20, total: items.length };
 }
 
+function actionLabels(el: HTMLElement): (string | undefined)[] {
+  return Array.from(el.querySelectorAll('tbody td button')).map((b) => b.textContent?.trim());
+}
+
 const vehicles = [
   { id: 'v1', plate: 'ABC-123' },
   { id: 'v2', plate: 'XYZ-789' },
@@ -60,7 +64,10 @@ describe('FuelLoadList', () => {
     list: (q: FuelLoadQuery) => Observable<PagedResponse<FuelLoad>>,
     vehicleList: () => Observable<PagedResponse<Vehicle>> = () => of(page(vehicles)),
   ) {
-    const service = { list: vi.fn(list) };
+    const service = {
+      list: vi.fn(list),
+      attachTicket: vi.fn((_id: string, _request: AttachTicketRequest) => of(load())),
+    };
     TestBed.configureTestingModule({
       imports: [FuelLoadList],
       providers: [
@@ -295,5 +302,52 @@ describe('FuelLoadList', () => {
 
     expect(el.querySelector('tbody tr')).not.toBeNull();
     expect(el.querySelector<HTMLSelectElement>('#filter-vehicle')?.disabled).toBe(true);
+  });
+
+  it('offers "Adjuntar ticket" only on loads without ticket', async () => {
+    const { fixture, el } = setup(() =>
+      of(
+        page([
+          load({ id: 'l1', hasTicket: false }),
+          load({ id: 'l2', hasTicket: true, ticketUuid: 'u' }),
+        ]),
+      ),
+    );
+    await fixture.whenStable();
+
+    const rows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(actionLabels(rows[0] as HTMLElement)).toEqual(['Adjuntar ticket']);
+    expect(actionLabels(rows[1] as HTMLElement)).toEqual([]);
+  });
+
+  it('attaches the ticket from the dialog and reloads the list', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+    const { fixture, el, service } = setup(() => of(page([load({ id: 'l1' })])));
+    document.body.appendChild(el);
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('tbody td button')?.click();
+    await fixture.whenStable();
+    expect(el.querySelector('dialog')?.open).toBe(true);
+
+    const uuid = el.querySelector<HTMLInputElement>('#tk-uuid')!;
+    uuid.value = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+    uuid.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    el.querySelector('dialog form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(service.attachTicket).toHaveBeenCalledWith('l1', {
+      ticketUuid: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+    });
+    expect(service.list).toHaveBeenCalledTimes(2);
+    expect(el.querySelector('dialog')?.open).toBe(false);
+    el.remove();
   });
 });

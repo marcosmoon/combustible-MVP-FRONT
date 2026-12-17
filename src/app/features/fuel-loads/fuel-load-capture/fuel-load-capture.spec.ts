@@ -76,12 +76,13 @@ describe('FuelLoadCapture', () => {
     } = {},
   ) {
     const create = vi.fn(overrides.create ?? ((_request: CaptureFuelLoadRequest) => of(load)));
+    const attachTicket = vi.fn(() => of({ ...load, hasTicket: true, ticketUuid: 'u' }));
     const preview = vi.fn(overrides.preview ?? ((_request: CaptureFuelLoadRequest) => of(load)));
     TestBed.configureTestingModule({
       imports: [FuelLoadCapture],
       providers: [
         provideRouter([]),
-        { provide: FuelLoadsService, useValue: { create, preview } },
+        { provide: FuelLoadsService, useValue: { create, preview, attachTicket } },
         {
           provide: VehiclesService,
           useValue: {
@@ -97,7 +98,7 @@ describe('FuelLoadCapture', () => {
       ],
     });
     const fixture = TestBed.createComponent(FuelLoadCapture);
-    return { fixture, el: fixture.nativeElement as HTMLElement, create, preview };
+    return { fixture, el: fixture.nativeElement as HTMLElement, create, preview, attachTicket };
   }
 
   type Fixture = { whenStable(): Promise<void> };
@@ -141,7 +142,9 @@ describe('FuelLoadCapture', () => {
   }
 
   function submitForm(el: HTMLElement): void {
-    el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    el.querySelector('form.fuel-load-form')?.dispatchEvent(
+      new Event('submit', { cancelable: true }),
+    );
   }
 
   it('captures by vehicle with liters and sends the full body', async () => {
@@ -174,7 +177,7 @@ describe('FuelLoadCapture', () => {
       odometerPhoto: true,
     });
     expect(el.textContent).toContain('Carga guardada');
-    expect(el.querySelector('form')).toBeNull();
+    expect(el.querySelector('form.fuel-load-form')).toBeNull();
   });
 
   it('captures by card and sends the card instead of the vehicle', async () => {
@@ -372,7 +375,7 @@ describe('FuelLoadCapture', () => {
 
     expect(el.textContent).toContain('El odómetro es menor al anterior.');
     expect(el.querySelector('#fl-odometer')?.getAttribute('aria-invalid')).toBe('true');
-    expect(el.querySelector('form')).not.toBeNull();
+    expect(el.querySelector('form.fuel-load-form')).not.toBeNull();
   });
 
   it('returns to the form to register another load', async () => {
@@ -385,9 +388,41 @@ describe('FuelLoadCapture', () => {
     el.querySelector<HTMLButtonElement>('app-fuel-load-result button')?.click();
     await fixture.whenStable();
 
-    expect(el.querySelector('form')).not.toBeNull();
+    expect(el.querySelector('form.fuel-load-form')).not.toBeNull();
     expect(el.querySelector<HTMLInputElement>('#fl-liters')?.value).toBe('');
     expect(el.querySelector<HTMLInputElement>('#fl-station')?.value).toBe('ESTACION UNO');
+  });
+
+  it('attaches a ticket to the saved load and shows the updated result', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+    const { fixture, el, attachTicket } = setup();
+    document.body.appendChild(el);
+    await pickStation(fixture, el);
+    await fillRequired(fixture, el);
+    submitForm(el);
+    await fixture.whenStable();
+
+    const open = Array.from(el.querySelectorAll('app-fuel-load-result button')).find(
+      (b) => b.textContent?.trim() === 'Adjuntar ticket',
+    ) as HTMLButtonElement;
+    open.click();
+    await fixture.whenStable();
+    await fill(fixture, el, '#tk-uuid', '3f2504e0-4f89-41d3-9a0c-0305e82c3301');
+    el.querySelector('dialog form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(attachTicket).toHaveBeenCalledWith('l1', {
+      ticketUuid: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+    });
+    expect(el.querySelector('app-fuel-load-result')?.textContent).toContain('Comprobado');
+    expect(el.querySelector('app-fuel-load-result')?.textContent).not.toContain('Adjuntar ticket');
+    el.remove();
   });
 });
 

@@ -17,6 +17,8 @@ export interface ClientSettings {
   restrictedHoursEnd: number;
   capMarginPercent: number;
   defaultDistanceKm: number;
+  ticketDeadlineDays: number;
+  ticketAmountTolerancePercent: number;
   identityMode: AuthorizationMode;
   amountCapMode: AuthorizationMode;
   gpsMode: AuthorizationMode;

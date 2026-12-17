@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
-import { CaptureFuelLoadRequest, FuelLoad, FuelLoadQuery } from './fuel-load.model';
+import {
+  AttachTicketRequest,
+  CaptureFuelLoadRequest,
+  FuelLoad,
+  FuelLoadQuery,
+} from './fuel-load.model';
 
 const BASE_URL = '/api/fuel-loads';
 
@@ -26,6 +31,11 @@ export class FuelLoadsService {
 
   create(request: CaptureFuelLoadRequest): Observable<FuelLoad> {
     return this.http.post<FuelLoad>(BASE_URL, request);
+  }
+
+  /** Attaches the CFDI to a load without ticket; returns the load with its checks re-evaluated. */
+  attachTicket(id: string, request: AttachTicketRequest): Observable<FuelLoad> {
+    return this.http.put<FuelLoad>(`${BASE_URL}/${id}/ticket`, request);
   }
 
   /** Same body and response as `create`, but nothing is saved. */

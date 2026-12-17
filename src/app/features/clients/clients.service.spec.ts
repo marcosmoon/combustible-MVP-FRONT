@@ -59,6 +59,8 @@ describe('ClientsService', () => {
       restrictedHoursEnd: 6,
       capMarginPercent: 10,
       defaultDistanceKm: 300,
+      ticketDeadlineDays: 5,
+      ticketAmountTolerancePercent: 1,
       identityMode: 'Blocking' as const,
       amountCapMode: 'Blocking' as const,
       gpsMode: 'Informative' as const,

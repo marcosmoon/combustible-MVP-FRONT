@@ -36,6 +36,14 @@
         <dt>Fin del horario restringido (h)</dt>
         <dd>{{ value.restrictedHoursEnd }} h</dd>
       </div>
+      <div class="rules__row">
+        <dt>Plazo de comprobación (días)</dt>
+        <dd>{{ value.ticketDeadlineDays | number: '1.0-0' }} días</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Tolerancia del monto del ticket (%)</dt>
+        <dd>{{ value.ticketAmountTolerancePercent | number: '1.0-2' }} %</dd>
+      </div>
     </dl>
 
     <h3 class="rules__group">Controles de autorización</h3>
