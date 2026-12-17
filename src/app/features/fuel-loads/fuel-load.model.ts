@@ -18,4 +18,5 @@ export interface FuelLoad {
   loadDate: string;
   amount: number;
   pricePerLiter: number;
+  liters: number;
 }
