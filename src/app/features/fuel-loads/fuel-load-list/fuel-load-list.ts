@@ -9,7 +9,12 @@ import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { VehiclesService } from '../../vehicles/vehicles.service';
-import { FUEL_LOAD_LINK_LABELS, FuelLoad, FuelLoadQuery } from '../fuel-load.model';
+import {
+  FUEL_LOAD_EVALUATION_LABELS,
+  FUEL_LOAD_LINK_LABELS,
+  FuelLoad,
+  FuelLoadQuery,
+} from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
 
 const PAGE_SIZE = 20;
@@ -80,6 +85,12 @@ export class FuelLoadList {
       id: 'status',
       header: 'Estado',
       value: (l) => FUEL_LOAD_LINK_LABELS[l.loadLink],
+      format: 'badge',
+    },
+    {
+      id: 'evaluation',
+      header: 'Resultado',
+      value: (l) => FUEL_LOAD_EVALUATION_LABELS[l.evaluation],
       format: 'badge',
     },
     {

@@ -20,6 +20,27 @@ const load: FuelLoad = {
   pricePerLiter: 25,
   liters: 1234.5,
   loadLink: 'Complete',
+  evaluation: 'NotEvaluated',
+  checks: [
+    {
+      control: 'TankCapacity',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Control aún no disponible.',
+    },
+    {
+      control: 'FuelPrice',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Control aún no disponible.',
+    },
+    {
+      control: 'ExpectedConsumption',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Control aún no disponible.',
+    },
+  ],
 };
 
 describe('FuelLoadResult', () => {
@@ -44,6 +65,42 @@ describe('FuelLoadResult', () => {
     expect(el.textContent).toContain('1,234.50');
   });
 
+  it('lists the three controls with their state and the visible reason', () => {
+    const { el } = setup();
+
+    const items = Array.from(el.querySelectorAll('.result__check'));
+    expect(items).toHaveLength(3);
+    expect(items.map((i) => i.querySelector('.result__check-name')?.textContent?.trim())).toEqual([
+      'Capacidad del tanque',
+      'Precio por litro',
+      'Consumo esperado',
+    ]);
+    for (const item of items) {
+      expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
+      expect(item.querySelector('.result__check-reason')?.textContent).toContain(
+        'Control aún no disponible.',
+      );
+    }
+  });
+
+  it('shows the passed state without a reason', () => {
+    const { el } = setup({
+      evaluation: 'Passed',
+      checks: [{ control: 'FuelPrice', result: 'Passed', severity: null, reason: null }],
+    });
+
+    expect(el.querySelector('.result__check app-status-badge')?.textContent?.trim()).toBe('Pasó');
+    expect(el.querySelector('.result__check-reason')).toBeNull();
+  });
+
+  it('shows the evaluation returned by the API, never as passed by default', () => {
+    const { el } = setup();
+
+    const summary = el.querySelector('.result__summary');
+    expect(summary?.textContent).toContain('No evaluado');
+    expect(summary?.textContent).not.toContain('Pasó');
+  });
+
   it('labels a load without driver', () => {
     const { el } = setup({
       driverId: null,
@@ -53,19 +110,19 @@ describe('FuelLoadResult', () => {
       loadLink: 'WithoutDriver',
     });
 
-    expect(el.querySelector('app-status-badge')?.textContent?.trim()).toBe('Sin conductor');
+    expect(el.querySelector('.result__summary')?.textContent).toContain('Sin conductor');
   });
 
   it('labels a load without vehicle', () => {
     const { el } = setup({ vehicleId: null, vehiclePlate: null, loadLink: 'WithoutVehicle' });
 
-    expect(el.querySelector('app-status-badge')?.textContent?.trim()).toBe('Sin vehículo');
+    expect(el.querySelector('.result__summary')?.textContent).toContain('Sin vehículo');
   });
 
   it('shows no label for a complete load', () => {
     const { el } = setup();
 
-    expect(el.querySelector('app-status-badge')).toBeNull();
+    expect(el.querySelector('.result__summary')?.textContent).not.toContain('Sin ');
   });
 
   it('emits again when asking for another load', () => {
