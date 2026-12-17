@@ -1,0 +1,28 @@
+<dialog
+  #dialog
+  class="review-dialog"
+  aria-labelledby="review-dialog-title"
+  (cancel)="onCancel($event)"
+>
+  <h2 id="review-dialog-title" class="review-dialog__title">Revisar alerta</h2>
+  <form class="review-dialog__form" novalidate (submit)="onSubmit($event)">
+    @if (errorMessage(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Motivo de la revisión"
+      fieldId="rv-note"
+      [field]="form.note"
+      [hint]="'Hasta ' + maxLength + ' caracteres'"
+      [serverErrors]="errorsFor('note')"
+    >
+      <textarea id="rv-note" rows="3" [formField]="form.note"></textarea>
+    </app-form-field>
+
+    <div class="review-dialog__actions">
+      <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="busy()">Marcar como revisada</button>
+    </div>
+  </form>
+</dialog>

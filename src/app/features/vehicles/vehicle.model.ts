@@ -49,3 +49,30 @@ export function sourceLabel(source: VehicleValueSource): string {
 export function kmPerDaySourceLabel(source: VehicleKmPerDaySource): string {
   return source === 'Vehicle' ? 'Vehículo' : 'Empresa';
 }
+
+export interface VehiclePerformanceItem {
+  vehicleId: string;
+  plate: string;
+  active: boolean;
+  expectedKmPerLiter: number;
+  expectedSource: VehicleValueSource;
+  /** Null with fewer than two authorized loads with odometer in the period. */
+  actualKmPerLiter: number | null;
+  kmTravelled: number;
+  litersUsed: number;
+  loadsCount: number;
+  /** (actual − expected) ÷ expected × 100, computed by the API: negative means it yields less than expected. */
+  deviationPercent: number | null;
+  score: number;
+}
+
+export interface VehiclePerformance {
+  from: string;
+  to: string;
+  /** Company tolerance: the mark drawn on the deviation bar. */
+  toleranceMarkPercent: number;
+  items: VehiclePerformanceItem[];
+}
+
+export const PERFORMANCE_PERIODS: readonly number[] = [30, 90, 180];
+export const DEFAULT_PERFORMANCE_DAYS = 90;

@@ -1,3 +1,5 @@
+import { StatusBadgeTone } from '../status-badge/status-badge';
+
 export type CellFormat =
   'text' | 'number' | 'integer' | 'currency' | 'liters' | 'date' | 'datetime' | 'badge';
 
@@ -7,6 +9,8 @@ export interface TableColumn<T> {
   readonly value: (row: T) => string | number | null;
   readonly format?: CellFormat;
   readonly align?: 'start' | 'end';
+  /** Tone of the badge when `format` is `badge`; defaults to the alert tone. */
+  readonly tone?: (row: T) => StatusBadgeTone;
 }
 
 export interface TableAction<T> {

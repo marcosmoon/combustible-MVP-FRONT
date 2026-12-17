@@ -1,0 +1,73 @@
+<app-page-header [title]="title()">
+  <a actions class="btn" routerLink="/alerts">Ver alertas</a>
+</app-page-header>
+
+<div class="period">
+  <label for="period-days">Periodo</label>
+  <select #daysSelect id="period-days" [value]="days()" (change)="onDaysChange(daysSelect.value)">
+    @for (option of periods; track option) {
+      <option [value]="option" [selected]="option === days()">Últimos {{ option }} días</option>
+    }
+  </select>
+</div>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else if (data(); as panel) {
+  <div [attr.aria-busy]="dashboard.isLoading() ? 'true' : null">
+    <dl class="kpis" aria-label="Indicadores del periodo">
+      <div class="kpi">
+        <dt>Gasto</dt>
+        <dd>{{ panel.totalAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
+      </div>
+      <div class="kpi">
+        <dt>Litros</dt>
+        <dd>{{ panel.totalLiters | number: '1.2-2' }} L</dd>
+      </div>
+      <div class="kpi">
+        <dt>Precio promedio</dt>
+        <dd>
+          @if (panel.averagePricePerLiter === null) {
+            Sin datos
+          } @else {
+            {{ panel.averagePricePerLiter | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} /L
+          }
+        </dd>
+      </div>
+      <div class="kpi">
+        <dt>Cargas</dt>
+        <dd>{{ panel.loadsCount | number: '1.0-0' }}</dd>
+      </div>
+      <div class="kpi">
+        <dt>No autorizadas</dt>
+        <dd>{{ panel.unauthorizedCount | number: '1.0-0' }}</dd>
+      </div>
+      <div class="kpi" [class.kpi--critical]="panel.openCriticalAlertsCount > 0">
+        <dt>Alertas abiertas</dt>
+        <dd>
+          {{ panel.openAlertsCount | number: '1.0-0' }}
+          <span class="kpi__detail">
+            {{ panel.openCriticalAlertsCount | number: '1.0-0' }}
+            {{ panel.openCriticalAlertsCount === 1 ? 'crítica' : 'críticas' }}
+          </span>
+        </dd>
+      </div>
+      <div class="kpi">
+        <dt>Tickets pendientes</dt>
+        <dd>{{ panel.pendingTicketCount | number: '1.0-0' }}</dd>
+      </div>
+    </dl>
+
+    <section class="panel-section" aria-labelledby="daily-title">
+      <h2 id="daily-title">Gasto diario</h2>
+      <app-daily-spend-chart [days]="panel.daily" />
+    </section>
+
+    <section class="panel-section" aria-labelledby="risk-title">
+      <h2 id="risk-title">Riesgo por vehículo</h2>
+      <app-vehicle-risk-list [items]="panel.vehicleRisk" (viewAlerts)="openVehicleAlerts($event)" />
+    </section>
+  </div>
+} @else {
+  <p class="loading" role="status">Cargando…</p>
+}

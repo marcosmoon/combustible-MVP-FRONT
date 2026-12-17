@@ -1,0 +1,197 @@
+<app-page-header title="Detalle de la carga">
+  <a actions class="btn btn--secondary" routerLink="/fuel-loads">Volver a cargas</a>
+</app-page-header>
+
+@if (notFound()) {
+  <p class="notice notice--error" role="alert">
+    No encontramos esta carga. Es posible que ya no exista o que pertenezca a otra empresa.
+  </p>
+} @else if (failed()) {
+  <app-api-error-notice />
+} @else if (data(); as load) {
+  <div class="detail" [attr.aria-busy]="loadResource.isLoading() ? 'true' : null">
+    <section aria-labelledby="summary-title">
+      <h2 id="summary-title" class="detail__title">Resumen</h2>
+      <dl class="summary">
+        <div>
+          <dt>Fecha y hora</dt>
+          <dd>{{ load.loadDate | date: 'dd/MM/yyyy' }} {{ load.loadTime }}</dd>
+        </div>
+        <div>
+          <dt>Vehículo</dt>
+          <dd>{{ load.vehiclePlate ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Conductor</dt>
+          <dd>{{ load.driverName ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Estación</dt>
+          <dd>{{ load.fuelStationName }}</dd>
+        </div>
+        <div>
+          <dt>Litros</dt>
+          <dd>{{ load.liters | number: '1.2-2' }} L</dd>
+        </div>
+        <div>
+          <dt>Importe</dt>
+          <dd>{{ load.amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt>Tope</dt>
+          <dd>
+            @if (load.amountCap === null) {
+              —
+            } @else {
+              {{ load.amountCap | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Autorización</dt>
+          <dd><app-status-badge [label]="authorizationLabel()" [tone]="authorizationTone()" /></dd>
+        </div>
+        <div>
+          <dt>Ticket</dt>
+          <dd>
+            <app-status-badge
+              [label]="load.hasTicket ? 'Comprobado' : 'Pendiente'"
+              [tone]="load.hasTicket ? 'success' : 'warning'"
+            />
+            @if (load.ticketUuid) {
+              <span class="summary__uuid">{{ load.ticketUuid }}</span>
+            }
+            @if (!load.hasTicket) {
+              <button class="btn btn--secondary" type="button" (click)="ticketTarget.set(load)">
+                Adjuntar ticket
+              </button>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Alertas</dt>
+          <dd>{{ load.alertCount | number: '1.0-0' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (capCheck(); as cap) {
+      <app-amount-cap-panel [check]="cap" [amount]="load.amount" [amountCap]="load.amountCap" />
+    }
+
+    @if (load.authorization === 'Unauthorized') {
+      <p class="notice" role="status">
+        Esta carga no fue autorizada: no hubo reconciliación ni se toma como carga anterior.
+      </p>
+    }
+
+    @for (group of groups(); track group.id) {
+      @if (group.checks.length > 0) {
+        <section [attr.aria-labelledby]="'group-' + group.id">
+          <h2 [id]="'group-' + group.id" class="detail__title">{{ group.title }}</h2>
+          <ul class="checks">
+            @for (check of group.checks; track check.id) {
+              <li class="checks__item" [attr.data-control]="check.control">
+                <div class="checks__head">
+                  <h3 class="checks__name">{{ controlLabels[check.control] }}</h3>
+                  <app-status-badge [label]="badgeLabel(check)" [tone]="badgeTone(check)" />
+                </div>
+                @if (check.reason) {
+                  <p class="checks__text">{{ check.reason }}</p>
+                }
+                @if (check.formula) {
+                  <p class="checks__text">Fórmula: {{ check.formula }}</p>
+                }
+                @if (check.values.length > 0) {
+                  <div class="checks__values">
+                    <table>
+                      <caption class="checks__caption">
+                        Valores de
+                        {{
+                          controlLabels[check.control]
+                        }}
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Valor</th>
+                          <th scope="col" class="num">Dato</th>
+                          <th scope="col">Origen</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (item of check.values; track item.name) {
+                          <tr>
+                            <td>{{ item.name }}</td>
+                            <td class="num"><app-check-value [item]="item" /></td>
+                            <td>{{ originLabels[item.origin] }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+                @if (check.result === 'Alert') {
+                  <div class="checks__review">
+                    @if (check.reviewStatus === 'Reviewed') {
+                      <p class="checks__text">
+                        <strong>{{ reviewLabels.Reviewed }}:</strong> {{ check.reviewNote }}
+                        @if (check.reviewedAt) {
+                          <span class="checks__meta">
+                            · {{ check.reviewedBy ?? 'Usuario' }},
+                            {{ check.reviewedAt | date: 'dd/MM/yyyy HH:mm' }}
+                          </span>
+                        }
+                      </p>
+                      <button
+                        type="button"
+                        class="btn btn--secondary"
+                        [attr.aria-label]="'Reabrir la alerta de ' + controlLabels[check.control]"
+                        (click)="reopenId.set(check.id)"
+                      >
+                        Reabrir
+                      </button>
+                    } @else {
+                      <p class="checks__text">
+                        <strong>{{ reviewLabels.Open }}:</strong> pendiente de revisión.
+                      </p>
+                      <button
+                        type="button"
+                        class="btn btn--secondary"
+                        [attr.aria-label]="'Revisar la alerta de ' + controlLabels[check.control]"
+                        (click)="reviewId.set(check.id)"
+                      >
+                        Revisar
+                      </button>
+                    }
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+          @if (group.id === 'reconciliation' && load.authorization === 'Unauthorized') {
+            <p class="hint">No hubo reconciliación porque la carga no fue autorizada.</p>
+          }
+        </section>
+      } @else if (group.id === 'reconciliation' && load.authorization === 'Unauthorized') {
+        <section aria-labelledby="group-reconciliation">
+          <h2 id="group-reconciliation" class="detail__title">{{ group.title }}</h2>
+          <p class="hint">No hubo reconciliación porque la carga no fue autorizada.</p>
+        </section>
+      }
+    }
+  </div>
+} @else {
+  <p class="loading" role="status">Cargando…</p>
+}
+
+<app-alert-review
+  [reviewId]="reviewId()"
+  [reopenId]="reopenId()"
+  (updated)="onAlertUpdated()"
+  (closed)="closeDialogs()"
+/>
+<app-attach-ticket
+  [load]="ticketTarget()"
+  (attached)="onTicketAttached()"
+  (cancelled)="ticketTarget.set(null)"
+/>

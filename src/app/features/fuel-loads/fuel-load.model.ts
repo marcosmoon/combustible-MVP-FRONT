@@ -131,13 +131,26 @@ export interface LoadCheckValue {
   origin: LoadCheckValueOrigin;
 }
 
+export type AlertReviewStatus = 'Open' | 'Reviewed';
+
+export const ALERT_REVIEW_STATUS_LABELS: Readonly<Record<AlertReviewStatus, string>> = {
+  Open: 'Abierta',
+  Reviewed: 'Revisada',
+};
+
 export interface LoadCheck {
+  id: string;
   control: LoadControl;
   result: LoadCheckResult;
   severity: LoadCheckSeverity | null;
   reason: string | null;
   formula: string | null;
   values: LoadCheckValue[];
+  /** Only meaningful for an `Alert` result; the review never changes the saved result. */
+  reviewStatus: AlertReviewStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
 }
 
 export interface FuelLoad {
@@ -165,6 +178,9 @@ export interface FuelLoad {
   loadLink: FuelLoadLink;
   evaluation: FuelLoadEvaluation;
   authorization: FuelLoadAuthorization;
+  /** Amount cap computed by the API; null when it could not be evaluated. */
+  amountCap: number | null;
+  alertCount: number;
   checks: LoadCheck[];
 }
 

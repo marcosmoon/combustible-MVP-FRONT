@@ -11,3 +11,8 @@
 .data-table--loading {
   opacity: 0.6;
 }
+
+.row--dimmed td {
+  color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+}

@@ -18,6 +18,9 @@ describe('Sidebar', () => {
           { path: 'vehicle-reference/conuee-catalog', component: Dummy },
           { path: 'external-sources', component: Dummy },
           { path: 'rules', component: Dummy },
+          { path: '', pathMatch: 'full', component: Dummy },
+          { path: 'vehicles', component: Dummy },
+          { path: 'vehicles/performance', component: Dummy },
         ]),
         provideFakeSession({ superadmin }),
       ],
@@ -32,12 +35,15 @@ describe('Sidebar', () => {
     const { el } = await setup();
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).toEqual([
+      'Panel',
+      'Alertas',
       'Estaciones',
       'Precios de referencia',
       'Entidades federativas',
       'Catálogo CONUEE',
       'Modelos de vehículo',
       'Vehículos',
+      'Rendimiento',
       'Conductores',
       'Rutas',
       'Ubicaciones',
@@ -58,6 +64,9 @@ describe('Sidebar', () => {
   it('hides client links from a superadmin without a company', async () => {
     const { el } = await setup(true, null);
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
+    expect(links).not.toContain('Panel');
+    expect(links).not.toContain('Alertas');
+    expect(links).not.toContain('Rendimiento');
     expect(links).not.toContain('Vehículos');
     expect(links).not.toContain('Conductores');
     expect(links).not.toContain('Rutas');
@@ -82,5 +91,26 @@ describe('Sidebar', () => {
     expect(active.length).toBe(1);
     expect(active[0].textContent).toContain('Fuentes externas');
     expect(active[0].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('marks the panel as active only on the home page', async () => {
+    const { fixture, el } = await setup();
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    expect(el.querySelector('a.active')?.textContent).toContain('Panel');
+
+    await TestBed.inject(Router).navigateByUrl('/external-sources');
+    await fixture.whenStable();
+    const active = Array.from(el.querySelectorAll('a.active')).map((a) => a.textContent?.trim());
+    expect(active).toEqual(['Fuentes externas']);
+  });
+
+  it('does not mark the vehicles link on the performance page', async () => {
+    const { fixture, el } = await setup();
+    await TestBed.inject(Router).navigateByUrl('/vehicles/performance');
+    await fixture.whenStable();
+
+    const active = Array.from(el.querySelectorAll('a.active')).map((a) => a.textContent?.trim());
+    expect(active).toEqual(['Rendimiento']);
   });
 });

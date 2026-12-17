@@ -1,0 +1,47 @@
+import {
+  AlertReviewStatus,
+  LoadCheckSeverity,
+  LoadCheckValue,
+  LoadControl,
+} from '../fuel-loads/fuel-load.model';
+
+/** An alert is a load check in `Alert` that belongs to an authorized load; the API decides the order. */
+export interface AlertItem {
+  checkId: string;
+  loadId: string;
+  loadDate: string;
+  loadTime: string;
+  vehicleId: string | null;
+  vehiclePlate: string | null;
+  driverId: string | null;
+  driverName: string | null;
+  control: LoadControl;
+  severity: LoadCheckSeverity;
+  /** Alert of a pre-authorization control run in informative mode: it did not block the load. */
+  informative: boolean;
+  formula: string | null;
+  values: LoadCheckValue[];
+  status: AlertReviewStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+}
+
+export interface AlertQuery {
+  status?: AlertReviewStatus;
+  severity?: LoadCheckSeverity;
+  vehicleId?: string;
+  /** `YYYY-MM-DD`. */
+  from?: string;
+  /** `YYYY-MM-DD`. */
+  to?: string;
+  page: number;
+  pageSize: number;
+}
+
+/** Body of `PUT /api/alerts/{checkId}/review`: 1 to 140 characters. */
+export interface ReviewAlertRequest {
+  note: string;
+}
+
+export const MAX_REVIEW_NOTE_LENGTH = 140;

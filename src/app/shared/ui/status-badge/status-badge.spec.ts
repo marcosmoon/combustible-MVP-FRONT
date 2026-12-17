@@ -21,4 +21,15 @@ describe('StatusBadge', () => {
     fixture.detectChanges();
     expect(el.classList.contains('status-badge--info')).toBe(true);
   });
+
+  it.each(['warning', 'success'] as const)('supports the %s tone', (tone) => {
+    const fixture = TestBed.createComponent(StatusBadge);
+    fixture.componentRef.setInput('label', '4 · Medio');
+    fixture.componentRef.setInput('tone', tone);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).classList.contains(`status-badge--${tone}`)).toBe(
+      true,
+    );
+  });
 });

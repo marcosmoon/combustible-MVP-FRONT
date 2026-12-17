@@ -1,0 +1,63 @@
+<figure class="chart">
+  <figcaption class="chart__title">Gasto diario</figcaption>
+
+  @if (days().length === 0) {
+    <p class="hint">No hay gasto en el periodo.</p>
+  } @else {
+    <div class="chart__scroll">
+      <div class="chart__bars" role="img" [attr.aria-label]="summary()">
+        @for (bar of bars(); track bar.day.date) {
+          <div
+            class="chart__column"
+            [title]="
+              (bar.day.date | date: 'dd/MM/yyyy') +
+              ': ' +
+              (bar.day.amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2')
+            "
+          >
+            <span class="chart__marker" aria-hidden="true">{{
+              bar.day.hasOpenCriticalAlert ? '●' : ''
+            }}</span>
+            <div class="chart__bar" [style.height.%]="bar.heightPercent"></div>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="chart__axis" aria-hidden="true">
+      <span>{{ days()[0].date | date: 'dd/MM/yyyy' }}</span>
+      <span>{{ days()[days().length - 1].date | date: 'dd/MM/yyyy' }}</span>
+    </div>
+    <p class="chart__legend">
+      <span class="chart__legend-dot" aria-hidden="true">●</span> Día con alerta crítica abierta
+    </p>
+
+    <details class="chart__details">
+      <summary>Ver el gasto diario en tabla</summary>
+      <div class="chart__table">
+        <table>
+          <caption class="chart__table-caption">
+            Gasto diario
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col" class="num">Gasto</th>
+              <th scope="col" class="num">Litros</th>
+              <th scope="col">Alerta crítica abierta</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (day of days(); track day.date) {
+              <tr>
+                <td>{{ day.date | date: 'dd/MM/yyyy' }}</td>
+                <td class="num">{{ day.amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</td>
+                <td class="num">{{ day.liters | number: '1.2-2' }} L</td>
+                <td>{{ day.hasOpenCriticalAlert ? 'Sí' : 'No' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  }
+</figure>

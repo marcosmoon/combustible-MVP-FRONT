@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { PagedResponse } from '../../../shared/models/paged-response';
 import { Vehicle } from '../../vehicles/vehicle.model';
@@ -41,6 +41,8 @@ function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
     loadLink: 'Complete',
     evaluation: 'NotEvaluated',
     authorization: 'Authorized',
+    amountCap: null,
+    alertCount: 0,
     checks: [],
     ...overrides,
   };
@@ -316,8 +318,17 @@ describe('FuelLoadList', () => {
     await fixture.whenStable();
 
     const rows = Array.from(el.querySelectorAll('tbody tr'));
-    expect(actionLabels(rows[0] as HTMLElement)).toEqual(['Adjuntar ticket']);
-    expect(actionLabels(rows[1] as HTMLElement)).toEqual([]);
+    expect(actionLabels(rows[0] as HTMLElement)).toEqual(['Ver detalle', 'Adjuntar ticket']);
+    expect(actionLabels(rows[1] as HTMLElement)).toEqual(['Ver detalle']);
+  });
+
+  it('opens the detail of the load from "Ver detalle"', async () => {
+    const { fixture, el } = setup(() => of(page([load({ id: 'l7' })])));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await fixture.whenStable();
+    (el.querySelector('tbody button') as HTMLButtonElement).click();
+
+    expect(navigate).toHaveBeenCalledWith(['/fuel-loads', 'l7']);
   });
 
   it('attaches the ticket from the dialog and reloads the list', async () => {
@@ -331,7 +342,11 @@ describe('FuelLoadList', () => {
     document.body.appendChild(el);
     await fixture.whenStable();
 
-    el.querySelector<HTMLButtonElement>('tbody td button')?.click();
+    (
+      Array.from(el.querySelectorAll<HTMLButtonElement>('tbody td button')).find(
+        (b) => b.textContent?.trim() === 'Adjuntar ticket',
+      ) as HTMLButtonElement
+    ).click();
     await fixture.whenStable();
     expect(el.querySelector('dialog')?.open).toBe(true);
 

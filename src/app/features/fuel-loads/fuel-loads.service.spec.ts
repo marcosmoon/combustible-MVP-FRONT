@@ -18,6 +18,14 @@ describe('FuelLoadsService', () => {
 
   afterEach(() => http.verify());
 
+  it('gets the detail of a load', () => {
+    service.get('l1').subscribe();
+    const request = http.expectOne('/api/fuel-loads/l1');
+
+    expect(request.request.method).toBe('GET');
+    request.flush({});
+  });
+
   it('posts the capture body', () => {
     const body: CaptureFuelLoadRequest = {
       vehicleId: 'v1',

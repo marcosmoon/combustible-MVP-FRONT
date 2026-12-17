@@ -16,6 +16,8 @@ export class DataTable<T> {
   readonly trackBy = input.required<(row: T) => string>();
   readonly actions = input<readonly TableAction<T>[]>([]);
   readonly loading = input(false);
+  /** Optional CSS class per row (e.g. to dim a reviewed alert). */
+  readonly rowClass = input<(row: T) => string | null>(() => null);
   readonly emptyText = input('No hay registros.');
   readonly action = output<TableActionEvent<T>>();
 
