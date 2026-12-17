@@ -1,0 +1,41 @@
+<app-page-header [title]="title()">
+  <a actions class="btn" routerLink="/fuel-loads/new">Capturar carga</a>
+</app-page-header>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-vehicle">Vehículo</label>
+    <select
+      #vehicleSelect
+      id="filter-vehicle"
+      [disabled]="vehiclesFailed()"
+      [value]="vehicleId()"
+      (change)="onVehicleChange(vehicleSelect.value)"
+    >
+      <option value="">Todos</option>
+      @for (vehicle of vehicleOptions(); track vehicle.id) {
+        <option [value]="vehicle.id">{{ vehicle.plate }}</option>
+      }
+    </select>
+  </div>
+</form>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Cargas"
+    [columns]="columns"
+    [rows]="items()"
+    [loading]="loads.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay cargas"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="loads.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}
