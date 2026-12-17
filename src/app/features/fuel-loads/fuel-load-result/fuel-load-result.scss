@@ -43,3 +43,36 @@
   margin: 0;
   font-weight: 600;
 }
+
+.result__checks h3 {
+  margin: 0 0 var(--space-3);
+}
+
+.result__check-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result__check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 0.5rem);
+}
+
+.result__check-name {
+  font-weight: 600;
+}
+
+.result__check-reason {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+}

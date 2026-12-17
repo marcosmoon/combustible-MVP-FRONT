@@ -9,6 +9,12 @@ import { FuelLoad, FuelLoadQuery } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
 import { FuelLoadList } from './fuel-load-list';
 
+function badgeTexts(el: HTMLElement): (string | undefined)[] {
+  return Array.from(el.querySelectorAll('tbody app-status-badge')).map((b) =>
+    b.textContent?.trim(),
+  );
+}
+
 function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
   return {
     id: 'l1',
@@ -24,6 +30,8 @@ function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
     pricePerLiter: 25,
     liters: 49.38,
     loadLink: 'Complete',
+    evaluation: 'NotEvaluated',
+    checks: [],
     ...overrides,
   };
 }
@@ -86,9 +94,7 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    const badges = el.querySelectorAll('tbody app-status-badge');
-    expect(badges).toHaveLength(1);
-    expect(badges[0].textContent?.trim()).toBe('Sin conductor');
+    expect(badgeTexts(el)).toEqual(['Sin conductor', 'No evaluado']);
   });
 
   it('labels loads without vehicle', async () => {
@@ -97,16 +103,27 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    const badges = el.querySelectorAll('tbody app-status-badge');
-    expect(badges).toHaveLength(1);
-    expect(badges[0].textContent?.trim()).toBe('Sin vehículo');
+    expect(badgeTexts(el)).toEqual(['Sin vehículo', 'No evaluado']);
   });
 
-  it('shows no label for complete loads', async () => {
+  it('shows no link label for complete loads', async () => {
     const { fixture, el } = setup(() => of(page([load()])));
     await fixture.whenStable();
 
-    expect(el.querySelector('tbody app-status-badge')).toBeNull();
+    expect(badgeTexts(el)).toEqual(['No evaluado']);
+  });
+
+  it.each([
+    ['Passed', 'Pasó'],
+    ['Alert', 'Alerta'],
+    ['NotEvaluated', 'No evaluado'],
+  ] as const)('shows the %s evaluation of the API as "%s"', async (evaluation, label) => {
+    const { fixture, el } = setup(() => of(page([load({ evaluation })])));
+    await fixture.whenStable();
+
+    const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
+    expect(headers).toContain('Resultado');
+    expect(badgeTexts(el)).toEqual([label]);
   });
 
   it('shows the empty state', async () => {

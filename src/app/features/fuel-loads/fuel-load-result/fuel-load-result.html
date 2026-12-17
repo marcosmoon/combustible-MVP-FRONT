@@ -37,6 +37,10 @@
       </div>
     }
     <div>
+      <dt>Resultado</dt>
+      <dd><app-status-badge [label]="evaluationLabel()" /></dd>
+    </div>
+    <div>
       <dt>Importe</dt>
       <dd>{{ load().amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
     </div>
@@ -49,4 +53,19 @@
       <dd>{{ load().liters | number: '1.2-2' }}</dd>
     </div>
   </dl>
+
+  <section class="result__checks" aria-labelledby="fuel-load-checks-title">
+    <h3 id="fuel-load-checks-title">Controles</h3>
+    <ul class="result__check-list">
+      @for (check of load().checks; track check.control) {
+        <li class="result__check" [attr.data-control]="check.control">
+          <span class="result__check-name">{{ controlLabels[check.control] }}</span>
+          <app-status-badge [label]="resultLabels[check.result]" />
+          @if (check.reason) {
+            <p class="result__check-reason">{{ check.reason }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
 </section>
