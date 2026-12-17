@@ -55,6 +55,8 @@ const load: FuelLoad = {
   loadLink: 'Complete',
   evaluation: 'NotEvaluated',
   authorization: 'Authorized',
+  amountCap: null,
+  alertCount: 0,
   checks: [],
 };
 

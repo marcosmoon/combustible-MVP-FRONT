@@ -7,6 +7,7 @@ import {
   SetVehicleStatusRequest,
   UpdateVehicleRequest,
   Vehicle,
+  VehiclePerformance,
   VehicleQuery,
 } from './vehicle.model';
 
@@ -22,6 +23,12 @@ export class VehiclesService {
       params = params.set('search', query.search);
     }
     return this.http.get<PagedResponse<Vehicle>>(BASE_URL, { params });
+  }
+
+  performance(days: number): Observable<VehiclePerformance> {
+    return this.http.get<VehiclePerformance>(`${BASE_URL}/performance`, {
+      params: new HttpParams().set('days', days),
+    });
   }
 
   get(id: string): Observable<Vehicle> {

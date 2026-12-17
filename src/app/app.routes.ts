@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { superadminGuard } from './core/auth/superadmin.guard';
+import { panelGuard } from './core/guards/panel.guard';
 import { companyRequiredGuard } from './core/guards/company-required.guard';
 
 export const routes: Routes = [
@@ -58,6 +59,11 @@ export const routes: Routes = [
       import('./features/fuel-loads/fuel-loads.routes').then((m) => m.FUEL_LOADS_ROUTES),
   },
   {
+    path: 'alerts',
+    canActivate: [companyRequiredGuard],
+    loadChildren: () => import('./features/alerts/alerts.routes').then((m) => m.ALERTS_ROUTES),
+  },
+  {
     path: 'rules',
     canActivate: [companyRequiredGuard],
     loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
@@ -67,5 +73,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/company-required/company-required').then((m) => m.CompanyRequired),
   },
-  { path: '', pathMatch: 'full', redirectTo: 'stations-and-prices/states' },
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [panelGuard],
+    loadChildren: () =>
+      import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+  },
 ];

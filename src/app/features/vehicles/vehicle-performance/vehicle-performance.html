@@ -1,0 +1,82 @@
+<app-page-header title="Vehículos · rendimiento real vs esperado" />
+
+<div class="period">
+  <label for="performance-days">Periodo</label>
+  <select
+    #daysSelect
+    id="performance-days"
+    [value]="days()"
+    (change)="onDaysChange(daysSelect.value)"
+  >
+    @for (option of periods; track option) {
+      <option [value]="option" [selected]="option === days()">Últimos {{ option }} días</option>
+    }
+  </select>
+</div>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else if (data(); as report) {
+  <p class="hint">
+    El rendimiento real son los km entre litros de las cargas autorizadas. La marca de la barra es
+    la tolerancia de la empresa ({{ report.toleranceMarkPercent | number: '1.0-1' }} %).
+  </p>
+  @if (report.items.length === 0) {
+    <p class="hint">No hay vehículos registrados.</p>
+  } @else {
+    <div class="performance" [attr.aria-busy]="performance.isLoading() ? 'true' : null">
+      <table>
+        <caption class="performance__caption">
+          Rendimiento real contra esperado por vehículo
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Vehículo</th>
+            <th scope="col" class="num">Esperado (km/L)</th>
+            <th scope="col" class="num">Real (km/L)</th>
+            <th scope="col" class="num">Km recorridos</th>
+            <th scope="col" class="num">Litros</th>
+            <th scope="col">Desvío</th>
+            <th scope="col">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of report.items; track item.vehicleId) {
+            <tr>
+              <th scope="row">
+                {{ item.plate }}
+                @if (!item.active) {
+                  <app-status-badge label="Baja" tone="info" />
+                }
+              </th>
+              <td class="num">
+                {{ item.expectedKmPerLiter | number: '1.2-2' }}
+                <span class="performance__source">({{ sourceLabel(item.expectedSource) }})</span>
+              </td>
+              <td class="num">
+                @if (item.actualKmPerLiter === null) {
+                  Sin datos
+                } @else {
+                  {{ item.actualKmPerLiter | number: '1.2-2' }}
+                }
+              </td>
+              <td class="num">{{ item.kmTravelled | number: '1.0-2' }}</td>
+              <td class="num">{{ item.litersUsed | number: '1.2-2' }} L</td>
+              <td>
+                <app-deviation-bar
+                  [deviationPercent]="item.deviationPercent"
+                  [toleranceMarkPercent]="report.toleranceMarkPercent"
+                />
+              </td>
+              <td>
+                <app-status-badge [label]="riskLabel(item.score)" [tone]="riskTone(item.score)" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <p class="loading" role="status">Cargando…</p>
+}

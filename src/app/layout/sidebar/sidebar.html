@@ -8,6 +8,7 @@
             class="sidebar__link"
             [routerLink]="item.route"
             routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.exact === true }"
             ariaCurrentWhenActive="page"
             (click)="navigated.emit()"
           >

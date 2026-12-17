@@ -22,6 +22,7 @@ interface Row {
       [actions]="actions"
       [loading]="loading()"
       [trackBy]="trackById"
+      [rowClass]="rowClass"
       emptyText="Sin datos."
       (action)="last = $event"
     />
@@ -35,6 +36,7 @@ class Host {
   loading = signal(false);
   last: TableActionEvent<Row> | null = null;
   readonly trackById = (row: Row): string => row.id;
+  readonly rowClass = (row: Row): string | null => (row.active ? null : 'row--dimmed');
   readonly columns: TableColumn<Row>[] = [
     { id: 'name', header: 'Nombre', value: (r) => r.name },
     { id: 'amount', header: 'Monto', value: (r) => r.amount, format: 'currency', align: 'end' },
@@ -45,6 +47,7 @@ class Host {
       header: 'Estado',
       value: (r) => (r.active ? null : 'Inactivo'),
       format: 'badge',
+      tone: () => 'warning',
     },
   ];
   readonly actions: TableAction<Row>[] = [
@@ -124,5 +127,16 @@ describe('DataTable', () => {
     expect(el.querySelector('[role=status]')?.textContent).toContain('Cargando');
     expect(el.querySelectorAll('tbody tr').length).toBe(2);
     expect(el.querySelector('.data-table')?.getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('applies the row class and the badge tone of the column', async () => {
+    const { el } = await setup();
+    const rows = el.querySelectorAll('tbody tr');
+
+    expect(rows[0].classList.contains('row--dimmed')).toBe(false);
+    expect(rows[1].classList.contains('row--dimmed')).toBe(true);
+    expect(
+      rows[1].querySelector('app-status-badge')?.classList.contains('status-badge--warning'),
+    ).toBe(true);
   });
 });

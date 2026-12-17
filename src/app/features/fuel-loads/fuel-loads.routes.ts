@@ -10,4 +10,9 @@ export const FUEL_LOADS_ROUTES: Routes = [
     loadComponent: () =>
       import('./fuel-load-capture/fuel-load-capture').then((m) => m.FuelLoadCapture),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./fuel-load-detail/fuel-load-detail').then((m) => m.FuelLoadDetail),
+  },
 ];

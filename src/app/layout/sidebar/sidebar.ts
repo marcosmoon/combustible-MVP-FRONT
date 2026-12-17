@@ -11,6 +11,8 @@ export interface NavItem {
   superadminOnly?: boolean;
   /** `company` items need a selected company when a superadmin operates. */
   scope: 'global' | 'company';
+  /** Active only on this exact URL (the panel is `/`, a prefix of every route). */
+  exact?: boolean;
 }
 
 export interface NavSection {
@@ -19,6 +21,13 @@ export interface NavSection {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'Operación',
+    items: [
+      { label: 'Panel', route: '/', scope: 'company', exact: true },
+      { label: 'Alertas', route: '/alerts', scope: 'company' },
+    ],
+  },
   {
     title: 'Catálogos',
     items: [
@@ -36,7 +45,8 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Flota',
     items: [
-      { label: 'Vehículos', route: '/vehicles', scope: 'company' },
+      { label: 'Vehículos', route: '/vehicles', scope: 'company', exact: true },
+      { label: 'Rendimiento', route: '/vehicles/performance', scope: 'company' },
       { label: 'Conductores', route: '/drivers', scope: 'company' },
       { label: 'Rutas', route: '/routes', scope: 'company' },
       { label: 'Ubicaciones', route: '/locations', scope: 'company' },

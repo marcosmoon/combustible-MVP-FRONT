@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { PagedResponse } from '../../../shared/models/paged-response';
@@ -37,6 +37,7 @@ export class FuelLoadList {
   private readonly service = inject(FuelLoadsService);
   private readonly vehiclesService = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  private readonly router = inject(Router);
 
   protected readonly title = computed(() => {
     const name = this.selectedCompany.companyName();
@@ -151,6 +152,11 @@ export class FuelLoadList {
   ];
   protected readonly actions: TableAction<FuelLoad>[] = [
     {
+      id: 'detail',
+      label: 'Ver detalle',
+      ariaLabel: (l) => `Ver el detalle de la carga del ${l.loadDate} en ${l.fuelStationName}`,
+    },
+    {
       id: 'attach-ticket',
       label: 'Adjuntar ticket',
       visible: (l) => !l.hasTicket,
@@ -164,6 +170,8 @@ export class FuelLoadList {
   protected onAction(event: TableActionEvent<FuelLoad>): void {
     if (event.actionId === 'attach-ticket') {
       this.ticketTarget.set(event.row);
+    } else if (event.actionId === 'detail') {
+      void this.router.navigate(['/fuel-loads', event.row.id]);
     }
   }
 

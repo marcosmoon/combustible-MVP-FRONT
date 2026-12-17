@@ -26,7 +26,7 @@
       </thead>
       <tbody>
         @for (row of rows(); track rowTrack($index, row)) {
-          <tr>
+          <tr [class]="rowClass()(row)">
             @for (column of columns(); track column.id) {
               @let value = column.value(row);
               <td [class.num]="column.align === 'end'">
@@ -53,7 +53,10 @@
                       {{ value | date: 'dd/MM/yyyy HH:mm' }}
                     }
                     @case ('badge') {
-                      <app-status-badge [label]="'' + value" />
+                      <app-status-badge
+                        [label]="'' + value"
+                        [tone]="column.tone?.(row) ?? 'alert'"
+                      />
                     }
                     @default {
                       {{ value }}

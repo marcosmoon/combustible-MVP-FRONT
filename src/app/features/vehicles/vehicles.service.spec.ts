@@ -61,4 +61,11 @@ describe('VehiclesService', () => {
     expect(req.request.body).toEqual({ active: false });
     req.flush({});
   });
+
+  it('gets the performance of the period', () => {
+    service.performance(90).subscribe();
+    const req = http.expectOne('/api/vehicles/performance?days=90');
+    expect(req.request.method).toBe('GET');
+    req.flush({});
+  });
 });

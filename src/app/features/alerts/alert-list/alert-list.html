@@ -1,0 +1,98 @@
+<app-page-header [title]="title()" />
+
+<form class="filters" aria-label="Filtros de alertas" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-status">Estado</label>
+    <select
+      #statusSelect
+      id="filter-status"
+      [value]="status()"
+      (change)="onStatusChange(statusSelect.value)"
+    >
+      <option value="Open">Abiertas</option>
+      <option value="Reviewed">Revisadas</option>
+      <option value="">Todas</option>
+    </select>
+  </div>
+  <div class="filters__field">
+    <label for="filter-severity">Severidad</label>
+    <select
+      #severitySelect
+      id="filter-severity"
+      [value]="severity()"
+      (change)="onSeverityChange(severitySelect.value)"
+    >
+      <option value="">Todas</option>
+      <option value="Critical">Crítica</option>
+      <option value="Medium">Media</option>
+      <option value="Low">Baja</option>
+    </select>
+  </div>
+  <div class="filters__field">
+    <label for="filter-vehicle">Vehículo</label>
+    <select
+      #vehicleSelect
+      id="filter-vehicle"
+      [disabled]="vehiclesFailed()"
+      [value]="vehicleId()"
+      (change)="onVehicleChange(vehicleSelect.value)"
+    >
+      <option value="">Todos</option>
+      @for (vehicle of vehicleOptions(); track vehicle.id) {
+        <option [value]="vehicle.id" [selected]="vehicle.id === vehicleId()">
+          {{ vehicle.plate }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="filters__field">
+    <label for="filter-from">Desde</label>
+    <input
+      #fromInput
+      id="filter-from"
+      type="date"
+      [value]="from()"
+      (change)="onFromChange(fromInput.value)"
+    />
+  </div>
+  <div class="filters__field">
+    <label for="filter-to">Hasta</label>
+    <input
+      #toInput
+      id="filter-to"
+      type="date"
+      [value]="to()"
+      (change)="onToChange(toInput.value)"
+    />
+  </div>
+</form>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Alertas"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="alerts.isLoading()"
+    [trackBy]="trackById"
+    [rowClass]="rowClass"
+    [emptyText]="emptyText()"
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="alerts.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}
+
+<app-alert-review
+  [reviewId]="reviewId()"
+  [reopenId]="reopenId()"
+  (updated)="onUpdated()"
+  (closed)="closeDialogs()"
+/>

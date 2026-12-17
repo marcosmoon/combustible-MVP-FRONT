@@ -31,9 +31,16 @@ const load: FuelLoad = {
   loadLink: 'Complete',
   evaluation: 'NotEvaluated',
   authorization: 'Authorized',
+  amountCap: null,
+  alertCount: 0,
   checks: [
     {
       control: 'TankCapacity',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Control aún no disponible.',
@@ -42,6 +49,11 @@ const load: FuelLoad = {
     },
     {
       control: 'FuelPrice',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Control aún no disponible.',
@@ -50,6 +62,11 @@ const load: FuelLoad = {
     },
     {
       control: 'ExpectedConsumption',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Control aún no disponible.',
@@ -58,6 +75,11 @@ const load: FuelLoad = {
     },
     {
       control: 'OdometerConsistency',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -66,6 +88,11 @@ const load: FuelLoad = {
     },
     {
       control: 'ActualYield',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -74,6 +101,11 @@ const load: FuelLoad = {
     },
     {
       control: 'Splitting',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -82,6 +114,11 @@ const load: FuelLoad = {
     },
     {
       control: 'Schedule',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -90,6 +127,11 @@ const load: FuelLoad = {
     },
     {
       control: 'Identity',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -98,6 +140,11 @@ const load: FuelLoad = {
     },
     {
       control: 'Gps',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -106,6 +153,11 @@ const load: FuelLoad = {
     },
     {
       control: 'OdometerPhoto',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -114,6 +166,11 @@ const load: FuelLoad = {
     },
     {
       control: 'AmountCap',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -122,6 +179,11 @@ const load: FuelLoad = {
     },
     {
       control: 'TicketDuplicate',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'La carga no tiene ticket.',
@@ -130,6 +192,11 @@ const load: FuelLoad = {
     },
     {
       control: 'TicketAmount',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'La carga no tiene ticket.',
@@ -138,6 +205,11 @@ const load: FuelLoad = {
     },
     {
       control: 'TicketDeadline',
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'NotEvaluated',
       severity: null,
       reason: 'Pendiente de comprobar. Vence el 15/12/2026.',
@@ -254,6 +326,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'AmountCap',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Critical',
           reason: 'El importe supera el tope.',
@@ -262,6 +339,11 @@ describe('FuelLoadResult', () => {
         },
         {
           control: 'TankCapacity',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'NotEvaluated',
           severity: null,
           reason: 'Carga no autorizada.',
@@ -290,6 +372,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'FuelPrice',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Passed',
           severity: null,
           reason: null,
@@ -309,6 +396,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'TankCapacity',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Critical',
           reason: null,
@@ -348,6 +440,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'FuelPrice',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: null,
@@ -379,6 +476,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'FuelPrice',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: null,
@@ -399,6 +501,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'FuelPrice',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'NotEvaluated',
           severity: null,
           reason: 'No hay precio de referencia para la estación ni para su zona.',
@@ -421,6 +528,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'TankCapacity',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Passed',
           severity: null,
           reason: null,
@@ -451,6 +563,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'ExpectedConsumption',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: null,
@@ -484,6 +601,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'ExpectedConsumption',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Passed',
           severity: null,
           reason: null,
@@ -514,6 +636,11 @@ describe('FuelLoadResult', () => {
   it('shows a load with the three controls passed as passed', () => {
     const passed = (control: 'TankCapacity' | 'FuelPrice' | 'ExpectedConsumption') => ({
       control,
+      id: 'check-1',
+      reviewStatus: 'Open' as const,
+      reviewNote: null,
+      reviewedAt: null,
+      reviewedBy: null,
       result: 'Passed' as const,
       severity: null,
       reason: null,
@@ -592,6 +719,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'OdometerConsistency',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Critical',
           reason: null,
@@ -603,6 +735,11 @@ describe('FuelLoadResult', () => {
         },
         {
           control: 'Splitting',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: null,
@@ -632,6 +769,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'Schedule',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Low',
           reason: null,
@@ -643,6 +785,11 @@ describe('FuelLoadResult', () => {
         },
         {
           control: 'ActualYield',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: null,
@@ -681,6 +828,11 @@ describe('FuelLoadResult', () => {
       checks: [
         {
           control: 'TicketAmount',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: 'El ticket difiere del cargo.',
@@ -689,6 +841,11 @@ describe('FuelLoadResult', () => {
         },
         {
           control: 'TicketDeadline',
+          id: 'check-1',
+          reviewStatus: 'Open' as const,
+          reviewNote: null,
+          reviewedAt: null,
+          reviewedBy: null,
           result: 'Alert',
           severity: 'Medium',
           reason: 'Plazo vencido el 15/12/2026.',

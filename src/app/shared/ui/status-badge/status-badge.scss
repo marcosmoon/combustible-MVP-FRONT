@@ -15,3 +15,15 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
+
+:host(.status-badge--warning) {
+  border-color: var(--color-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+:host(.status-badge--success) {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}

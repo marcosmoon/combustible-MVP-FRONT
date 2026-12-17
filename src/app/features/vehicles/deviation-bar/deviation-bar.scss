@@ -1,0 +1,52 @@
+.deviation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 11rem;
+}
+
+.deviation__track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--color-surface-alt);
+}
+
+.deviation__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-success);
+}
+
+.deviation__fill--negative {
+  background: var(--color-warning);
+}
+
+.deviation__center {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background: var(--color-text-muted);
+}
+
+.deviation__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--color-text);
+}
+
+.deviation__value {
+  min-width: 4.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.deviation__empty {
+  color: var(--color-text-muted);
+}

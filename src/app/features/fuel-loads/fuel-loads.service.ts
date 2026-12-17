@@ -29,6 +29,10 @@ export class FuelLoadsService {
     return this.http.get<PagedResponse<FuelLoad>>(BASE_URL, { params });
   }
 
+  get(id: string): Observable<FuelLoad> {
+    return this.http.get<FuelLoad>(`${BASE_URL}/${id}`);
+  }
+
   create(request: CaptureFuelLoadRequest): Observable<FuelLoad> {
     return this.http.post<FuelLoad>(BASE_URL, request);
   }

@@ -1,0 +1,39 @@
+<section class="cap" aria-labelledby="cap-title">
+  <div class="cap__heading">
+    <h3 id="cap-title">Cálculo del monto tope</h3>
+    <app-status-badge [label]="badgeLabel()" [tone]="badgeTone()" />
+  </div>
+
+  @if (steps().length > 0) {
+    <ol class="cap__steps">
+      @for (step of steps(); track step.name) {
+        <li class="cap__step">
+          <span class="cap__name">{{ step.name }}</span>
+          <strong><app-check-value [item]="step" /></strong>
+          <span class="cap__origin">({{ originLabels[step.origin] }})</span>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="hint">
+      {{ check().reason ?? 'El cálculo del tope no está disponible para esta carga.' }}
+    </p>
+  }
+
+  @if (cap(); as capValue) {
+    <p class="cap__conclusion">
+      Monto de la carga
+      <strong>{{ amount() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
+      &ngsp;
+      @if (comparison(); as symbol) {
+        <span class="cap__symbol">{{ symbol }}</span>
+      } @else {
+        ·
+      }
+      &ngsp;tope <strong>{{ capValue | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </p>
+  }
+  @if (check().formula; as formula) {
+    <p class="hint">Fórmula: {{ formula }}</p>
+  }
+</section>
