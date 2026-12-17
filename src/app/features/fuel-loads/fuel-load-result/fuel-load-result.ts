@@ -5,8 +5,11 @@ import {
   FUEL_LOAD_EVALUATION_LABELS,
   FUEL_LOAD_LINK_LABELS,
   FuelLoad,
+  LOAD_CHECK_ORIGIN_LABELS,
   LOAD_CHECK_RESULT_LABELS,
+  LOAD_CHECK_SEVERITY_LABELS,
   LOAD_CONTROL_LABELS,
+  LoadCheck,
 } from '../fuel-load.model';
 
 @Component({
@@ -19,7 +22,16 @@ export class FuelLoadResult {
   readonly load = input.required<FuelLoad>();
   readonly again = output<void>();
   protected readonly controlLabels = LOAD_CONTROL_LABELS;
-  protected readonly resultLabels = LOAD_CHECK_RESULT_LABELS;
+  protected readonly originLabels = LOAD_CHECK_ORIGIN_LABELS;
+
+  /** An alert shows its severity in the badge text, not only through color. */
+  protected badgeLabel(check: LoadCheck): string {
+    const result = LOAD_CHECK_RESULT_LABELS[check.result];
+    return check.result === 'Alert' && check.severity
+      ? `${result} · ${LOAD_CHECK_SEVERITY_LABELS[check.severity]}`
+      : result;
+  }
+
   protected readonly evaluationLabel = computed(
     () => FUEL_LOAD_EVALUATION_LABELS[this.load().evaluation],
   );

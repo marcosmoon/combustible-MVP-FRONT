@@ -18,6 +18,15 @@
       }
     </select>
   </div>
+  <label class="filters__check">
+    <input
+      #onlyAlertsBox
+      type="checkbox"
+      [checked]="onlyAlerts()"
+      (change)="onOnlyAlertsChange(onlyAlertsBox.checked)"
+    />
+    Solo con alertas
+  </label>
 </form>
 
 @if (failed()) {
@@ -29,7 +38,7 @@
     [rows]="items()"
     [loading]="loads.isLoading()"
     [trackBy]="trackById"
-    emptyText="Aún no hay cargas"
+    [emptyText]="emptyText()"
   />
   <app-pagination
     [page]="page()"

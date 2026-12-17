@@ -37,11 +37,35 @@ export const LOAD_CHECK_RESULT_LABELS: Readonly<Record<LoadCheckResult, string>>
 export const FUEL_LOAD_EVALUATION_LABELS: Readonly<Record<FuelLoadEvaluation, string>> =
   LOAD_CHECK_RESULT_LABELS;
 
+export type LoadCheckValueOrigin = 'Catalog' | 'Adjusted' | 'Ticket' | 'Calculated';
+
+export const LOAD_CHECK_SEVERITY_LABELS: Readonly<Record<LoadCheckSeverity, string>> = {
+  Critical: 'Crítica',
+  Medium: 'Media',
+};
+
+export const LOAD_CHECK_ORIGIN_LABELS: Readonly<Record<LoadCheckValueOrigin, string>> = {
+  Catalog: 'CONUEE',
+  Adjusted: 'Ajuste del cliente',
+  Ticket: 'Ticket',
+  Calculated: 'Calculado',
+};
+
+/** One value a control used, saved by the API with its origin so history never changes. */
+export interface LoadCheckValue {
+  name: string;
+  value: number;
+  unit: string;
+  origin: LoadCheckValueOrigin;
+}
+
 export interface LoadCheck {
   control: LoadControl;
   result: LoadCheckResult;
   severity: LoadCheckSeverity | null;
   reason: string | null;
+  formula: string | null;
+  values: LoadCheckValue[];
 }
 
 export interface FuelLoad {
@@ -64,6 +88,7 @@ export interface FuelLoad {
 
 export interface FuelLoadQuery {
   vehicleId?: string;
+  onlyAlerts?: boolean;
   page: number;
   pageSize: number;
 }

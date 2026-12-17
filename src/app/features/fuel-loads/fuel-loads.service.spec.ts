@@ -53,4 +53,16 @@ describe('FuelLoadsService', () => {
     expect(request.request.params.get('vehicleId')).toBe('v1');
     request.flush({ items: [], page: 1, pageSize: 20, total: 0 });
   });
+
+  it('sends onlyAlerts=true only when requested', () => {
+    service.list({ onlyAlerts: true, page: 1, pageSize: 20 }).subscribe();
+    const on = http.expectOne((r) => r.url === '/api/fuel-loads');
+    expect(on.request.params.get('onlyAlerts')).toBe('true');
+    on.flush({ items: [], page: 1, pageSize: 20, total: 0 });
+
+    service.list({ onlyAlerts: false, page: 1, pageSize: 20 }).subscribe();
+    const off = http.expectOne((r) => r.url === '/api/fuel-loads');
+    expect(off.request.params.has('onlyAlerts')).toBe(false);
+    off.flush({ items: [], page: 1, pageSize: 20, total: 0 });
+  });
 });

@@ -16,6 +16,13 @@
   }
 }
 
+.filters__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
 @media (max-width: 767px) {
   .filters__field {
     flex: 1 1 100%;

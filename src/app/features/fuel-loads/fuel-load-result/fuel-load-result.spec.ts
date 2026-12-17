@@ -27,18 +27,24 @@ const load: FuelLoad = {
       result: 'NotEvaluated',
       severity: null,
       reason: 'Control aún no disponible.',
+      formula: null,
+      values: [],
     },
     {
       control: 'FuelPrice',
       result: 'NotEvaluated',
       severity: null,
       reason: 'Control aún no disponible.',
+      formula: null,
+      values: [],
     },
     {
       control: 'ExpectedConsumption',
       result: 'NotEvaluated',
       severity: null,
       reason: 'Control aún no disponible.',
+      formula: null,
+      values: [],
     },
   ],
 };
@@ -86,11 +92,71 @@ describe('FuelLoadResult', () => {
   it('shows the passed state without a reason', () => {
     const { el } = setup({
       evaluation: 'Passed',
-      checks: [{ control: 'FuelPrice', result: 'Passed', severity: null, reason: null }],
+      checks: [
+        {
+          control: 'FuelPrice',
+          result: 'Passed',
+          severity: null,
+          reason: null,
+          formula: null,
+          values: [],
+        },
+      ],
     });
 
     expect(el.querySelector('.result__check app-status-badge')?.textContent?.trim()).toBe('Pasó');
     expect(el.querySelector('.result__check-reason')).toBeNull();
+  });
+
+  it('shows the severity in the alert badge, the values with their origin and the formula', () => {
+    const { el } = setup({
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'TankCapacity',
+          result: 'Alert',
+          severity: 'Critical',
+          reason: null,
+          formula: 'litros > capacidad del tanque',
+          values: [
+            { name: 'Litros cargados', value: 80, unit: 'L', origin: 'Calculated' },
+            { name: 'Capacidad del tanque', value: 60, unit: 'L', origin: 'Adjusted' },
+          ],
+        },
+      ],
+    });
+
+    const item = el.querySelector('.result__check')!;
+    expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('Alerta · Crítica');
+    const values = Array.from(item.querySelectorAll('.result__check-values li')).map((li) =>
+      li.textContent?.replace(/[ \n]+/g, ' ').trim(),
+    );
+    expect(values).toEqual([
+      'Litros cargados: 80.00 L\u00a0(Calculado)',
+      'Capacidad del tanque: 60.00 L\u00a0(Ajuste del cliente)',
+    ]);
+    expect(item.querySelector('.result__check-formula')?.textContent).toContain(
+      'litros > capacidad del tanque',
+    );
+  });
+
+  it('labels the catalog origin as CONUEE and keeps a passed control without severity', () => {
+    const { el } = setup({
+      checks: [
+        {
+          control: 'TankCapacity',
+          result: 'Passed',
+          severity: null,
+          reason: null,
+          formula: 'litros > capacidad del tanque',
+          values: [{ name: 'Capacidad del tanque', value: 60, unit: 'L', origin: 'Catalog' }],
+        },
+      ],
+    });
+
+    const item = el.querySelector('.result__check')!;
+    expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('Pasó');
+    expect(item.querySelector('.result__check-values')?.textContent).toContain('(CONUEE)');
   });
 
   it('shows the evaluation returned by the API, never as passed by default', () => {

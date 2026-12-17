@@ -15,6 +15,9 @@ export class FuelLoadsService {
     if (query.vehicleId) {
       params = params.set('vehicleId', query.vehicleId);
     }
+    if (query.onlyAlerts) {
+      params = params.set('onlyAlerts', true);
+    }
     return this.http.get<PagedResponse<FuelLoad>>(BASE_URL, { params });
   }
 

@@ -41,10 +41,15 @@ export class FuelLoadList {
     source: () => this.selectedCompany.companyId(),
     computation: () => '',
   });
+  protected readonly onlyAlerts = linkedSignal<string | null, boolean>({
+    source: () => this.selectedCompany.companyId(),
+    computation: () => false,
+  });
   protected readonly page = signal(1);
 
   protected readonly query = computed<FuelLoadQuery>(() => ({
     vehicleId: this.vehicleId() || undefined,
+    onlyAlerts: this.onlyAlerts() || undefined,
     page: this.page(),
     pageSize: PAGE_SIZE,
   }));
@@ -72,6 +77,9 @@ export class FuelLoadList {
   });
   protected readonly items = computed(() => this.lastPage()?.items ?? []);
   protected readonly total = computed(() => this.lastPage()?.total ?? 0);
+  protected readonly emptyText = computed(() =>
+    this.onlyAlerts() ? 'No hay cargas con alertas.' : 'Aún no hay cargas',
+  );
   protected readonly failed = computed(() => this.loads.error() !== undefined);
   protected readonly vehiclesFailed = computed(() => this.vehicles.error() !== undefined);
 
@@ -110,6 +118,11 @@ export class FuelLoadList {
     { id: 'liters', header: 'Litros', value: (l) => l.liters, format: 'liters', align: 'end' },
   ];
   protected readonly trackById = (load: FuelLoad): string => load.id;
+
+  protected onOnlyAlertsChange(value: boolean): void {
+    this.onlyAlerts.set(value);
+    this.page.set(1);
+  }
 
   protected onVehicleChange(value: string): void {
     this.vehicleId.set(value);
