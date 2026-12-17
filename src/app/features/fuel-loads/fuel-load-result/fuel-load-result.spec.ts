@@ -140,6 +140,87 @@ describe('FuelLoadResult', () => {
     );
   });
 
+  const priceValues = (reference: 'Station' | 'Zone') => [
+    { name: 'Precio del ticket', value: 22, unit: 'MXN/L', origin: 'Ticket' as const },
+    { name: 'Precio de referencia', value: 20.125, unit: 'MXN/L', origin: reference },
+    { name: 'Tolerancia de precio', value: 5, unit: '%', origin: 'ClientSettings' as const },
+    { name: 'Límite', value: 21.131, unit: 'MXN/L', origin: 'Calculated' as const },
+  ];
+
+  it('shows the medium price alert with the station as reference and three decimals per liter', () => {
+    const { el } = setup({
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'FuelPrice',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: null,
+          formula: 'precio por litro > referencia × (1 + tolerancia)',
+          values: priceValues('Station'),
+        },
+      ],
+    });
+
+    const item = el.querySelector('.result__check')!;
+    expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('Alerta · Media');
+    const values = Array.from(item.querySelectorAll('.result__check-values li')).map((li) =>
+      li.textContent?.replace(/[ \n]+/g, ' ').trim(),
+    );
+    expect(values).toEqual([
+      'Precio del ticket: 22.000 MXN/L\u00a0(Ticket)',
+      'Precio de referencia: 20.125 MXN/L\u00a0(Estación)',
+      'Tolerancia de precio: 5.00 %\u00a0(Parámetro del cliente)',
+      'Límite: 21.131 MXN/L\u00a0(Calculado)',
+    ]);
+    expect(item.querySelector('.result__check-formula')?.textContent).toContain(
+      'precio por litro > referencia × (1 + tolerancia)',
+    );
+  });
+
+  it('labels a zone reference in the price alert', () => {
+    const { el } = setup({
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'FuelPrice',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: null,
+          formula: 'precio por litro > referencia × (1 + tolerancia)',
+          values: priceValues('Zone'),
+        },
+      ],
+    });
+
+    expect(el.querySelector('.result__check-values')?.textContent).toContain(
+      'Precio de referencia: 20.125 MXN/L',
+    );
+    expect(el.querySelector('.result__check-values')?.textContent).toContain('(Zona)');
+  });
+
+  it('shows the missing reference reason when the price control is not evaluated', () => {
+    const { el } = setup({
+      checks: [
+        {
+          control: 'FuelPrice',
+          result: 'NotEvaluated',
+          severity: null,
+          reason: 'No hay precio de referencia para la estación ni para su zona.',
+          formula: null,
+          values: [],
+        },
+      ],
+    });
+
+    const item = el.querySelector('.result__check')!;
+    expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
+    expect(item.querySelector('.result__check-reason')?.textContent).toContain(
+      'No hay precio de referencia para la estación ni para su zona.',
+    );
+    expect(item.querySelector('.result__check-values')).toBeNull();
+  });
+
   it('labels the catalog origin as CONUEE and keeps a passed control without severity', () => {
     const { el } = setup({
       checks: [

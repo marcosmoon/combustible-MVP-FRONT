@@ -10,6 +10,7 @@ import {
   LOAD_CHECK_SEVERITY_LABELS,
   LOAD_CONTROL_LABELS,
   LoadCheck,
+  LoadCheckValue,
 } from '../fuel-load.model';
 
 @Component({
@@ -30,6 +31,11 @@ export class FuelLoadResult {
     return check.result === 'Alert' && check.severity
       ? `${result} · ${LOAD_CHECK_SEVERITY_LABELS[check.severity]}`
       : result;
+  }
+
+  /** Prices per liter keep the three decimals the ticket carries; every other value shows two. */
+  protected valueFormat(item: LoadCheckValue): string {
+    return item.unit === 'MXN/L' ? '1.3-3' : '1.2-2';
   }
 
   protected readonly evaluationLabel = computed(

@@ -72,7 +72,7 @@
               @for (item of check.values; track item.name) {
                 <li>
                   {{ item.name }}:
-                  <strong>{{ item.value | number: '1.2-2' }} {{ item.unit }}</strong>
+                  <strong>{{ item.value | number: valueFormat(item) }} {{ item.unit }}</strong>
                   <span class="result__check-origin">&nbsp;({{ originLabels[item.origin] }})</span>
                 </li>
               }
