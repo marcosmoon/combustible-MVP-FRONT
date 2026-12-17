@@ -20,3 +20,9 @@ export interface FuelLoad {
   pricePerLiter: number;
   liters: number;
 }
+
+export interface FuelLoadQuery {
+  vehicleId?: string;
+  page: number;
+  pageSize: number;
+}

@@ -1,0 +1,101 @@
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
+import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
+import { PagedResponse } from '../../../shared/models/paged-response';
+import { DataTable } from '../../../shared/ui/data-table/data-table';
+import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
+import { PageHeader } from '../../../shared/ui/page-header/page-header';
+import { Pagination } from '../../../shared/ui/pagination/pagination';
+import { VehiclesService } from '../../vehicles/vehicles.service';
+import { FuelLoad, FuelLoadQuery } from '../fuel-load.model';
+import { FuelLoadsService } from '../fuel-loads.service';
+
+const PAGE_SIZE = 20;
+const VEHICLE_OPTIONS_LIMIT = 100;
+
+@Component({
+  imports: [ApiErrorNotice, DataTable, PageHeader, Pagination, RouterLink],
+  selector: 'app-fuel-load-list',
+  styleUrl: './fuel-load-list.scss',
+  templateUrl: './fuel-load-list.html',
+})
+export class FuelLoadList {
+  private readonly service = inject(FuelLoadsService);
+  private readonly vehiclesService = inject(VehiclesService);
+  private readonly selectedCompany = inject(SelectedCompanyService);
+
+  protected readonly title = computed(() => {
+    const name = this.selectedCompany.companyName();
+    return name ? `Cargas de ${name}` : 'Cargas';
+  });
+
+  // The filter belongs to one company: switching company clears it.
+  protected readonly vehicleId = linkedSignal<string | null, string>({
+    source: () => this.selectedCompany.companyId(),
+    computation: () => '',
+  });
+  protected readonly page = signal(1);
+
+  protected readonly query = computed<FuelLoadQuery>(() => ({
+    vehicleId: this.vehicleId() || undefined,
+    page: this.page(),
+    pageSize: PAGE_SIZE,
+  }));
+
+  protected readonly loads = rxResource({
+    params: () => ({ query: this.query(), companyId: this.selectedCompany.companyId() }),
+    stream: ({ params }) => this.service.list(params.query),
+  });
+
+  protected readonly vehicles = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
+    stream: () => this.vehiclesService.list({ page: 1, pageSize: VEHICLE_OPTIONS_LIMIT }),
+  });
+  protected readonly vehicleOptions = computed(() =>
+    this.vehicles.hasValue() ? this.vehicles.value().items : [],
+  );
+
+  // Keeps the last successful page while the next request is loading.
+  private readonly lastPage = linkedSignal<
+    PagedResponse<FuelLoad> | undefined,
+    PagedResponse<FuelLoad> | undefined
+  >({
+    source: () => (this.loads.hasValue() ? this.loads.value() : undefined),
+    computation: (current, previous) => current ?? previous?.value,
+  });
+  protected readonly items = computed(() => this.lastPage()?.items ?? []);
+  protected readonly total = computed(() => this.lastPage()?.total ?? 0);
+  protected readonly failed = computed(() => this.loads.error() !== undefined);
+  protected readonly vehiclesFailed = computed(() => this.vehicles.error() !== undefined);
+
+  protected readonly columns: TableColumn<FuelLoad>[] = [
+    { id: 'date', header: 'Fecha', value: (l) => l.loadDate, format: 'date' },
+    { id: 'station', header: 'Estación', value: (l) => l.fuelStationName },
+    { id: 'card', header: 'Tarjeta', value: (l) => l.cardNumber },
+    { id: 'driver', header: 'Conductor', value: (l) => l.driverName ?? 'Sin conductor' },
+    { id: 'vehicle', header: 'Vehículo', value: (l) => l.vehiclePlate ?? 'Sin vehículo' },
+    {
+      id: 'amount',
+      header: 'Importe',
+      value: (l) => l.amount,
+      format: 'currency',
+      align: 'end',
+    },
+    {
+      id: 'pricePerLiter',
+      header: 'Precio por litro',
+      value: (l) => l.pricePerLiter,
+      format: 'currency',
+      align: 'end',
+    },
+    { id: 'liters', header: 'Litros', value: (l) => l.liters, format: 'liters', align: 'end' },
+  ];
+  protected readonly trackById = (load: FuelLoad): string => load.id;
+
+  protected onVehicleChange(value: string): void {
+    this.vehicleId.set(value);
+    this.page.set(1);
+  }
+}

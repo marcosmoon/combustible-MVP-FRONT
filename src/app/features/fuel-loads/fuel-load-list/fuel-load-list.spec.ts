@@ -1,0 +1,139 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Observable, of, throwError } from 'rxjs';
+import { PagedResponse } from '../../../shared/models/paged-response';
+import { Vehicle } from '../../vehicles/vehicle.model';
+import { VehiclesService } from '../../vehicles/vehicles.service';
+import { FuelLoad, FuelLoadQuery } from '../fuel-load.model';
+import { FuelLoadsService } from '../fuel-loads.service';
+import { FuelLoadList } from './fuel-load-list';
+
+function load(overrides: Partial<FuelLoad> = {}): FuelLoad {
+  return {
+    id: 'l1',
+    cardNumber: 'T-123',
+    driverId: 'd1',
+    driverName: 'Ana',
+    vehicleId: 'v1',
+    vehiclePlate: 'ABC-123',
+    fuelStationId: 's1',
+    fuelStationName: 'Estación Centro',
+    loadDate: '2026-12-09',
+    amount: 1234.5,
+    pricePerLiter: 25,
+    liters: 49.38,
+    ...overrides,
+  };
+}
+
+function page<T>(items: T[]): PagedResponse<T> {
+  return { items, page: 1, pageSize: 20, total: items.length };
+}
+
+const vehicles = [
+  { id: 'v1', plate: 'ABC-123' },
+  { id: 'v2', plate: 'XYZ-789' },
+] as Vehicle[];
+
+describe('FuelLoadList', () => {
+  function setup(
+    list: (q: FuelLoadQuery) => Observable<PagedResponse<FuelLoad>>,
+    vehicleList: () => Observable<PagedResponse<Vehicle>> = () => of(page(vehicles)),
+  ) {
+    const service = { list: vi.fn(list) };
+    TestBed.configureTestingModule({
+      imports: [FuelLoadList],
+      providers: [
+        provideRouter([]),
+        { provide: FuelLoadsService, useValue: service },
+        { provide: VehiclesService, useValue: { list: vi.fn(vehicleList) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(FuelLoadList);
+    return { fixture, el: fixture.nativeElement as HTMLElement, service };
+  }
+
+  it('renders the loads with es-MX formats', async () => {
+    const { fixture, el } = setup(() => of(page([load()])));
+    await fixture.whenStable();
+
+    const row = el.querySelector('tbody tr');
+    expect(row?.textContent).toContain('09/12/2026');
+    expect(row?.textContent).toContain('Estación Centro');
+    expect(row?.textContent).toContain('T-123');
+    expect(row?.textContent).toContain('Ana');
+    expect(row?.textContent).toContain('ABC-123');
+    expect(row?.textContent).toContain('$1,234.50');
+    expect(row?.textContent).toContain('49.38 L');
+    expect(el.querySelector('a[href="/fuel-loads/new"]')?.textContent).toContain('Capturar carga');
+  });
+
+  it('labels loads without driver or vehicle', async () => {
+    const { fixture, el } = setup(() =>
+      of(page([load({ driverId: null, driverName: null, vehicleId: null, vehiclePlate: null })])),
+    );
+    await fixture.whenStable();
+
+    const row = el.querySelector('tbody tr');
+    expect(row?.textContent).toContain('Sin conductor');
+    expect(row?.textContent).toContain('Sin vehículo');
+  });
+
+  it('shows the empty state', async () => {
+    const { fixture, el } = setup(() => of(page<FuelLoad>([])));
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('Aún no hay cargas');
+  });
+
+  it('shows the error notice when the list fails', async () => {
+    const { fixture, el } = setup(() => throwError(() => new HttpErrorResponse({ status: 500 })));
+    await fixture.whenStable();
+
+    expect(el.querySelector('app-api-error-notice')).not.toBeNull();
+    expect(el.querySelector('table')).toBeNull();
+  });
+
+  it('filters by vehicle and goes back to the first page', async () => {
+    const { fixture, el, service } = setup(() => of(page([load()])));
+    await fixture.whenStable();
+    expect(service.list).toHaveBeenLastCalledWith({
+      vehicleId: undefined,
+      page: 1,
+      pageSize: 20,
+    });
+    const options = Array.from(el.querySelectorAll('#filter-vehicle option')).map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(options).toEqual(['Todos', 'ABC-123', 'XYZ-789']);
+
+    const select = el.querySelector<HTMLSelectElement>('#filter-vehicle')!;
+    select.value = 'v2';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(service.list).toHaveBeenLastCalledWith({ vehicleId: 'v2', page: 1, pageSize: 20 });
+
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(service.list).toHaveBeenLastCalledWith({
+      vehicleId: undefined,
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  it('keeps the table when only the vehicle options fail', async () => {
+    const { fixture, el } = setup(
+      () => of(page([load()])),
+      () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+    await fixture.whenStable();
+
+    expect(el.querySelector('tbody tr')).not.toBeNull();
+    expect(el.querySelector<HTMLSelectElement>('#filter-vehicle')?.disabled).toBe(true);
+  });
+});
