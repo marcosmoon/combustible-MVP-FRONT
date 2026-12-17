@@ -1,0 +1,51 @@
+<app-page-header [title]="title()">
+  <a actions class="btn" routerLink="/routes/new">Nueva ruta</a>
+</app-page-header>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="filter-search">Buscar</label>
+    <input
+      #searchBox
+      id="filter-search"
+      type="search"
+      placeholder="Nombre, origen o destino"
+      (input)="onSearchInput(searchBox.value)"
+    />
+  </div>
+</form>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  @if (statusError(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+  <app-data-table
+    caption="Rutas"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="routes.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay rutas registradas."
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="routes.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}
+
+<app-confirm-dialog
+  [open]="confirming() !== null"
+  title="Dar de baja ruta"
+  [message]="'La ruta ' + (confirming()?.name ?? '') + ' dejará de estar disponible.'"
+  confirmLabel="Dar de baja"
+  [busy]="savingStatus()"
+  (confirmed)="confirmDeactivate()"
+  (cancelled)="cancelDeactivate()"
+/>
