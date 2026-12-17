@@ -30,6 +30,7 @@ const load: FuelLoad = {
   liters: 1234.5,
   loadLink: 'Complete',
   evaluation: 'NotEvaluated',
+  authorization: 'Authorized',
   checks: [
     {
       control: 'TankCapacity',
@@ -81,6 +82,38 @@ const load: FuelLoad = {
     },
     {
       control: 'Schedule',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'Identity',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'Gps',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'OdometerPhoto',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Carga anterior a este control.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'AmountCap',
       result: 'NotEvaluated',
       severity: null,
       reason: 'Carga anterior a este control.',
@@ -154,7 +187,7 @@ describe('FuelLoadResult', () => {
     expect(el.querySelector('.result__heading button')).toBeNull();
   });
 
-  it('lists the seven controls with their state and the visible reason', () => {
+  it('lists the eleven controls with their state and the visible reason', () => {
     const { el } = setup();
 
     const items = Array.from(el.querySelectorAll('.result__check'));
@@ -166,6 +199,10 @@ describe('FuelLoadResult', () => {
       'Litros vs km',
       'Fraccionamiento',
       'Horario permitido',
+      'Identidad del conductor',
+      'Presencia en la estación',
+      'Foto del odómetro',
+      'Monto tope',
     ]);
     for (const item of items) {
       expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
@@ -173,6 +210,51 @@ describe('FuelLoadResult', () => {
         /Control aún no disponible\.|Carga anterior a este control\./,
       );
     }
+  });
+
+  it('shows the authorized badge in the heading', () => {
+    const { el } = setup();
+
+    expect(el.querySelector('.result__authorization')?.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Autorización: Autorizada',
+    );
+  });
+
+  it('shows an unauthorized load with its reason and the reconciliation not evaluated', () => {
+    const { el } = setup({
+      authorization: 'Unauthorized',
+      evaluation: 'Alert',
+      checks: [
+        {
+          control: 'AmountCap',
+          result: 'Alert',
+          severity: 'Critical',
+          reason: 'El importe supera el tope.',
+          formula: null,
+          values: [{ name: 'Tope', value: 800, unit: 'MXN', origin: 'Calculated' }],
+        },
+        {
+          control: 'TankCapacity',
+          result: 'NotEvaluated',
+          severity: null,
+          reason: 'Carga no autorizada.',
+          formula: null,
+          values: [],
+        },
+      ],
+    });
+
+    const badge = el.querySelector('.result__authorization app-status-badge');
+    expect(badge?.textContent?.trim()).toBe('No autorizada');
+    expect(badge?.classList.contains('status-badge--info')).toBe(false);
+    const amountCap = el.querySelector('[data-control="AmountCap"]');
+    expect(amountCap?.querySelector('app-status-badge')?.textContent?.trim()).toBe(
+      'Alerta · Crítica',
+    );
+    expect(amountCap?.textContent).toContain('El importe supera el tope.');
+    expect(el.querySelector('[data-control="TankCapacity"]')?.textContent).toContain(
+      'Carga no autorizada.',
+    );
   });
 
   it('shows the passed state without a reason', () => {

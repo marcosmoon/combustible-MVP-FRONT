@@ -15,6 +15,12 @@ const SETTINGS: ClientSettings = {
   splittingWindowHours: 2.5,
   restrictedHoursStart: 22,
   restrictedHoursEnd: 6,
+  capMarginPercent: 7.5,
+  defaultDistanceKm: 300,
+  identityMode: 'Blocking',
+  amountCapMode: 'Blocking',
+  gpsMode: 'Informative',
+  odometerPhotoMode: 'Informative',
   updatedAt: null,
   updatedBy: null,
 };
@@ -61,6 +67,18 @@ describe('RulesPage', () => {
     expect(el.textContent).toContain('22 h');
     expect(el.textContent).toContain('Fin del horario restringido (h)');
     expect(el.textContent).toContain('6 h');
+    expect(el.textContent).toContain('Controles de autorización');
+    expect(el.textContent).toContain('Margen del monto tope (%)');
+    expect(el.textContent).toContain('7.5 %');
+    expect(el.textContent).toContain('Distancia por defecto (km)');
+    expect(el.textContent).toContain('300 km');
+    const rows = Array.from(el.querySelectorAll('.rules__row')).map((r) =>
+      r.textContent?.replace(/\s+/g, '').trim(),
+    );
+    expect(rows).toContain('Modo·IdentidadBloqueante');
+    expect(rows).toContain('Modo·MontotopeBloqueante');
+    expect(rows).toContain('Modo·PresenciaGPSInformativo');
+    expect(rows).toContain('Modo·FotodelodómetroInformativo');
     expect(el.querySelector('input, select, textarea, button')).toBeNull();
   });
 

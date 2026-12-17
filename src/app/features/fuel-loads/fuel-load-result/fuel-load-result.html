@@ -9,6 +9,10 @@
         <p class="result__subtitle">La carga se guardó correctamente.</p>
       }
     </div>
+    <p class="result__authorization">
+      Autorización:
+      <app-status-badge [label]="authorizationLabel()" [tone]="authorizationTone()" />
+    </p>
     @if (!preview()) {
       <button class="btn btn--secondary" type="button" (click)="again.emit()">
         Registrar otra carga

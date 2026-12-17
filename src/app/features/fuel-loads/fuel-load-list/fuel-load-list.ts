@@ -10,9 +10,11 @@ import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import {
+  FUEL_LOAD_AUTHORIZATION_LABELS,
   FUEL_LOAD_EVALUATION_LABELS,
   FUEL_LOAD_LINK_LABELS,
   FuelLoad,
+  FuelLoadAuthorization,
   FuelLoadQuery,
 } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
@@ -45,11 +47,16 @@ export class FuelLoadList {
     source: () => this.selectedCompany.companyId(),
     computation: () => false,
   });
+  protected readonly authorization = linkedSignal<string | null, FuelLoadAuthorization | ''>({
+    source: () => this.selectedCompany.companyId(),
+    computation: () => '',
+  });
   protected readonly page = signal(1);
 
   protected readonly query = computed<FuelLoadQuery>(() => ({
     vehicleId: this.vehicleId() || undefined,
     onlyAlerts: this.onlyAlerts() || undefined,
+    authorization: this.authorization() || undefined,
     page: this.page(),
     pageSize: PAGE_SIZE,
   }));
@@ -103,6 +110,12 @@ export class FuelLoadList {
       format: 'badge',
     },
     {
+      id: 'authorization',
+      header: 'Autorización',
+      value: (l) => FUEL_LOAD_AUTHORIZATION_LABELS[l.authorization],
+      format: 'badge',
+    },
+    {
       id: 'amount',
       header: 'Importe',
       value: (l) => l.amount,
@@ -135,6 +148,11 @@ export class FuelLoadList {
 
   protected onOnlyAlertsChange(value: boolean): void {
     this.onlyAlerts.set(value);
+    this.page.set(1);
+  }
+
+  protected onAuthorizationChange(value: string): void {
+    this.authorization.set(value === 'Authorized' || value === 'Unauthorized' ? value : '');
     this.page.set(1);
   }
 

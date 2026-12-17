@@ -77,6 +77,18 @@ describe('FuelLoadsService', () => {
     request.flush({ items: [], page: 1, pageSize: 20, total: 0 });
   });
 
+  it('sends the authorization filter only when present', () => {
+    service.list({ authorization: 'Unauthorized', page: 1, pageSize: 20 }).subscribe();
+    const on = http.expectOne((r) => r.url === '/api/fuel-loads');
+    expect(on.request.params.get('authorization')).toBe('Unauthorized');
+    on.flush({ items: [], page: 1, pageSize: 20, total: 0 });
+
+    service.list({ page: 1, pageSize: 20 }).subscribe();
+    const off = http.expectOne((r) => r.url === '/api/fuel-loads');
+    expect(off.request.params.has('authorization')).toBe(false);
+    off.flush({ items: [], page: 1, pageSize: 20, total: 0 });
+  });
+
   it('sends onlyAlerts=true only when requested', () => {
     service.list({ onlyAlerts: true, page: 1, pageSize: 20 }).subscribe();
     const on = http.expectOne((r) => r.url === '/api/fuel-loads');

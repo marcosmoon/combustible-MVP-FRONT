@@ -16,8 +16,23 @@ const SETTINGS: ClientSettings = {
   splittingWindowHours: 2,
   restrictedHoursStart: 22,
   restrictedHoursEnd: 6,
+  capMarginPercent: 10,
+  defaultDistanceKm: 300,
+  identityMode: 'Blocking',
+  amountCapMode: 'Blocking',
+  gpsMode: 'Informative',
+  odometerPhotoMode: 'Informative',
   updatedAt: null,
   updatedBy: null,
+};
+
+const AUTH_BODY = {
+  capMarginPercent: 10,
+  defaultDistanceKm: 300,
+  identityMode: 'Blocking',
+  amountCapMode: 'Blocking',
+  gpsMode: 'Informative',
+  odometerPhotoMode: 'Informative',
 };
 
 describe('ClientSettingsForm', () => {
@@ -38,6 +53,12 @@ describe('ClientSettingsForm', () => {
           splittingWindowHours: request.splittingWindowHours ?? SETTINGS.splittingWindowHours,
           restrictedHoursStart: request.restrictedHoursStart ?? SETTINGS.restrictedHoursStart,
           restrictedHoursEnd: request.restrictedHoursEnd ?? SETTINGS.restrictedHoursEnd,
+          capMarginPercent: request.capMarginPercent ?? SETTINGS.capMarginPercent,
+          defaultDistanceKm: request.defaultDistanceKm ?? SETTINGS.defaultDistanceKm,
+          identityMode: request.identityMode,
+          amountCapMode: request.amountCapMode,
+          gpsMode: request.gpsMode,
+          odometerPhotoMode: request.odometerPhotoMode,
           updatedAt: '2026-12-09T10:00:00Z',
           updatedBy: 'sin-autenticar',
         };
@@ -99,6 +120,104 @@ describe('ClientSettingsForm', () => {
     expect(el.textContent).toContain('Si el inicio es mayor que el fin');
   });
 
+  function select(el: HTMLElement, fieldId: string): HTMLSelectElement {
+    return el.querySelector(`#${fieldId}`) as HTMLSelectElement;
+  }
+
+  it('loads the authorization controls group with hints and mode options', async () => {
+    const { fixture, el } = setup();
+    await load(fixture);
+
+    expect(el.querySelector('legend')?.textContent).toContain('Controles de autorización');
+    expect(input(el, 'client-cap-margin').value).toBe('10');
+    expect(input(el, 'client-default-distance').value).toBe('300');
+    expect(select(el, 'client-identity-mode').value).toBe('Blocking');
+    expect(select(el, 'client-cap-mode').value).toBe('Blocking');
+    expect(select(el, 'client-gps-mode').value).toBe('Informative');
+    expect(select(el, 'client-photo-mode').value).toBe('Informative');
+    expect(
+      Array.from(select(el, 'client-gps-mode').options).map((o) => o.textContent?.trim()),
+    ).toEqual(['Bloqueante', 'Informativo']);
+    expect(el.textContent).toContain('Margen del monto tope (%)');
+    expect(el.textContent).toContain('Se suma al precio de referencia para calcular el tope');
+    expect(el.textContent).toContain('Se usa cuando la carga no tiene ruta ni días');
+    expect(el.textContent).toContain('Modo · Foto del odómetro');
+    expect(el.textContent).toContain('Bloqueante: la carga queda no autorizada.');
+  });
+
+  it('sends the edited cap margin, distance and modes', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    await fill(fixture, input(el, 'client-cap-margin'), '12.5');
+    await fill(fixture, input(el, 'client-default-distance'), '450.5');
+    const gps = select(el, 'client-gps-mode');
+    gps.value = 'Blocking';
+    gps.dispatchEvent(new Event('input'));
+    gps.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.updateSettings).toHaveBeenCalledWith(
+      'c1',
+      expect.objectContaining({
+        capMarginPercent: 12.5,
+        defaultDistanceKm: 450.5,
+        gpsMode: 'Blocking',
+        identityMode: 'Blocking',
+      }),
+    );
+  });
+
+  it('rejects a cap margin outside 0..100 and a distance not positive or above the maximum', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    await fill(fixture, input(el, 'client-cap-margin'), '101');
+    await fill(fixture, input(el, 'client-default-distance'), '0');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('El margen del monto tope debe estar entre 0 y 100.');
+    expect(el.textContent).toContain('La distancia por defecto debe ser mayor que cero.');
+
+    await fill(fixture, input(el, 'client-default-distance'), '10000');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('no puede ser mayor que 9,999.99 km.');
+    expect(service.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('shows 400 errors of the authorization fields on their fields', async () => {
+    const { fixture, el, service } = setup();
+    service.updateSettings.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              errors: {
+                capMarginPercent: ['El margen no es válido.'],
+                gpsMode: ['El modo no es válido.'],
+              },
+            },
+          }),
+      ),
+    );
+    await load(fixture);
+
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(el.querySelector('#client-cap-margin-error')?.textContent).toContain(
+      'El margen no es válido.',
+    );
+    expect(el.querySelector('#client-gps-mode-error')?.textContent).toContain(
+      'El modo no es válido.',
+    );
+    expect(el.querySelector('app-api-error-notice')).toBeNull();
+  });
+
   it('sends the edited values and confirms the save', async () => {
     const { fixture, el, service } = setup();
     await load(fixture);
@@ -114,6 +233,7 @@ describe('ClientSettingsForm', () => {
       splittingWindowHours: 2,
       restrictedHoursStart: 22,
       restrictedHoursEnd: 6,
+      ...AUTH_BODY,
     });
     expect(input(el, 'client-price-tolerance').value).toBe('8');
     expect(el.textContent).toContain('Parámetros guardados.');
@@ -164,6 +284,7 @@ describe('ClientSettingsForm', () => {
       splittingWindowHours: 1.5,
       restrictedHoursStart: 23,
       restrictedHoursEnd: 5,
+      ...AUTH_BODY,
     });
   });
 

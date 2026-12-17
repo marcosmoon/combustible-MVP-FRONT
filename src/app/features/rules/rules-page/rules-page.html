@@ -38,6 +38,34 @@
       </div>
     </dl>
 
+    <h3 class="rules__group">Controles de autorización</h3>
+    <dl class="rules__list">
+      <div class="rules__row">
+        <dt>Margen del monto tope (%)</dt>
+        <dd>{{ value.capMarginPercent | number: '1.0-2' }} %</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Distancia por defecto (km)</dt>
+        <dd>{{ value.defaultDistanceKm | number: '1.0-2' }} km</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Modo · Identidad</dt>
+        <dd>{{ modeLabels[value.identityMode] }}</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Modo · Monto tope</dt>
+        <dd>{{ modeLabels[value.amountCapMode] }}</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Modo · Presencia GPS</dt>
+        <dd>{{ modeLabels[value.gpsMode] }}</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Modo · Foto del odómetro</dt>
+        <dd>{{ modeLabels[value.odometerPhotoMode] }}</dd>
+      </div>
+    </dl>
+
     @if (value.updatedAt) {
       <p class="hint">
         Última actualización: {{ value.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
