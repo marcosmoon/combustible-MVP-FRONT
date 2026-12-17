@@ -48,10 +48,12 @@
   <app-data-table
     caption="Cargas"
     [columns]="columns"
+    [actions]="actions"
     [rows]="items()"
     [loading]="loads.isLoading()"
     [trackBy]="trackById"
     [emptyText]="emptyText()"
+    (action)="onAction($event)"
   />
   <app-pagination
     [page]="page()"
@@ -61,3 +63,9 @@
     (pageChange)="page.set($event)"
   />
 }
+
+<app-attach-ticket
+  [load]="ticketTarget()"
+  (attached)="onTicketAttached()"
+  (cancelled)="ticketTarget.set(null)"
+/>

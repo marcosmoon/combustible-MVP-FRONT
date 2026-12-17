@@ -19,6 +19,7 @@ import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { FuelStation } from '../../stations-and-prices/stations/station.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
+import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { CaptureFuelLoadRequest, FuelLoad } from '../fuel-load.model';
 import { FuelLoadResult } from '../fuel-load-result/fuel-load-result';
 import { FuelLoadsService } from '../fuel-loads.service';
@@ -114,7 +115,15 @@ function emptyValue(): FuelLoadFormValue {
 }
 
 @Component({
-  imports: [ApiErrorNotice, FormField, FormFieldWrapper, FuelLoadResult, PageHeader, StationPicker],
+  imports: [
+    ApiErrorNotice,
+    AttachTicket,
+    FormField,
+    FormFieldWrapper,
+    FuelLoadResult,
+    PageHeader,
+    StationPicker,
+  ],
   selector: 'app-fuel-load-capture',
   styleUrl: './fuel-load-capture.scss',
   templateUrl: './fuel-load-capture.html',
@@ -127,6 +136,7 @@ export class FuelLoadCapture {
   protected readonly today = mexicoParts().date;
   protected readonly pickedStation = signal<FuelStation | null>(null);
   protected readonly result = signal<FuelLoad | null>(null);
+  protected readonly ticketTarget = signal<FuelLoad | null>(null);
   protected readonly saveError = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
 
@@ -286,6 +296,11 @@ export class FuelLoadCapture {
       }
       return undefined;
     });
+  }
+
+  protected onTicketAttached(updated: FuelLoad): void {
+    this.result.set(updated);
+    this.ticketTarget.set(null);
   }
 
   protected reset(): void {

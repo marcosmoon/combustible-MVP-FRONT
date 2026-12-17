@@ -34,6 +34,8 @@ interface ClientSettingsFormValue {
   restrictedHoursEnd: number | null;
   capMarginPercent: number | null;
   defaultDistanceKm: number | null;
+  ticketDeadlineDays: number | null;
+  ticketAmountTolerancePercent: number | null;
   identityMode: AuthorizationMode;
   amountCapMode: AuthorizationMode;
   gpsMode: AuthorizationMode;
@@ -54,6 +56,8 @@ const EMPTY_VALUE: ClientSettingsFormValue = {
   restrictedHoursEnd: null,
   capMarginPercent: null,
   defaultDistanceKm: null,
+  ticketDeadlineDays: null,
+  ticketAmountTolerancePercent: null,
   identityMode: 'Blocking',
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
@@ -64,6 +68,7 @@ const LIST_URL = '/clients';
 const MAX_KM_PER_DAY = 999_999.99;
 const MAX_DISTANCE_KM = 9999.99;
 const MAX_WINDOW_HOURS = 168;
+const MAX_TICKET_DEADLINE_DAYS = 90;
 const MAX_HOUR_OF_DAY = 23;
 
 /** The hour of a day: required, a whole number from 0 to 23. */
@@ -126,6 +131,8 @@ export class ClientSettingsForm {
       value.restrictedHoursEnd === last.restrictedHoursEnd &&
       value.capMarginPercent === last.capMarginPercent &&
       value.defaultDistanceKm === last.defaultDistanceKm &&
+      value.ticketDeadlineDays === last.ticketDeadlineDays &&
+      value.ticketAmountTolerancePercent === last.ticketAmountTolerancePercent &&
       value.identityMode === last.identityMode &&
       value.amountCapMode === last.amountCapMode &&
       value.gpsMode === last.gpsMode &&
@@ -195,6 +202,28 @@ export class ClientSettingsForm {
         ? { kind: 'positive', message: 'La distancia por defecto debe ser mayor que cero.' }
         : undefined;
     });
+    required(path.ticketDeadlineDays, { message: 'Captura el plazo de comprobación.' });
+    min(path.ticketDeadlineDays, 1, {
+      message: 'El plazo de comprobación debe estar entre 1 y 90 días.',
+    });
+    max(path.ticketDeadlineDays, MAX_TICKET_DEADLINE_DAYS, {
+      message: 'El plazo de comprobación debe estar entre 1 y 90 días.',
+    });
+    validate(path.ticketDeadlineDays, ({ value }) => {
+      const days = value();
+      return days !== null && !Number.isInteger(days)
+        ? { kind: 'integer', message: 'El plazo de comprobación debe ser un número entero.' }
+        : undefined;
+    });
+    required(path.ticketAmountTolerancePercent, {
+      message: 'Captura la tolerancia del monto del ticket.',
+    });
+    min(path.ticketAmountTolerancePercent, 0, {
+      message: 'La tolerancia del monto del ticket debe estar entre 0 y 100.',
+    });
+    max(path.ticketAmountTolerancePercent, 100, {
+      message: 'La tolerancia del monto del ticket debe estar entre 0 y 100.',
+    });
   });
 
   constructor() {
@@ -238,6 +267,8 @@ export class ClientSettingsForm {
       restrictedHoursEnd: settings.restrictedHoursEnd,
       capMarginPercent: settings.capMarginPercent,
       defaultDistanceKm: settings.defaultDistanceKm,
+      ticketDeadlineDays: settings.ticketDeadlineDays,
+      ticketAmountTolerancePercent: settings.ticketAmountTolerancePercent,
       identityMode: settings.identityMode,
       amountCapMode: settings.amountCapMode,
       gpsMode: settings.gpsMode,

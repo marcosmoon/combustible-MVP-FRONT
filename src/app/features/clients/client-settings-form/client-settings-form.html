@@ -132,6 +132,36 @@
       </app-form-field>
 
       <app-form-field
+        label="Plazo de comprobación (días)"
+        fieldId="client-ticket-deadline"
+        [field]="form.ticketDeadlineDays"
+        hint="Días después de la carga para subir el ticket"
+        [serverErrors]="errorsFor('ticketDeadlineDays')"
+      >
+        <input
+          id="client-ticket-deadline"
+          type="number"
+          step="1"
+          [formField]="form.ticketDeadlineDays"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Tolerancia del monto del ticket (%)"
+        fieldId="client-ticket-tolerance"
+        [field]="form.ticketAmountTolerancePercent"
+        hint="Diferencia permitida entre el ticket y el cargo"
+        [serverErrors]="errorsFor('ticketAmountTolerancePercent')"
+      >
+        <input
+          id="client-ticket-tolerance"
+          type="number"
+          step="0.1"
+          [formField]="form.ticketAmountTolerancePercent"
+        />
+      </app-form-field>
+
+      <app-form-field
         label="Modo · Identidad"
         fieldId="client-identity-mode"
         [field]="form.identityMode"

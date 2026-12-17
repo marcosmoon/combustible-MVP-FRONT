@@ -18,6 +18,8 @@ const SETTINGS: ClientSettings = {
   restrictedHoursEnd: 6,
   capMarginPercent: 10,
   defaultDistanceKm: 300,
+  ticketDeadlineDays: 5,
+  ticketAmountTolerancePercent: 1,
   identityMode: 'Blocking',
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
@@ -29,6 +31,8 @@ const SETTINGS: ClientSettings = {
 const AUTH_BODY = {
   capMarginPercent: 10,
   defaultDistanceKm: 300,
+  ticketDeadlineDays: 5,
+  ticketAmountTolerancePercent: 1,
   identityMode: 'Blocking',
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
@@ -55,6 +59,9 @@ describe('ClientSettingsForm', () => {
           restrictedHoursEnd: request.restrictedHoursEnd ?? SETTINGS.restrictedHoursEnd,
           capMarginPercent: request.capMarginPercent ?? SETTINGS.capMarginPercent,
           defaultDistanceKm: request.defaultDistanceKm ?? SETTINGS.defaultDistanceKm,
+          ticketDeadlineDays: request.ticketDeadlineDays ?? SETTINGS.ticketDeadlineDays,
+          ticketAmountTolerancePercent:
+            request.ticketAmountTolerancePercent ?? SETTINGS.ticketAmountTolerancePercent,
           identityMode: request.identityMode,
           amountCapMode: request.amountCapMode,
           gpsMode: request.gpsMode,
@@ -185,6 +192,47 @@ describe('ClientSettingsForm', () => {
     submitForm(el);
     await fixture.whenStable();
     expect(el.textContent).toContain('no puede ser mayor que 9,999.99 km.');
+    expect(service.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('sends the ticket parameters and labels them with their hints', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    expect(el.textContent).toContain('Plazo de comprobación (días)');
+    expect(el.textContent).toContain('Días después de la carga para subir el ticket');
+    expect(el.textContent).toContain('Tolerancia del monto del ticket (%)');
+    expect(el.textContent).toContain('Diferencia permitida entre el ticket y el cargo');
+    expect(input(el, 'client-ticket-deadline').value).toBe('5');
+
+    await fill(fixture, input(el, 'client-ticket-deadline'), '10');
+    await fill(fixture, input(el, 'client-ticket-tolerance'), '2.5');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.updateSettings).toHaveBeenCalledWith(
+      'c1',
+      expect.objectContaining({ ticketDeadlineDays: 10, ticketAmountTolerancePercent: 2.5 }),
+    );
+  });
+
+  it('rejects a ticket deadline outside 1..90 or fractional and a tolerance above 100', async () => {
+    const { fixture, el, service } = setup();
+    await load(fixture);
+
+    await fill(fixture, input(el, 'client-ticket-deadline'), '91');
+    await fill(fixture, input(el, 'client-ticket-tolerance'), '101');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('El plazo de comprobación debe estar entre 1 y 90 días.');
+    expect(el.textContent).toContain(
+      'La tolerancia del monto del ticket debe estar entre 0 y 100.',
+    );
+
+    await fill(fixture, input(el, 'client-ticket-deadline'), '2.5');
+    submitForm(el);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('El plazo de comprobación debe ser un número entero.');
     expect(service.updateSettings).not.toHaveBeenCalled();
   });
 

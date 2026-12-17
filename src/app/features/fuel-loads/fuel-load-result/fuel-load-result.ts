@@ -25,6 +25,8 @@ export class FuelLoadResult {
   /** A preview shows the same data as a saved load, without the saved heading or the repeat button. */
   readonly preview = input(false);
   readonly again = output<void>();
+  /** Asks the host to open the attach ticket dialog; the host saves and feeds the updated load back. */
+  readonly attachTicket = output<void>();
   protected readonly controlLabels = LOAD_CONTROL_LABELS;
   protected readonly originLabels = LOAD_CHECK_ORIGIN_LABELS;
 

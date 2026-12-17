@@ -1,7 +1,12 @@
 <app-page-header title="Registrar carga" />
 
 @if (result(); as load) {
-  <app-fuel-load-result [load]="load" (again)="reset()" />
+  <app-fuel-load-result [load]="load" (again)="reset()" (attachTicket)="ticketTarget.set(load)" />
+  <app-attach-ticket
+    [load]="ticketTarget()"
+    (attached)="onTicketAttached($event)"
+    (cancelled)="ticketTarget.set(null)"
+  />
 } @else if (pickedStation(); as station) {
   <section class="station-summary" aria-labelledby="station-summary-title">
     <div>

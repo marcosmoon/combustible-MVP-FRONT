@@ -94,6 +94,11 @@
       <dt>Ticket</dt>
       <dd>
         <app-status-badge [label]="load().hasTicket ? 'Comprobado' : 'Pendiente'" />
+        @if (!preview() && !load().hasTicket) {
+          <button class="btn btn--secondary" type="button" (click)="attachTicket.emit()">
+            Adjuntar ticket
+          </button>
+        }
       </dd>
     </div>
   </dl>

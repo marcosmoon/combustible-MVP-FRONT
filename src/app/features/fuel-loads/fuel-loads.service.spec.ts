@@ -100,4 +100,13 @@ describe('FuelLoadsService', () => {
     expect(off.request.params.has('onlyAlerts')).toBe(false);
     off.flush({ items: [], page: 1, pageSize: 20, total: 0 });
   });
+
+  it('puts the ticket of a load', () => {
+    service.attachTicket('l1', { ticketUuid: 'u', ticketAmount: 10.5 }).subscribe();
+
+    const request = http.expectOne('/api/fuel-loads/l1/ticket');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ ticketUuid: 'u', ticketAmount: 10.5 });
+    request.flush({});
+  });
 });

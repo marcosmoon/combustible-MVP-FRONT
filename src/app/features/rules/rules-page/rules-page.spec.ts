@@ -17,6 +17,8 @@ const SETTINGS: ClientSettings = {
   restrictedHoursEnd: 6,
   capMarginPercent: 7.5,
   defaultDistanceKm: 300,
+  ticketDeadlineDays: 5,
+  ticketAmountTolerancePercent: 1.5,
   identityMode: 'Blocking',
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
@@ -67,6 +69,10 @@ describe('RulesPage', () => {
     expect(el.textContent).toContain('22 h');
     expect(el.textContent).toContain('Fin del horario restringido (h)');
     expect(el.textContent).toContain('6 h');
+    expect(el.textContent).toContain('Plazo de comprobación (días)');
+    expect(el.textContent).toContain('5 días');
+    expect(el.textContent).toContain('Tolerancia del monto del ticket (%)');
+    expect(el.textContent).toContain('1.5 %');
     expect(el.textContent).toContain('Controles de autorización');
     expect(el.textContent).toContain('Margen del monto tope (%)');
     expect(el.textContent).toContain('7.5 %');

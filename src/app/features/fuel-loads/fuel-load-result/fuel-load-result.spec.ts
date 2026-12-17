@@ -120,6 +120,30 @@ const load: FuelLoad = {
       formula: null,
       values: [],
     },
+    {
+      control: 'TicketDuplicate',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'La carga no tiene ticket.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'TicketAmount',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'La carga no tiene ticket.',
+      formula: null,
+      values: [],
+    },
+    {
+      control: 'TicketDeadline',
+      result: 'NotEvaluated',
+      severity: null,
+      reason: 'Pendiente de comprobar. Vence el 15/12/2026.',
+      formula: null,
+      values: [],
+    },
   ],
 };
 
@@ -187,7 +211,7 @@ describe('FuelLoadResult', () => {
     expect(el.querySelector('.result__heading button')).toBeNull();
   });
 
-  it('lists the eleven controls with their state and the visible reason', () => {
+  it('lists the fourteen controls with their state and the visible reason', () => {
     const { el } = setup();
 
     const items = Array.from(el.querySelectorAll('.result__check'));
@@ -203,11 +227,14 @@ describe('FuelLoadResult', () => {
       'Presencia en la estación',
       'Foto del odómetro',
       'Monto tope',
+      'Ticket no duplicado',
+      'Ticket coincide con el cargo',
+      'Plazo de comprobación',
     ]);
     for (const item of items) {
       expect(item.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
       expect(item.querySelector('.result__check-reason')?.textContent).toMatch(
-        /Control aún no disponible\.|Carga anterior a este control\./,
+        /Control aún no disponible\.|Carga anterior a este control\.|La carga no tiene ticket\.|Pendiente de comprobar\./,
       );
     }
   });
@@ -631,5 +658,72 @@ describe('FuelLoadResult', () => {
     const medium = el.querySelector('[data-control="ActualYield"] app-status-badge')!;
     expect(medium.textContent?.trim()).toBe('Alerta · Media');
     expect(medium.classList.contains('status-badge--info')).toBe(false);
+  });
+
+  it('shows the three ticket controls with their pending reason', () => {
+    const { el } = setup();
+
+    expect(el.querySelector('[data-control="TicketDuplicate"]')?.textContent).toContain(
+      'Ticket no duplicado',
+    );
+    expect(el.querySelector('[data-control="TicketAmount"]')?.textContent).toContain(
+      'Ticket coincide con el cargo',
+    );
+    const deadline = el.querySelector('[data-control="TicketDeadline"]');
+    expect(deadline?.textContent).toContain('Plazo de comprobación');
+    expect(deadline?.querySelector('app-status-badge')?.textContent?.trim()).toBe('No evaluado');
+    expect(deadline?.textContent).toContain('Pendiente de comprobar. Vence el 15/12/2026.');
+  });
+
+  it('shows the ticket alerts with their severity', () => {
+    const { el } = setup({
+      hasTicket: true,
+      checks: [
+        {
+          control: 'TicketAmount',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: 'El ticket difiere del cargo.',
+          formula: null,
+          values: [{ name: 'Diferencia', value: 12.5, unit: 'MXN', origin: 'Ticket' }],
+        },
+        {
+          control: 'TicketDeadline',
+          result: 'Alert',
+          severity: 'Medium',
+          reason: 'Plazo vencido el 15/12/2026.',
+          formula: null,
+          values: [],
+        },
+      ],
+    });
+
+    expect(
+      el.querySelector('[data-control="TicketAmount"] app-status-badge')?.textContent?.trim(),
+    ).toBe('Alerta · Media');
+    expect(el.querySelector('[data-control="TicketAmount"]')?.textContent).toContain('12.50 MXN');
+    expect(el.querySelector('[data-control="TicketDeadline"]')?.textContent).toContain(
+      'Plazo vencido el 15/12/2026.',
+    );
+  });
+
+  it('offers to attach a ticket only to a saved load without ticket', () => {
+    const { fixture, el } = setup();
+    const attach = vi.fn();
+    fixture.componentInstance.attachTicket.subscribe(attach);
+
+    const button = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Adjuntar ticket',
+    );
+    button?.click();
+    expect(attach).toHaveBeenCalledTimes(1);
+
+    const withTicket = setup({ hasTicket: true, ticketUuid: 'x' });
+    expect(withTicket.el.textContent).not.toContain('Adjuntar ticket');
+
+    const preview = setup();
+    preview.fixture.componentRef.setInput('preview', true);
+    preview.fixture.detectChanges();
+    expect(preview.el.textContent).not.toContain('Adjuntar ticket');
   });
 });

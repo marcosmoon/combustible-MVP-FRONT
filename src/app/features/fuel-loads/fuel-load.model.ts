@@ -19,6 +19,12 @@ export interface CaptureFuelLoadRequest {
   odometerPhoto?: boolean;
 }
 
+/** Body of `PUT /api/fuel-loads/{id}/ticket`; without an amount the API uses the load amount. */
+export interface AttachTicketRequest {
+  ticketUuid: string;
+  ticketAmount?: number;
+}
+
 export type FuelLoadLink = 'Complete' | 'WithoutDriver' | 'WithoutVehicle';
 
 /** Badge text per link state; a complete load has no badge. */
@@ -39,7 +45,10 @@ export type LoadControl =
   | 'Identity'
   | 'Gps'
   | 'OdometerPhoto'
-  | 'AmountCap';
+  | 'AmountCap'
+  | 'TicketDuplicate'
+  | 'TicketAmount'
+  | 'TicketDeadline';
 export type LoadCheckResult = 'Passed' | 'Alert' | 'NotEvaluated';
 export type LoadCheckSeverity = 'Critical' | 'Medium' | 'Low';
 
@@ -65,6 +74,9 @@ export const LOAD_CONTROL_LABELS: Readonly<Record<LoadControl, string>> = {
   Gps: 'Presencia en la estación',
   OdometerPhoto: 'Foto del odómetro',
   AmountCap: 'Monto tope',
+  TicketDuplicate: 'Ticket no duplicado',
+  TicketAmount: 'Ticket coincide con el cargo',
+  TicketDeadline: 'Plazo de comprobación',
 };
 
 export const LOAD_CHECK_RESULT_LABELS: Readonly<Record<LoadCheckResult, string>> = {
