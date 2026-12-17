@@ -2,6 +2,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
+import { ReportPeriod } from '../../report-periods/report-period.model';
+import { ReportPeriodsService } from '../../report-periods/report-periods.service';
+import { periodsOf } from '../../report-periods/report-periods.testing';
 import { Dashboard } from '../dashboard.model';
 import { DashboardService } from '../dashboard.service';
 import { DashboardPage } from './dashboard-page';
@@ -33,14 +36,22 @@ const dashboard: Dashboard = {
 };
 
 describe('DashboardPage', () => {
-  function setup(get: (days: number) => Observable<Dashboard>) {
+  function setup(
+    get: (days: number) => Observable<Dashboard>,
+    periods: () => Observable<ReportPeriod[]> = () => of(periodsOf('Dashboard', 30, [7, 30, 90])),
+  ) {
     const service = { get: vi.fn(get) };
+    const periodsService = { list: vi.fn(periods) };
     TestBed.configureTestingModule({
       imports: [DashboardPage],
-      providers: [provideRouter([]), { provide: DashboardService, useValue: service }],
+      providers: [
+        provideRouter([]),
+        { provide: DashboardService, useValue: service },
+        { provide: ReportPeriodsService, useValue: periodsService },
+      ],
     });
     const fixture = TestBed.createComponent(DashboardPage);
-    return { fixture, service, el: fixture.nativeElement as HTMLElement };
+    return { fixture, service, periodsService, el: fixture.nativeElement as HTMLElement };
   }
 
   function tile(el: HTMLElement, name: string): string {
@@ -50,10 +61,11 @@ describe('DashboardPage', () => {
     return term?.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   }
 
-  it('asks for 30 days by default and shows the seven tiles', async () => {
-    const { fixture, service, el } = setup(() => of(dashboard));
+  it('asks for the default period of the API and shows the seven tiles', async () => {
+    const { fixture, service, periodsService, el } = setup(() => of(dashboard));
     await fixture.whenStable();
 
+    expect(periodsService.list).toHaveBeenCalledWith('Dashboard');
     expect(service.get).toHaveBeenCalledWith(30);
     expect(tile(el, 'Gasto')).toBe('$18,250.50');
     expect(tile(el, 'Litros')).toBe('710.25 L');
@@ -98,6 +110,34 @@ describe('DashboardPage', () => {
 
     expect(service.get).toHaveBeenLastCalledWith(90);
     expect(Array.from(select.options).map((o) => o.value)).toEqual(['7', '30', '90']);
+    expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual([
+      '7 días',
+      '30 días',
+      '90 días',
+    ]);
+  });
+
+  it('preselects a different configured default', async () => {
+    const { fixture, service, el } = setup(
+      () => of(dashboard),
+      () => of(periodsOf('Dashboard', 7, [7, 14])),
+    );
+    await fixture.whenStable();
+
+    expect(service.get).toHaveBeenCalledWith(7);
+    expect(el.querySelector<HTMLSelectElement>('#period-days')!.value).toBe('7');
+  });
+
+  it('disables the select and shows the notice when the periods fail', async () => {
+    const { fixture, service, el } = setup(
+      () => of(dashboard),
+      () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+    await fixture.whenStable();
+
+    expect(el.querySelector<HTMLSelectElement>('#period-days')!.disabled).toBe(true);
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    expect(service.get).not.toHaveBeenCalled();
   });
 
   it('ignores a period that is not offered', async () => {

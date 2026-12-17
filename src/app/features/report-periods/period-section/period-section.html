@@ -1,0 +1,52 @@
+<section class="period-section" [attr.aria-labelledby]="scope() + '-title'">
+  <div class="period-section__head">
+    <h2 [id]="scope() + '-title'" class="period-section__title">{{ title() }}</h2>
+    @if (editable()) {
+      <button type="button" class="btn" (click)="openAdd()">Agregar periodo</button>
+    }
+  </div>
+
+  @if (failed()) {
+    <app-api-error-notice />
+  } @else {
+    @if (actionError(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+    <app-data-table
+      [caption]="'Periodos de ' + title()"
+      [columns]="columns"
+      [actions]="actions()"
+      [rows]="items()"
+      [loading]="periods.isLoading()"
+      [trackBy]="trackById"
+      emptyText="No hay periodos configurados."
+      (action)="onAction($event)"
+    />
+  }
+
+  @if (editable()) {
+    <app-period-dialog
+      [open]="dialogOpen()"
+      [period]="editing()"
+      [scopeLabel]="title()"
+      [busy]="saving()"
+      [errorMessage]="saveError()"
+      [serverErrors]="serverErrors()"
+      (submitted)="save($event)"
+      (cancelled)="closeDialog()"
+    />
+    <app-confirm-dialog
+      [open]="deleting() !== null"
+      title="Eliminar periodo"
+      [message]="
+        'El periodo de ' +
+        (deleting() ? periodLabel(deleting()!.days) : '') +
+        ' dejará de ofrecerse.'
+      "
+      confirmLabel="Eliminar"
+      [busy]="saving()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
+    />
+  }
+</section>

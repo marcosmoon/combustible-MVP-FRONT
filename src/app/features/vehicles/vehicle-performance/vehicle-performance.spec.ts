@@ -1,6 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
+import { ReportPeriod } from '../../report-periods/report-period.model';
+import { ReportPeriodsService } from '../../report-periods/report-periods.service';
+import { periodsOf } from '../../report-periods/report-periods.testing';
 import { VehiclePerformance, VehiclePerformanceItem } from '../vehicle.model';
 import { VehiclesService } from '../vehicles.service';
 import { VehiclePerformancePage } from './vehicle-performance';
@@ -27,24 +30,60 @@ function report(items: VehiclePerformanceItem[]): VehiclePerformance {
 }
 
 describe('VehiclePerformancePage', () => {
-  function setup(performance: (days: number) => Observable<VehiclePerformance>) {
+  function setup(
+    performance: (days: number) => Observable<VehiclePerformance>,
+    periods: () => Observable<ReportPeriod[]> = () =>
+      of(periodsOf('Performance', 90, [30, 90, 180])),
+  ) {
     const service = { performance: vi.fn(performance) };
+    const periodsService = { list: vi.fn(periods) };
     TestBed.configureTestingModule({
       imports: [VehiclePerformancePage],
-      providers: [{ provide: VehiclesService, useValue: service }],
+      providers: [
+        { provide: VehiclesService, useValue: service },
+        { provide: ReportPeriodsService, useValue: periodsService },
+      ],
     });
     const fixture = TestBed.createComponent(VehiclePerformancePage);
-    return { fixture, service, el: fixture.nativeElement as HTMLElement };
+    return { fixture, service, periodsService, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('asks for 90 days by default and offers 30, 90 and 180', async () => {
+  it('offers the periods of the API and preselects the default one', async () => {
     const { fixture, service, el } = setup(() => of(report([item()])));
     await fixture.whenStable();
 
     expect(service.performance).toHaveBeenCalledWith(90);
     const select = el.querySelector<HTMLSelectElement>('#performance-days')!;
     expect(Array.from(select.options).map((o) => o.value)).toEqual(['30', '90', '180']);
+    expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual([
+      '30 días',
+      '90 días',
+      '180 días',
+    ]);
     expect(select.value).toBe('90');
+  });
+
+  it('uses the configured default whatever it is', async () => {
+    const { fixture, service, periodsService } = setup(
+      () => of(report([item()])),
+      () => of(periodsOf('Performance', 15, [15, 45])),
+    );
+    await fixture.whenStable();
+
+    expect(periodsService.list).toHaveBeenCalledWith('Performance');
+    expect(service.performance).toHaveBeenCalledWith(15);
+  });
+
+  it('disables the select and shows the notice when the periods fail', async () => {
+    const { fixture, service, el } = setup(
+      () => of(report([item()])),
+      () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+    await fixture.whenStable();
+
+    expect(el.querySelector<HTMLSelectElement>('#performance-days')!.disabled).toBe(true);
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    expect(service.performance).not.toHaveBeenCalled();
   });
 
   it('renders expected with its origin, real, km, liters, deviation and score', async () => {

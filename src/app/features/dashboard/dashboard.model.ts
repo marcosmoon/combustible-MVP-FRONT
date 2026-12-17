@@ -32,6 +32,3 @@ export interface Dashboard {
   daily: DailySpend[];
   vehicleRisk: VehicleRisk[];
 }
-
-export const DASHBOARD_PERIODS: readonly number[] = [7, 30, 90];
-export const DEFAULT_DASHBOARD_DAYS = 30;

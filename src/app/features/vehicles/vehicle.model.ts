@@ -73,6 +73,3 @@ export interface VehiclePerformance {
   toleranceMarkPercent: number;
   items: VehiclePerformanceItem[];
 }
-
-export const PERFORMANCE_PERIODS: readonly number[] = [30, 90, 180];
-export const DEFAULT_PERFORMANCE_DAYS = 90;

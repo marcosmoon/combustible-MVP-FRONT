@@ -6,13 +6,14 @@ import { SelectedCompanyService } from '../../../core/selected-company/selected-
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
 import { AUTHORIZATION_MODE_LABELS } from '../../../shared/models/client-settings.model';
+import { PeriodSection } from '../../report-periods/period-section/period-section';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { RulesService } from '../rules.service';
 
 const DEFAULT_ERROR = 'No se pudieron cargar los parámetros de la empresa.';
 
 @Component({
-  imports: [ApiErrorNotice, DatePipe, DecimalPipe, PageHeader],
+  imports: [ApiErrorNotice, DatePipe, DecimalPipe, PageHeader, PeriodSection],
   selector: 'app-rules-page',
   styleUrl: './rules-page.scss',
   templateUrl: './rules-page.html',

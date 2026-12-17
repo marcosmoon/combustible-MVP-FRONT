@@ -14,6 +14,7 @@ import {
 } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ApiValidationProblem } from '../../../shared/api-error-notice/api-validation-problem';
 import {
@@ -93,6 +94,12 @@ function hourOfDay(field: SchemaPath<number | null>, requiredMessage: string): v
 export class ClientSettingsForm {
   private readonly service = inject(ClientsService);
   private readonly clientId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  private readonly selectedCompany = inject(SelectedCompanyService);
+
+  // The periods screen works on the selected company, so it is linked only when it is this client.
+  protected readonly periodsLinkVisible = computed(
+    () => this.selectedCompany.companyId() === this.clientId,
+  );
 
   protected readonly listUrl = LIST_URL;
   protected readonly settings = rxResource({

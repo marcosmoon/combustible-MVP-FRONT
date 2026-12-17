@@ -62,6 +62,12 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Clientes', route: '/clients', superadminOnly: true, scope: 'global' },
       { label: 'Reglas', route: '/rules', scope: 'company' },
+      {
+        label: 'Periodos de reportes',
+        route: '/report-periods',
+        superadminOnly: true,
+        scope: 'company',
+      },
     ],
   },
 ];

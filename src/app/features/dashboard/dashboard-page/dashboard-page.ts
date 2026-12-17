@@ -6,8 +6,9 @@ import { SelectedCompanyService } from '../../../core/selected-company/selected-
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { DailySpendChart } from '../daily-spend-chart/daily-spend-chart';
-import { DASHBOARD_PERIODS, DEFAULT_DASHBOARD_DAYS } from '../dashboard.model';
 import { DashboardService } from '../dashboard.service';
+import { ReportPeriod, defaultDays, periodLabel } from '../../report-periods/report-period.model';
+import { ReportPeriodsService } from '../../report-periods/report-periods.service';
 import { VehicleRiskList } from '../vehicle-risk-list/vehicle-risk-list';
 
 @Component({
@@ -28,31 +29,45 @@ export class DashboardPage {
   private readonly service = inject(DashboardService);
   private readonly selectedCompany = inject(SelectedCompanyService);
   private readonly router = inject(Router);
+  private readonly periodsService = inject(ReportPeriodsService);
 
-  protected readonly periods = DASHBOARD_PERIODS;
+  protected readonly periodsResource = rxResource({
+    params: () => this.selectedCompany.companyId(),
+    stream: () => this.periodsService.list('Dashboard'),
+  });
+  protected readonly periods = computed(() =>
+    this.periodsResource.hasValue() ? this.periodsResource.value() : [],
+  );
+  protected readonly periodLabel = periodLabel;
   protected readonly title = computed(() => {
     const name = this.selectedCompany.companyName();
     return name ? `Panel de ${name}` : 'Panel';
   });
 
-  // The period belongs to the session of one company: switching company goes back to the default.
-  protected readonly days = linkedSignal<string | null, number>({
-    source: () => this.selectedCompany.companyId(),
-    computation: () => DEFAULT_DASHBOARD_DAYS,
+  // The period belongs to one company: its options come from the API and the default is preselected.
+  protected readonly days = linkedSignal<ReportPeriod[], number | null>({
+    source: this.periods,
+    computation: (periods) => defaultDays(periods),
   });
 
   protected readonly dashboard = rxResource({
-    params: () => ({ days: this.days(), companyId: this.selectedCompany.companyId() }),
+    params: () => {
+      const days = this.days();
+      return days === null ? undefined : { days, companyId: this.selectedCompany.companyId() };
+    },
     stream: ({ params }) => this.service.get(params.days),
   });
   protected readonly data = computed(() =>
     this.dashboard.hasValue() ? this.dashboard.value() : undefined,
   );
-  protected readonly failed = computed(() => this.dashboard.error() !== undefined);
+  protected readonly periodsFailed = computed(() => this.periodsResource.error() !== undefined);
+  protected readonly failed = computed(
+    () => this.periodsFailed() || this.dashboard.error() !== undefined,
+  );
 
   protected onDaysChange(value: string): void {
     const days = Number(value);
-    if (this.periods.includes(days)) {
+    if (this.periods().some((period) => period.days === days)) {
       this.days.set(days);
     }
   }
