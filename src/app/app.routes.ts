@@ -69,6 +69,14 @@ export const routes: Routes = [
     loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
   },
   {
+    path: 'report-periods',
+    canActivate: [superadminGuard, companyRequiredGuard],
+    loadChildren: () =>
+      import('./features/report-periods/report-periods.routes').then(
+        (m) => m.REPORT_PERIODS_ROUTES,
+      ),
+  },
+  {
     path: 'company-required',
     loadComponent: () =>
       import('./features/company-required/company-required').then((m) => m.CompanyRequired),

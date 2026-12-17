@@ -74,6 +74,9 @@
       </div>
     </dl>
 
+    <app-period-section scope="Dashboard" title="Periodos del panel" />
+    <app-period-section scope="Performance" title="Periodos de rendimiento" />
+
     @if (value.updatedAt) {
       <p class="hint">
         Última actualización: {{ value.updatedAt | date: 'dd/MM/yyyy HH:mm' }}

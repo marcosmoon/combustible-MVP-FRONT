@@ -1,0 +1,41 @@
+<dialog
+  #dialog
+  class="period-dialog"
+  aria-labelledby="period-dialog-title"
+  (cancel)="onCancel($event)"
+>
+  <h2 id="period-dialog-title" class="period-dialog__title">
+    {{ period() ? 'Editar periodo' : 'Agregar periodo' }}
+    @if (scopeLabel()) {
+      · {{ scopeLabel() }}
+    }
+  </h2>
+  <form class="period-dialog__form" novalidate (submit)="onSubmit($event)">
+    @if (errorMessage(); as message) {
+      <app-api-error-notice [message]="message" />
+    }
+
+    <app-form-field
+      label="Días"
+      fieldId="period-days-input"
+      [field]="form.days"
+      hint="Entre 1 y 365."
+      [serverErrors]="errorsFor('days')"
+    >
+      <input id="period-days-input" type="number" step="1" [formField]="form.days" />
+    </app-form-field>
+
+    <label class="period-dialog__check">
+      <input id="period-default-input" type="checkbox" [formField]="form.isDefault" />
+      Predeterminado
+    </label>
+    @for (message of errorsFor('isDefault'); track message) {
+      <p class="period-dialog__error" role="alert">{{ message }}</p>
+    }
+
+    <div class="period-dialog__actions">
+      <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="busy()">Guardar periodo</button>
+    </div>
+  </form>
+</dialog>

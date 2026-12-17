@@ -235,6 +235,9 @@
 
     <div class="client-settings__actions">
       <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+      @if (periodsLinkVisible()) {
+        <a class="btn btn--secondary" routerLink="/report-periods">Periodos de los reportes</a>
+      }
       <a class="btn btn--secondary" [routerLink]="listUrl">Volver a clientes</a>
     </div>
   </form>

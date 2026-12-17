@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ClientSettings } from '../../../shared/models/client-settings.model';
+import { ReportPeriodsService } from '../../report-periods/report-periods.service';
+import { periodsOf } from '../../report-periods/report-periods.testing';
 import { RulesService } from '../rules.service';
 import { RulesPage } from './rules-page';
 
@@ -37,7 +39,13 @@ describe('RulesPage', () => {
     const service = { getMySettings: vi.fn(getMySettings) };
     TestBed.configureTestingModule({
       imports: [RulesPage],
-      providers: [{ provide: RulesService, useValue: service }],
+      providers: [
+        { provide: RulesService, useValue: service },
+        {
+          provide: ReportPeriodsService,
+          useValue: { list: vi.fn(() => of(periodsOf('Dashboard', 30, [7, 30]))) },
+        },
+      ],
     });
     const selectedCompany = TestBed.inject(SelectedCompanyService);
     selectedCompany.select(companyId);
@@ -51,6 +59,18 @@ describe('RulesPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
   }
+
+  it('lists the report periods without editing actions', async () => {
+    const { fixture, el } = setup();
+    await load(fixture);
+
+    expect(el.textContent).toContain('Periodos del panel');
+    expect(el.textContent).toContain('Periodos de rendimiento');
+    expect(el.textContent).toContain('7 días');
+    expect(el.textContent).toContain('Predeterminado');
+    expect(el.textContent).not.toContain('Agregar periodo');
+    expect(el.textContent).not.toContain('Eliminar');
+  });
 
   it('shows the six parameters of the company in read-only mode', async () => {
     const { fixture, el } = setup();

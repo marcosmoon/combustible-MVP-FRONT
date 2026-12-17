@@ -5,11 +5,14 @@
   <select
     #daysSelect
     id="performance-days"
+    [disabled]="periodsFailed() || periods().length === 0"
     [value]="days()"
     (change)="onDaysChange(daysSelect.value)"
   >
-    @for (option of periods; track option) {
-      <option [value]="option" [selected]="option === days()">Últimos {{ option }} días</option>
+    @for (option of periods(); track option.id) {
+      <option [value]="option.days" [selected]="option.days === days()">
+        {{ periodLabel(option.days) }}
+      </option>
     }
   </select>
 </div>

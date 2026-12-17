@@ -51,6 +51,7 @@ describe('Sidebar', () => {
       'Fuentes externas',
       'Clientes',
       'Reglas',
+      'Periodos de reportes',
     ]);
   });
 
@@ -58,6 +59,7 @@ describe('Sidebar', () => {
     const { el } = await setup(false);
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).not.toContain('Clientes');
+    expect(links).not.toContain('Periodos de reportes');
     expect(links).toContain('Reglas');
   });
 

@@ -7,7 +7,9 @@ import { riskLabel, riskTone } from '../../../shared/models/risk-score';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { DeviationBar } from '../deviation-bar/deviation-bar';
-import { DEFAULT_PERFORMANCE_DAYS, PERFORMANCE_PERIODS, sourceLabel } from '../vehicle.model';
+import { sourceLabel } from '../vehicle.model';
+import { ReportPeriod, defaultDays, periodLabel } from '../../report-periods/report-period.model';
+import { ReportPeriodsService } from '../../report-periods/report-periods.service';
 import { VehiclesService } from '../vehicles.service';
 
 /**
@@ -24,20 +26,35 @@ export class VehiclePerformancePage {
   private readonly service = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
 
-  protected readonly periods = PERFORMANCE_PERIODS;
-  protected readonly days = linkedSignal<string | null, number>({
-    source: () => this.selectedCompany.companyId(),
-    computation: () => DEFAULT_PERFORMANCE_DAYS,
+  private readonly periodsService = inject(ReportPeriodsService);
+
+  protected readonly periodsResource = rxResource({
+    params: () => this.selectedCompany.companyId(),
+    stream: () => this.periodsService.list('Performance'),
+  });
+  protected readonly periods = computed(() =>
+    this.periodsResource.hasValue() ? this.periodsResource.value() : [],
+  );
+  protected readonly periodLabel = periodLabel;
+  protected readonly days = linkedSignal<ReportPeriod[], number | null>({
+    source: this.periods,
+    computation: (periods) => defaultDays(periods),
   });
 
   protected readonly performance = rxResource({
-    params: () => ({ days: this.days(), companyId: this.selectedCompany.companyId() }),
+    params: () => {
+      const days = this.days();
+      return days === null ? undefined : { days, companyId: this.selectedCompany.companyId() };
+    },
     stream: ({ params }) => this.service.performance(params.days),
   });
   protected readonly data = computed(() =>
     this.performance.hasValue() ? this.performance.value() : undefined,
   );
-  protected readonly failed = computed(() => this.performance.error() !== undefined);
+  protected readonly periodsFailed = computed(() => this.periodsResource.error() !== undefined);
+  protected readonly failed = computed(
+    () => this.periodsFailed() || this.performance.error() !== undefined,
+  );
 
   protected readonly sourceLabel = sourceLabel;
   protected readonly riskTone = riskTone;
@@ -45,7 +62,7 @@ export class VehiclePerformancePage {
 
   protected onDaysChange(value: string): void {
     const days = Number(value);
-    if (this.periods.includes(days)) {
+    if (this.periods().some((period) => period.days === days)) {
       this.days.set(days);
     }
   }
