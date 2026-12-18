@@ -40,6 +40,63 @@
       </button>
     </div>
 
+    <fieldset class="route-form__stops">
+      <legend>Paradas</legend>
+      @for (stop of stops(); track stop.key; let i = $index, first = $first, last = $last) {
+        <div class="route-form__stop">
+          <label [for]="'rt-stop-' + i">Parada {{ i + 1 }}</label>
+          <select
+            #stopSelect
+            [id]="'rt-stop-' + i"
+            (change)="updateStop(stop.key, { locationId: stopSelect.value })"
+          >
+            <option value="" [selected]="stop.locationId === ''">Selecciona…</option>
+            @for (option of options(); track option.id) {
+              <option [value]="option.id" [selected]="option.id === stop.locationId">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+          <label>
+            <input
+              #overnight
+              type="checkbox"
+              [checked]="stop.overnight"
+              (change)="updateStop(stop.key, { overnight: overnight.checked })"
+            />
+            Pernocta
+          </label>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="first"
+            [attr.aria-label]="'Subir parada ' + (i + 1)"
+            (click)="moveStop(i, -1)"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="last"
+            [attr.aria-label]="'Bajar parada ' + (i + 1)"
+            (click)="moveStop(i, 1)"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [attr.aria-label]="'Quitar parada ' + (i + 1)"
+            (click)="removeStop(stop.key)"
+          >
+            Quitar
+          </button>
+        </div>
+      }
+      <button type="button" class="btn btn--secondary" (click)="addStop()">Añadir parada</button>
+    </fieldset>
+
     <div class="route-form__location">
       <app-form-field
         label="Destino"
@@ -64,23 +121,104 @@
       </button>
     </div>
 
-    <app-form-field
-      label="Distancia (km)"
-      fieldId="rt-distance"
-      [field]="form.distanceKm"
-      [serverErrors]="errorsFor('distanceKm')"
-    >
-      <input id="rt-distance" type="number" step="any" [formField]="form.distanceKm" />
-    </app-form-field>
+    <label>
+      <input id="rt-calculate" type="checkbox" [formField]="form.calculate" />
+      Calcular km y casetas con el proveedor de rutas
+    </label>
 
-    <app-form-field
-      label="Duración estimada (min)"
-      fieldId="rt-minutes"
-      [field]="form.estimatedMinutes"
-      [serverErrors]="errorsFor('estimatedMinutes')"
-    >
-      <input id="rt-minutes" type="number" step="1" [formField]="form.estimatedMinutes" />
-    </app-form-field>
+    @if (form.calculate().value()) {
+      <fieldset class="route-form__estimate">
+        <legend>Estimación</legend>
+        <label for="rt-vehicle">Vehículo (opcional)</label>
+        <select #vehicle id="rt-vehicle" (change)="vehicleId.set(vehicle.value)">
+          <option value="">Sin vehículo</option>
+          @for (option of vehicleOptions(); track option.id) {
+            <option [value]="option.id" [selected]="option.id === vehicleId()">
+              {{ option.plate }}
+            </option>
+          }
+        </select>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="previewing()"
+          (click)="calculate()"
+        >
+          Calcular
+        </button>
+
+        @if (preview(); as result) {
+          <table aria-label="Tramos de la ruta">
+            <thead>
+              <tr>
+                <th scope="col">Tramo</th>
+                <th scope="col" class="num">Km</th>
+                <th scope="col" class="num">Casetas</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (leg of result.legs; track $index; let i = $index) {
+                <tr>
+                  <td>{{ leg.fromName }} → {{ leg.toName }}</td>
+                  <td class="num">{{ leg.distanceKm | number: '1.0-2' }}</td>
+                  <td class="num">
+                    @if (leg.tollAmount === null) {
+                      <label [for]="'rt-toll-' + i">Importe desconocido</label>
+                      <input
+                        #toll
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        [id]="'rt-toll-' + i"
+                        [attr.value]="legTolls()[i] ?? null"
+                        (input)="setLegToll(i, toll.value)"
+                      />
+                    } @else {
+                      {{ leg.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p role="status">
+            Total: {{ result.distanceKm | number: '1.0-2' }} km · casetas
+            @if (result.tollAmount === null) {
+              con importe desconocido
+            } @else {
+              {{ result.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            }
+            @if (result.fuel; as fuel) {
+              · {{ fuel.liters | number: '1.2-2' }} L
+              @if (fuel.fuelCost === null) {
+                (sin precio de referencia)
+              } @else {
+                · gasolina
+                {{ fuel.fuelCost | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+              }
+            }
+          </p>
+        }
+      </fieldset>
+    } @else {
+      <app-form-field
+        label="Distancia (km)"
+        fieldId="rt-distance"
+        [field]="form.distanceKm"
+        [serverErrors]="errorsFor('distanceKm')"
+      >
+        <input id="rt-distance" type="number" step="any" [formField]="form.distanceKm" />
+      </app-form-field>
+
+      <app-form-field
+        label="Duración estimada (min)"
+        fieldId="rt-minutes"
+        [field]="form.estimatedMinutes"
+        [serverErrors]="errorsFor('estimatedMinutes')"
+      >
+        <input id="rt-minutes" type="number" step="1" [formField]="form.estimatedMinutes" />
+      </app-form-field>
+    }
 
     <div class="route-form__actions">
       <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>

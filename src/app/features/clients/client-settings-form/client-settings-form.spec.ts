@@ -24,6 +24,9 @@ const SETTINGS: ClientSettings = {
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
   odometerPhotoMode: 'Informative',
+  allowTollRoads: true,
+  fixedPricePerLiter: null,
+  deviationMarginPercent: 10,
   updatedAt: null,
   updatedBy: null,
 };
@@ -37,6 +40,9 @@ const AUTH_BODY = {
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
   odometerPhotoMode: 'Informative',
+  allowTollRoads: true,
+  fixedPricePerLiter: null,
+  deviationMarginPercent: 10,
 };
 
 describe('ClientSettingsForm', () => {
@@ -66,6 +72,9 @@ describe('ClientSettingsForm', () => {
           amountCapMode: request.amountCapMode,
           gpsMode: request.gpsMode,
           odometerPhotoMode: request.odometerPhotoMode,
+          allowTollRoads: request.allowTollRoads ?? SETTINGS.allowTollRoads,
+          fixedPricePerLiter: request.fixedPricePerLiter ?? null,
+          deviationMarginPercent: request.deviationMarginPercent ?? SETTINGS.deviationMarginPercent,
           updatedAt: '2026-12-09T10:00:00Z',
           updatedBy: 'sin-autenticar',
         };

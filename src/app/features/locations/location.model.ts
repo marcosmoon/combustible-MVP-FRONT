@@ -5,6 +5,18 @@ export interface Location {
   municipality: string | null;
   address: string | null;
   active: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+  placeId?: string | null;
+}
+
+/** Address candidate from the route provider. */
+export interface PlaceCandidate {
+  placeId: string;
+  name: string;
+  address: string | null;
+  latitude: number;
+  longitude: number;
 }
 
 export interface LocationQuery {
@@ -19,6 +31,9 @@ export interface SaveLocationRequest {
   state: string | null;
   municipality: string | null;
   address: string | null;
+  latitude?: number;
+  longitude?: number;
+  placeId?: string | null;
 }
 
 export interface SetLocationStatusRequest {

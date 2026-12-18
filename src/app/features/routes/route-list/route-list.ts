@@ -95,6 +95,18 @@ export class RouteList {
       align: 'end',
     },
     { id: 'status', header: 'Estado', value: (r) => (r.active ? 'Activa' : 'Baja') },
+    {
+      id: 'stops',
+      header: 'Paradas',
+      value: (r) => r.stops.map((s) => s.locationName).join(', ') || null,
+    },
+    {
+      id: 'tolls',
+      header: 'Casetas',
+      value: (r) => r.tollAmount,
+      format: 'currency',
+      align: 'end',
+    },
   ];
   protected readonly actions: TableAction<FleetRoute>[] = [
     { id: 'edit', label: 'Editar' },

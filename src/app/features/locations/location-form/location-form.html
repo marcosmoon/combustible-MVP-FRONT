@@ -10,6 +10,8 @@
       <app-api-error-notice [message]="message" />
     }
 
+    <app-place-search inputId="loc-search" [place]="place()" (chosen)="choose($event)" />
+
     <app-form-field
       label="Nombre"
       fieldId="loc-name"
@@ -25,7 +27,12 @@
       [field]="form.state"
       [serverErrors]="errorsFor('state')"
     >
-      <input id="loc-state" type="text" [formField]="form.state" />
+      <select id="loc-state" [formField]="form.state">
+        <option value="">Sin estado</option>
+        @for (state of stateOptions(); track state) {
+          <option [value]="state">{{ state }}</option>
+        }
+      </select>
     </app-form-field>
 
     <app-form-field

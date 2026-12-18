@@ -42,6 +42,7 @@ describe('Sidebar', () => {
       'Rendimiento',
       'Conductores',
       'Rutas',
+      'Rutas realizadas',
       'Ubicaciones',
       'Reglas',
       'Estaciones',

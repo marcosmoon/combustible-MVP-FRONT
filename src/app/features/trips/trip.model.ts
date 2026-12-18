@@ -1,0 +1,52 @@
+export type TripStatus = 'Pending' | 'WithinMargin' | 'NeedsExplanation' | 'Explained';
+
+export const TRIP_STATUS_LABELS: Readonly<Record<TripStatus, string>> = {
+  Pending: 'Pendiente',
+  WithinMargin: 'Dentro del margen',
+  NeedsExplanation: 'Falta explicación',
+  Explained: 'Explicada',
+};
+
+export interface Trip {
+  id: string;
+  date: string;
+  driverId: string;
+  driverName: string;
+  vehicleId: string;
+  vehiclePlate: string;
+  routeId: string;
+  routeName: string;
+  plannedKm: number;
+  odometerStart: number | null;
+  odometerEnd: number | null;
+  realKm: number | null;
+  deviationPercent: number | null;
+  explanation: string | null;
+  status: TripStatus;
+}
+
+export interface TripQuery {
+  from?: string;
+  to?: string;
+  driverId?: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface SaveTripRequest {
+  date: string;
+  driverId: string;
+  vehicleId: string;
+  routeId: string;
+}
+
+export interface SetOdometerRequest {
+  odometerStart: number;
+  odometerEnd: number | null;
+  explanation: string | null;
+}
+
+export interface TripOption {
+  id: string;
+  name: string;
+}
