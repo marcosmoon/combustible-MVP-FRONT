@@ -182,6 +182,7 @@ export interface FuelLoad {
   amountCap: number | null;
   alertCount: number;
   checks: LoadCheck[];
+  vehicleCorrected: boolean;
 }
 
 export interface FuelLoadQuery {

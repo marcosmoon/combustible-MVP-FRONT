@@ -5,6 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { AlertsService } from '../../alerts/alerts.service';
 import { FuelLoad, LoadCheck } from '../fuel-load.model';
 import { makeAlert, makeCheck, makeLoad, polyfillDialog } from '../fuel-load.testing';
+import { VehiclesService } from '../../vehicles/vehicles.service';
 import { FuelLoadsService } from '../fuel-loads.service';
 import { FuelLoadDetail } from './fuel-load-detail';
 
@@ -55,6 +56,7 @@ describe('FuelLoadDetail', () => {
     const service = {
       get: vi.fn(get),
       attachTicket: vi.fn(() => of(makeLoad({ hasTicket: true }))),
+      correctVehicle: vi.fn(() => of(makeLoad({ vehicleCorrected: true }))),
     };
     const alerts = {
       review: vi.fn(() => of(makeAlert({ status: 'Reviewed' }))),
@@ -66,6 +68,12 @@ describe('FuelLoadDetail', () => {
         provideRouter([]),
         { provide: FuelLoadsService, useValue: service },
         { provide: AlertsService, useValue: alerts },
+        {
+          provide: VehiclesService,
+          useValue: {
+            list: () => of({ items: [{ id: 'v2', plate: 'XYZ-999', active: true }], total: 1 }),
+          },
+        },
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'l1' })) } },
       ],
     });
@@ -176,14 +184,35 @@ describe('FuelLoadDetail', () => {
   it('offers to attach the ticket only when it is missing', async () => {
     const withTicket = setup(() => of(makeLoad({ hasTicket: true, ticketUuid: 'abc', checks })));
     await withTicket.fixture.whenStable();
-    expect(withTicket.el.querySelector('.summary button')).toBeNull();
+    expect(withTicket.el.querySelector('.summary')?.textContent).not.toContain('Adjuntar ticket');
     expect(withTicket.el.querySelector('.summary')?.textContent).toContain('Comprobado');
+  });
+
+  it('moves the load to another vehicle and reloads it', async () => {
+    const { fixture, service, el } = setup(detail);
+    await fixture.whenStable();
+    (el.querySelector('app-correct-vehicle button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    const select = el.querySelector<HTMLSelectElement>('#cv-vehicle')!;
+    select.value = 'v2';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    el.querySelector('app-correct-vehicle form')!.dispatchEvent(
+      new Event('submit', { cancelable: true }),
+    );
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(service.correctVehicle).toHaveBeenCalledWith('l1', 'v2');
+    expect(service.get).toHaveBeenCalledTimes(2);
   });
 
   it('attaches the ticket and reloads the load', async () => {
     const { fixture, service, el } = setup(detail);
     await fixture.whenStable();
-    (el.querySelector('.summary button') as HTMLButtonElement).click();
+    [...el.querySelectorAll<HTMLButtonElement>('.summary button')]
+      .find((b) => b.textContent?.includes('Adjuntar'))!
+      .click();
     await fixture.whenStable();
     const uuid = el.querySelector<HTMLInputElement>('#tk-uuid')!;
     uuid.value = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';

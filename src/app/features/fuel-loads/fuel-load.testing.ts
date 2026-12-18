@@ -47,6 +47,7 @@ export function makeLoad(overrides: Partial<FuelLoad> = {}): FuelLoad {
     amountCap: 1427.45,
     alertCount: 1,
     checks: [],
+    vehicleCorrected: false,
     ...overrides,
   };
 }

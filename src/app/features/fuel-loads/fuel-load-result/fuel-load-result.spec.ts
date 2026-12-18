@@ -31,6 +31,7 @@ const load: FuelLoad = {
   loadLink: 'Complete',
   evaluation: 'NotEvaluated',
   authorization: 'Authorized',
+  vehicleCorrected: false,
   amountCap: null,
   alertCount: 0,
   checks: [
