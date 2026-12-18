@@ -19,7 +19,13 @@
         </div>
         <div>
           <dt>Vehículo</dt>
-          <dd>{{ load.vehiclePlate ?? '—' }}</dd>
+          <dd>
+            {{ load.vehiclePlate ?? '—' }}
+            @if (load.vehicleCorrected) {
+              <app-status-badge label="Distinto al habitual" tone="warning" />
+            }
+            <app-correct-vehicle [load]="load" (corrected)="loadResource.reload()" />
+          </dd>
         </div>
         <div>
           <dt>Conductor</dt>

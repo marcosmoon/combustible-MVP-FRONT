@@ -13,6 +13,7 @@ import { AmountCapPanel } from '../amount-cap-panel/amount-cap-panel';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { CHECK_GROUPS, checkBadgeLabel, checkBadgeTone } from '../check-display';
 import { CheckValue } from '../check-value/check-value';
+import { CorrectVehicle } from '../correct-vehicle/correct-vehicle';
 import {
   ALERT_REVIEW_STATUS_LABELS,
   FUEL_LOAD_AUTHORIZATION_LABELS,
@@ -36,6 +37,7 @@ interface GroupView {
     ApiErrorNotice,
     AttachTicket,
     CheckValue,
+    CorrectVehicle,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,

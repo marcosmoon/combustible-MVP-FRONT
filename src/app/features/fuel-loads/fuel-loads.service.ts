@@ -42,6 +42,11 @@ export class FuelLoadsService {
     return this.http.put<FuelLoad>(`${BASE_URL}/${id}/ticket`, request);
   }
 
+  /** Moves a load to another vehicle; returns it with its checks re-evaluated. */
+  correctVehicle(id: string, vehicleId: string): Observable<FuelLoad> {
+    return this.http.put<FuelLoad>(`${BASE_URL}/${id}/vehicle`, { vehicleId });
+  }
+
   /** Same body and response as `create`, but nothing is saved. */
   preview(request: CaptureFuelLoadRequest): Observable<FuelLoad> {
     return this.http.post<FuelLoad>(`${BASE_URL}/preview`, request);
