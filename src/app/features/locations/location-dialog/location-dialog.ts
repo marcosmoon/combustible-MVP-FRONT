@@ -1,4 +1,15 @@
-import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormField, form, maxLength, required, submit } from '@angular/forms/signals';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
@@ -9,6 +20,7 @@ import {
   PlaceCandidate,
   SaveLocationRequest,
 } from '../location.model';
+import { LocationsService } from '../locations.service';
 import { Place, PlaceSearch } from '../place-search/place-search';
 
 interface LocationDialogValue {
@@ -46,8 +58,17 @@ export class LocationDialog {
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private returnFocus: HTMLElement | null = null;
+  private readonly service = inject(LocationsService);
 
   protected readonly value = signal<LocationDialogValue>({ ...EMPTY_VALUE });
+  private readonly states = rxResource({ stream: () => this.service.states() });
+  /** The saved text stays selectable even when it is not in the catalog. */
+  protected readonly stateOptions = computed(() => {
+    const catalog = this.states.hasValue() ? this.states.value() : [];
+    const current = this.value().state;
+    return current && !catalog.includes(current) ? [current, ...catalog] : catalog;
+  });
+
   protected readonly place = signal<Place | null>(null);
   protected readonly form = form(this.value, (path) => {
     required(path.name);

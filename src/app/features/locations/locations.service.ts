@@ -27,6 +27,10 @@ export class LocationsService {
     return this.http.get<PagedResponse<Location>>(BASE_URL, { params });
   }
 
+  states(): Observable<string[]> {
+    return this.http.get<string[]>(`${BASE_URL}/states`);
+  }
+
   search(query: string): Observable<PlaceCandidate[]> {
     return this.http.get<PlaceCandidate[]>(`${BASE_URL}/search`, {
       params: new HttpParams().set('query', query),

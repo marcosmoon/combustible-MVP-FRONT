@@ -64,6 +64,7 @@ describe('RouteForm', () => {
         of(page(options.catalog ?? [location('l1', 'Monterrey'), location('l2', 'Saltillo')])),
       ),
       create: vi.fn(options.createLocation ?? (() => of(location('l3', 'Torreón')))),
+      states: vi.fn(() => of([])),
     };
     const service = {
       get: vi.fn(() => of(options.existing ?? route())),

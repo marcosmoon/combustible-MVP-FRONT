@@ -29,7 +29,12 @@
       [field]="form.state"
       [serverErrors]="errorsFor('state')"
     >
-      <input id="nl-state" type="text" [formField]="form.state" />
+      <select id="nl-state" [formField]="form.state">
+        <option value="">Sin estado</option>
+        @for (state of stateOptions(); track state) {
+          <option [value]="state">{{ state }}</option>
+        }
+      </select>
     </app-form-field>
 
     <app-form-field

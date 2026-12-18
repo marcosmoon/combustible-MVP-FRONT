@@ -94,6 +94,14 @@ export class LocationForm {
     maxLength(path.address, MAX_LOCATION_ADDRESS_LENGTH, { message: 'Máximo 250 caracteres.' });
   });
 
+  private readonly states = rxResource({ stream: () => this.service.states() });
+  /** The saved text stays selectable even when it is not in the catalog. */
+  protected readonly stateOptions = computed(() => {
+    const catalog = this.states.hasValue() ? this.states.value() : [];
+    const current = this.value().state;
+    return current && !catalog.includes(current) ? [current, ...catalog] : catalog;
+  });
+
   protected readonly place = linkedSignal<Location | null, Place | null>({
     source: this.existingLocation,
     computation: toPlace,

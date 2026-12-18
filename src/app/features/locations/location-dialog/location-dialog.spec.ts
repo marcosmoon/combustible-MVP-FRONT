@@ -48,7 +48,12 @@ describe('LocationDialog', () => {
       longitude: -98.2,
     };
     TestBed.configureTestingModule({
-      providers: [{ provide: LocationsService, useValue: { search: () => of([candidate]) } }],
+      providers: [
+        {
+          provide: LocationsService,
+          useValue: { search: () => of([candidate]), states: () => of([]) },
+        },
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);
