@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { DriversService } from '../../drivers/drivers.service';
 import { RoutesService } from '../../routes/routes.service';
 import { VehiclesService } from '../../vehicles/vehicles.service';
@@ -35,17 +37,20 @@ describe('TripList', () => {
       setOdometer: vi.fn(() => of(TRIP)),
     };
     const empty = () => of({ items: [], page: 1, pageSize: 100, total: 0 });
+    const companyId = signal<string | null>('c1');
+    const drivers = { list: vi.fn(() => of([])) };
     TestBed.configureTestingModule({
       imports: [TripList],
       providers: [
         { provide: TripsService, useValue: trips },
-        { provide: DriversService, useValue: { list: () => of([]) } },
+        { provide: DriversService, useValue: drivers },
+        { provide: SelectedCompanyService, useValue: { companyId } },
         { provide: VehiclesService, useValue: { list: empty } },
         { provide: RoutesService, useValue: { list: empty } },
       ],
     });
     const fixture = TestBed.createComponent(TripList);
-    return { fixture, el: fixture.nativeElement as HTMLElement, trips };
+    return { fixture, el: fixture.nativeElement as HTMLElement, trips, drivers, companyId };
   }
 
   function button(el: HTMLElement, label: string): HTMLButtonElement {
@@ -76,6 +81,27 @@ describe('TripList', () => {
       explanation: 'Desvío por obra',
     });
     expect(el.querySelector('app-odometer-form')).toBeNull();
+  });
+
+  it('does not offer to edit a closed trip', async () => {
+    const { fixture, el } = setup();
+    await fixture.whenStable();
+
+    expect(button(el, 'Odómetro')).toBeDefined();
+    expect(button(el, 'Editar')).toBeUndefined();
+  });
+
+  it('closes the form and reloads the options when the company changes', async () => {
+    const { fixture, el, drivers, companyId } = setup();
+    await fixture.whenStable();
+    button(el, 'Odómetro').click();
+    await fixture.whenStable();
+
+    companyId.set('c2');
+    await fixture.whenStable();
+
+    expect(el.querySelector('app-odometer-form')).toBeNull();
+    expect(drivers.list).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the form open with the API error', async () => {

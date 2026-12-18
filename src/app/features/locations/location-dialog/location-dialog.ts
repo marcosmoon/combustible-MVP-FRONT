@@ -6,8 +6,10 @@ import {
   MAX_LOCATION_ADDRESS_LENGTH,
   MAX_LOCATION_AREA_LENGTH,
   MAX_LOCATION_NAME_LENGTH,
+  PlaceCandidate,
   SaveLocationRequest,
 } from '../location.model';
+import { Place, PlaceSearch } from '../place-search/place-search';
 
 interface LocationDialogValue {
   name: string;
@@ -29,7 +31,7 @@ function orNull(text: string): string | null {
  * on open and returns to the opener on close.
  */
 @Component({
-  imports: [ApiErrorNotice, FormField, FormFieldWrapper],
+  imports: [ApiErrorNotice, FormField, FormFieldWrapper, PlaceSearch],
   selector: 'app-location-dialog',
   styleUrl: './location-dialog.scss',
   templateUrl: './location-dialog.html',
@@ -46,6 +48,7 @@ export class LocationDialog {
   private returnFocus: HTMLElement | null = null;
 
   protected readonly value = signal<LocationDialogValue>({ ...EMPTY_VALUE });
+  protected readonly place = signal<Place | null>(null);
   protected readonly form = form(this.value, (path) => {
     required(path.name);
     maxLength(path.name, MAX_LOCATION_NAME_LENGTH, { message: 'Máximo 150 caracteres.' });
@@ -61,6 +64,7 @@ export class LocationDialog {
         this.returnFocus = document.activeElement as HTMLElement | null;
         this.value.set({ ...EMPTY_VALUE });
         this.form().reset();
+        this.place.set(null);
         dialog.showModal();
         dialog.querySelector<HTMLElement>('#nl-name')?.focus();
       } else if (!this.open() && dialog.open) {
@@ -68,6 +72,15 @@ export class LocationDialog {
         this.returnFocus?.focus();
       }
     });
+  }
+
+  protected choose({ name, address, latitude, longitude, placeId }: PlaceCandidate): void {
+    this.place.set({ latitude, longitude, placeId });
+    this.value.update((current) => ({
+      ...current,
+      name: current.name.trim() || name,
+      address: address?.slice(0, MAX_LOCATION_ADDRESS_LENGTH) ?? current.address,
+    }));
   }
 
   protected errorsFor(field: string): string[] {
@@ -91,6 +104,7 @@ export class LocationDialog {
         state: orNull(value.state),
         municipality: orNull(value.municipality),
         address: orNull(value.address),
+        ...this.place(),
       });
       return undefined;
     });

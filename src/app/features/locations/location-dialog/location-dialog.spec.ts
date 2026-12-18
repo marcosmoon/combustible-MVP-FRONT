@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { SaveLocationRequest } from '../location.model';
+import { LocationsService } from '../locations.service';
 import { LocationDialog } from './location-dialog';
 
 @Component({
@@ -38,6 +40,16 @@ describe('LocationDialog', () => {
   });
 
   async function setup() {
+    const candidate = {
+      placeId: 'p1',
+      name: 'Centro',
+      address: 'Puebla, Pue.',
+      latitude: 19.04,
+      longitude: -98.2,
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocationsService, useValue: { search: () => of([candidate]) } }],
+    });
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);
     await fixture.whenStable();
@@ -87,6 +99,32 @@ describe('LocationDialog', () => {
 
     expect(host.submitted).toEqual([
       { name: 'Planta Sur', state: null, municipality: 'Apodaca', address: null },
+    ]);
+  });
+
+  it('gives the new location the coordinates of the chosen address', async () => {
+    const { fixture, host, el } = await setup();
+    host.open.set(true);
+    await fixture.whenStable();
+    const box = el.querySelector('#nl-search') as HTMLInputElement;
+    box.value = 'Puebla centro';
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Buscar')?.click();
+    await fixture.whenStable();
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Centro'))?.click();
+    await fixture.whenStable();
+    submit(el);
+    await fixture.whenStable();
+
+    expect(host.submitted).toEqual([
+      {
+        name: 'Centro',
+        state: null,
+        municipality: null,
+        address: 'Puebla, Pue.',
+        latitude: 19.04,
+        longitude: -98.2,
+        placeId: 'p1',
+      },
     ]);
   });
 

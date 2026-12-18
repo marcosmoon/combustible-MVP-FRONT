@@ -10,47 +10,7 @@
       <app-api-error-notice [message]="message" />
     }
 
-    <fieldset class="location-form__search">
-      <legend>Ubicación en el mapa</legend>
-      <label for="loc-search">Buscar dirección</label>
-      <input
-        #searchBox
-        id="loc-search"
-        type="search"
-        (keydown.enter)="$event.preventDefault(); search(searchBox.value)"
-      />
-      <button
-        type="button"
-        class="btn btn--secondary"
-        [disabled]="searching()"
-        (click)="search(searchBox.value)"
-      >
-        Buscar
-      </button>
-      @if (searchError(); as message) {
-        <app-api-error-notice [message]="message" />
-      }
-      @if (candidates(); as found) {
-        <ul class="location-form__candidates" aria-label="Resultados">
-          @for (candidate of found; track candidate.placeId) {
-            <li>
-              <button type="button" class="btn btn--secondary" (click)="choose(candidate)">
-                {{ candidate.name }} · {{ candidate.address }}
-              </button>
-            </li>
-          } @empty {
-            <li>Sin resultados.</li>
-          }
-        </ul>
-      }
-      <p class="hint">
-        @if (place(); as chosen) {
-          Coordenadas: {{ chosen.latitude }}, {{ chosen.longitude }}
-        } @else {
-          Sin coordenadas: las rutas no se podrán calcular con esta ubicación.
-        }
-      </p>
-    </fieldset>
+    <app-place-search inputId="loc-search" [place]="place()" (chosen)="choose($event)" />
 
     <app-form-field
       label="Nombre"

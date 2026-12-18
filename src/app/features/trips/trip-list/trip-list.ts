@@ -58,9 +58,19 @@ export class TripList {
 
   protected readonly from = signal('');
   protected readonly to = signal('');
-  protected readonly driverId = signal('');
-  protected readonly page = signal(1);
-  protected readonly editor = signal<Editor | null>(null);
+  // Drivers, vehicles, routes and the open form belong to one company.
+  protected readonly driverId = linkedSignal({
+    source: () => this.selectedCompany.companyId(),
+    computation: () => '',
+  });
+  protected readonly page = linkedSignal({
+    source: () => this.selectedCompany.companyId(),
+    computation: () => 1,
+  });
+  protected readonly editor = linkedSignal<string | null, Editor | null>({
+    source: () => this.selectedCompany.companyId(),
+    computation: () => null,
+  });
   protected readonly saving = signal(false);
   protected readonly saveError = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string[]>>({});
@@ -77,21 +87,31 @@ export class TripList {
     stream: ({ params }) => this.service.list(params.query),
   });
   private readonly lastPage = linkedSignal<
-    PagedResponse<Trip> | undefined,
+    { companyId: string | null; value: PagedResponse<Trip> | undefined },
     PagedResponse<Trip> | undefined
   >({
-    source: () => (this.trips.hasValue() ? this.trips.value() : undefined),
-    computation: (current, previous) => current ?? previous?.value,
+    source: () => ({
+      companyId: this.selectedCompany.companyId(),
+      value: this.trips.hasValue() ? this.trips.value() : undefined,
+    }),
+    computation: (current, previous) =>
+      current.value ??
+      (previous?.source.companyId === current.companyId ? previous.value : undefined),
   });
   protected readonly items = computed(() => this.lastPage()?.items ?? []);
   protected readonly total = computed(() => this.lastPage()?.total ?? 0);
   protected readonly failed = computed(() => this.trips.error() !== undefined);
 
-  private readonly drivers = rxResource({ stream: () => this.driversService.list() });
+  private readonly drivers = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
+    stream: () => this.driversService.list(),
+  });
   private readonly vehicles = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.vehiclesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });
   private readonly routes = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.routesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });
   protected readonly driverOptions = computed<TripOption[]>(() =>
@@ -144,7 +164,7 @@ export class TripList {
   ];
   protected readonly actions: TableAction<Trip>[] = [
     { id: 'odometer', label: 'Odómetro' },
-    { id: 'edit', label: 'Editar' },
+    { id: 'edit', label: 'Editar', visible: (t) => t.odometerEnd === null },
   ];
   protected readonly trackById = (trip: Trip): string => trip.id;
 

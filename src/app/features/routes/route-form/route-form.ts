@@ -53,6 +53,7 @@ const EMPTY_VALUE: RouteFormValue = {
   calculate: true,
 };
 const DEFAULT_ERROR = 'No se pudo guardar la ruta. Intenta de nuevo.';
+const MISSING_PLACE_MESSAGE = 'Elige el origen, el destino y cada parada.';
 const PREVIEW_ERROR = 'No se pudo calcular la ruta. Intenta de nuevo.';
 const LOCATION_DEFAULT_ERROR = 'No se pudo guardar la ubicación. Intenta de nuevo.';
 const LIST_URL = '/routes';
@@ -204,7 +205,7 @@ export class RouteForm {
     source: () => `${this.pathKey()}|${this.vehicleId()}`,
     computation: () => null,
   });
-  private readonly legTolls = linkedSignal<string, (number | null)[]>({
+  protected readonly legTolls = linkedSignal<string, (number | null)[]>({
     source: this.pathKey,
     computation: () => [],
   });
@@ -257,6 +258,10 @@ export class RouteForm {
     this.previewing.set(true);
     this.saveError.set(null);
     this.serverErrors.set({});
+    if (!this.hasEveryPlace()) {
+      this.previewing.set(false);
+      return;
+    }
     this.service
       .preview({
         originId: value.originId,
@@ -281,6 +286,9 @@ export class RouteForm {
     this.saveError.set(null);
     this.serverErrors.set({});
     await submit(this.form, async () => {
+      if (!this.hasEveryPlace()) {
+        return undefined;
+      }
       try {
         await firstValueFrom(this.save());
         await this.router.navigateByUrl(LIST_URL);
@@ -325,6 +333,18 @@ export class RouteForm {
         this.locationError.set(result.message);
       },
     });
+  }
+
+  /** An unchosen select would reach the API as an empty id. */
+  private hasEveryPlace(): boolean {
+    const { originId, destinationId } = this.value();
+    const complete = [originId, destinationId, ...this.stops().map((s) => s.locationId)].every(
+      Boolean,
+    );
+    if (!complete) {
+      this.saveError.set(MISSING_PLACE_MESSAGE);
+    }
+    return complete;
   }
 
   private stopRequests(): RouteStopRequest[] {

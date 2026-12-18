@@ -330,6 +330,43 @@ describe('RouteForm', () => {
     });
   });
 
+  it('asks for every place before calling the API', async () => {
+    const { fixture, el, service } = setup();
+    await fixture.whenStable();
+    await select(fixture, el, 'rt-origin', 'l1');
+    await select(fixture, el, 'rt-destination', 'l2');
+    [...el.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Añadir parada')
+      ?.click();
+    await fixture.whenStable();
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Calcular')?.click();
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('Elige el origen, el destino y cada parada.');
+    expect(service.preview).not.toHaveBeenCalled();
+    expect(service.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps showing a captured toll after calculating again', async () => {
+    const { fixture, el } = setup();
+    await fixture.whenStable();
+    await select(fixture, el, 'rt-origin', 'l1');
+    await select(fixture, el, 'rt-destination', 'l2');
+    const calculate = async () => {
+      [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Calcular')?.click();
+      await fixture.whenStable();
+    };
+    await calculate();
+    await fill(fixture, el, 'rt-toll-0', '150');
+    // Changing the vehicle drops the preview.
+    el.querySelector('#rt-vehicle')!.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    await calculate();
+
+    expect((el.querySelector('#rt-toll-0') as HTMLInputElement).value).toBe('150');
+  });
+
   it('requires origin, destination and distance but not the name', async () => {
     const { fixture, el, service } = setup();
     await manual(fixture, el);

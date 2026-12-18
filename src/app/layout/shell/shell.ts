@@ -62,7 +62,7 @@ export class Shell {
     this.lastCompanyId = companyId;
     untracked(() => {
       const section = this.router.url.split(/[/?#]/)[1];
-      if (!['vehicles', 'drivers', 'rules'].includes(section)) {
+      if (!['vehicles', 'drivers', 'rules', 'trips'].includes(section)) {
         return;
       }
       void this.router.navigateByUrl(companyId === null ? '/company-required' : `/${section}`);
