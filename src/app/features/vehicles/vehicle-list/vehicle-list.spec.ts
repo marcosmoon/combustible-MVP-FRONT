@@ -115,9 +115,9 @@ describe('VehicleList', () => {
     const labels = [...el.querySelectorAll<HTMLButtonElement>('tbody button')].map((button) =>
       button.textContent?.trim(),
     );
-    expect(labels).toEqual(['Editar', 'Reactivar']);
+    expect(labels).toEqual(['Reactivar']);
 
-    el.querySelectorAll<HTMLButtonElement>('tbody button')[1].click();
+    el.querySelector<HTMLButtonElement>('tbody button')!.click();
     await fixture.whenStable();
 
     expect(service.setStatus).toHaveBeenCalledWith('v1', { active: true });

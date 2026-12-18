@@ -106,7 +106,7 @@ export class VehicleList {
     },
   ];
   protected readonly actions: TableAction<Vehicle>[] = [
-    { id: 'edit', label: 'Editar' },
+    { id: 'edit', label: 'Editar', visible: (v) => v.active },
     { id: 'deactivate', label: 'Dar de baja', variant: 'danger', visible: (v) => v.active },
     { id: 'reactivate', label: 'Reactivar', visible: (v) => !v.active },
   ];
