@@ -5,6 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { PagedResponse } from '../../../shared/models/paged-response';
 import { Location } from '../../locations/location.model';
 import { LocationsService } from '../../locations/locations.service';
+import { VehiclesService } from '../../vehicles/vehicles.service';
 import { FleetRoute } from '../route.model';
 import { RoutesService } from '../routes.service';
 import { RouteForm } from './route-form';
@@ -20,6 +21,11 @@ function route(overrides: Partial<FleetRoute> = {}): FleetRoute {
     distanceKm: 85,
     estimatedMinutes: null,
     active: true,
+    distanceSource: 'Manual',
+    tollAmount: null,
+    calculatedAt: null,
+    stops: [],
+    legs: [],
     ...overrides,
   };
 }
@@ -63,13 +69,33 @@ describe('RouteForm', () => {
       get: vi.fn(() => of(options.existing ?? route())),
       create: vi.fn(() => of(route())),
       update: vi.fn(() => of(route())),
+      preview: vi.fn(() =>
+        of({
+          distanceKm: 410,
+          minutes: 120,
+          tollAmount: null,
+          legs: [
+            {
+              fromName: 'Monterrey',
+              toName: 'Saltillo',
+              distanceKm: 410,
+              minutes: 120,
+              tollAmount: null,
+              tollSource: 'Unknown' as const,
+            },
+          ],
+          fuel: null,
+        }),
+      ),
     };
+    const vehicles = { list: vi.fn(() => of({ items: [], page: 1, pageSize: 100, total: 0 })) };
     TestBed.configureTestingModule({
       imports: [RouteForm],
       providers: [
         provideRouter([]),
         { provide: RoutesService, useValue: service },
         { provide: LocationsService, useValue: locations },
+        { provide: VehiclesService, useValue: vehicles },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -109,8 +135,18 @@ describe('RouteForm', () => {
     await fixture.whenStable();
   }
 
-  async function fillAll(fixture: { whenStable(): Promise<void> }, el: HTMLElement) {
+  /** New routes are calculated by default; the manual fields need the option off. */
+  async function manual(fixture: { whenStable(): Promise<void> }, el: HTMLElement) {
     await fixture.whenStable();
+    const box = el.querySelector('#rt-calculate') as HTMLInputElement;
+    if (box.checked) {
+      box.click();
+      await fixture.whenStable();
+    }
+  }
+
+  async function fillAll(fixture: { whenStable(): Promise<void> }, el: HTMLElement) {
+    await manual(fixture, el);
     await fill(fixture, el, 'rt-name', 'Norte');
     await select(fixture, el, 'rt-origin', 'l1');
     await select(fixture, el, 'rt-destination', 'l2');
@@ -259,9 +295,44 @@ describe('RouteForm', () => {
     expect(el.querySelector('app-api-error-notice')).toBeNull();
   });
 
-  it('requires origin, destination and distance but not the name', async () => {
+  it('adds a stop, captures an unknown toll and saves a calculated route', async () => {
     const { fixture, el, service } = setup();
     await fixture.whenStable();
+    await select(fixture, el, 'rt-origin', 'l1');
+    await select(fixture, el, 'rt-destination', 'l1');
+    [...el.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Añadir parada')
+      ?.click();
+    await fixture.whenStable();
+    await select(fixture, el, 'rt-stop-0', 'l2');
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Calcular')?.click();
+    await fixture.whenStable();
+
+    expect(service.preview).toHaveBeenCalledWith({
+      originId: 'l1',
+      destinationId: 'l1',
+      stops: [{ locationId: 'l2', overnight: false }],
+      vehicleId: null,
+    });
+    await fill(fixture, el, 'rt-toll-0', '150');
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(service.create).toHaveBeenCalledWith({
+      name: null,
+      originId: 'l1',
+      destinationId: 'l1',
+      distanceKm: null,
+      estimatedMinutes: null,
+      stops: [{ locationId: 'l2', overnight: false }],
+      calculate: true,
+      legTolls: [150],
+    });
+  });
+
+  it('requires origin, destination and distance but not the name', async () => {
+    const { fixture, el, service } = setup();
+    await manual(fixture, el);
     submitForm(el);
     await fixture.whenStable();
 

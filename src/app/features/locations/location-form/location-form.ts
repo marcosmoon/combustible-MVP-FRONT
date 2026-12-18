@@ -10,6 +10,7 @@ import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import {
   LOCATION_FIELDS,
   Location,
+  PlaceCandidate,
   MAX_LOCATION_ADDRESS_LENGTH,
   MAX_LOCATION_AREA_LENGTH,
   MAX_LOCATION_NAME_LENGTH,
@@ -24,8 +25,12 @@ interface LocationFormValue {
   address: string;
 }
 
+type Place = Pick<PlaceCandidate, 'latitude' | 'longitude'> & { placeId: string | null };
+
 const EMPTY_VALUE: LocationFormValue = { name: '', state: '', municipality: '', address: '' };
 const DEFAULT_ERROR = 'No se pudo guardar la ubicación. Intenta de nuevo.';
+const SEARCH_ERROR = 'No se pudo buscar la dirección. Intenta de nuevo.';
+const MIN_SEARCH_LENGTH = 3;
 const LIST_URL = '/locations';
 
 function toFormValue(location: Location): LocationFormValue {
@@ -35,6 +40,17 @@ function toFormValue(location: Location): LocationFormValue {
     municipality: location.municipality ?? '',
     address: location.address ?? '',
   };
+}
+
+/** Coordinates of the chosen place; kept apart from the typed fields. */
+function toPlace(location: Location | null): Place | null {
+  return location && location.latitude != null && location.longitude != null
+    ? {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        placeId: location.placeId ?? null,
+      }
+    : null;
 }
 
 function orNull(text: string): string | null {
@@ -81,6 +97,48 @@ export class LocationForm {
     maxLength(path.address, MAX_LOCATION_ADDRESS_LENGTH, { message: 'Máximo 250 caracteres.' });
   });
 
+  protected readonly place = linkedSignal<Location | null, Place | null>({
+    source: this.existingLocation,
+    computation: toPlace,
+  });
+  protected readonly candidates = signal<PlaceCandidate[] | null>(null);
+  protected readonly searching = signal(false);
+  protected readonly searchError = signal<string | null>(null);
+
+  protected search(text: string): void {
+    const query = text.trim();
+    if (query.length < MIN_SEARCH_LENGTH || this.searching()) {
+      return;
+    }
+    this.searching.set(true);
+    this.searchError.set(null);
+    this.service.search(query).subscribe({
+      next: (candidates) => {
+        this.searching.set(false);
+        this.candidates.set(candidates);
+      },
+      error: (error: unknown) => {
+        this.searching.set(false);
+        this.candidates.set(null);
+        this.searchError.set(toSaveError(error, [], SEARCH_ERROR).message ?? SEARCH_ERROR);
+      },
+    });
+  }
+
+  protected choose(candidate: PlaceCandidate): void {
+    this.place.set({
+      latitude: candidate.latitude,
+      longitude: candidate.longitude,
+      placeId: candidate.placeId,
+    });
+    this.value.update((current) => ({
+      ...current,
+      name: current.name.trim() || candidate.name,
+      address: candidate.address?.slice(0, MAX_LOCATION_ADDRESS_LENGTH) ?? current.address,
+    }));
+    this.candidates.set(null);
+  }
+
   protected errorsFor(field: string): string[] {
     return this.serverErrors()[field] ?? [];
   }
@@ -109,6 +167,7 @@ export class LocationForm {
       state: orNull(value.state),
       municipality: orNull(value.municipality),
       address: orNull(value.address),
+      ...this.place(),
     };
     return this.id !== null ? this.service.update(this.id, body) : this.service.create(body);
   }

@@ -1,0 +1,59 @@
+<form class="trip-form" aria-label="Viaje" novalidate (submit)="onSubmit($event)">
+  <h2>{{ trip() ? 'Editar viaje' : 'Nuevo viaje' }}</h2>
+
+  <app-form-field
+    label="Fecha"
+    fieldId="trip-date"
+    [field]="form.date"
+    [serverErrors]="errorsFor('date')"
+  >
+    <input id="trip-date" type="date" [formField]="form.date" />
+  </app-form-field>
+
+  <app-form-field
+    label="Conductor"
+    fieldId="trip-driver"
+    [field]="form.driverId"
+    [serverErrors]="errorsFor('driverId')"
+  >
+    <select id="trip-driver" [formField]="form.driverId">
+      <option value="">Selecciona…</option>
+      @for (option of drivers(); track option.id) {
+        <option [value]="option.id">{{ option.name }}</option>
+      }
+    </select>
+  </app-form-field>
+
+  <app-form-field
+    label="Vehículo"
+    fieldId="trip-vehicle"
+    [field]="form.vehicleId"
+    [serverErrors]="errorsFor('vehicleId')"
+  >
+    <select id="trip-vehicle" [formField]="form.vehicleId">
+      <option value="">Selecciona…</option>
+      @for (option of vehicles(); track option.id) {
+        <option [value]="option.id">{{ option.name }}</option>
+      }
+    </select>
+  </app-form-field>
+
+  <app-form-field
+    label="Ruta"
+    fieldId="trip-route"
+    [field]="form.routeId"
+    [serverErrors]="errorsFor('routeId')"
+  >
+    <select id="trip-route" [formField]="form.routeId">
+      <option value="">Selecciona…</option>
+      @for (option of routes(); track option.id) {
+        <option [value]="option.id">{{ option.name }}</option>
+      }
+    </select>
+  </app-form-field>
+
+  <div class="trip-form__actions">
+    <button type="submit" class="btn" [disabled]="busy()">Guardar viaje</button>
+    <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
+  </div>
+</form>

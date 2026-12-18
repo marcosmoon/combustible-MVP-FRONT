@@ -1,3 +1,21 @@
+export type RouteDataSource = 'Manual' | 'Provider' | 'Unknown';
+
+export interface RouteStop {
+  locationId: string;
+  locationName: string;
+  overnight: boolean;
+}
+
+export interface RouteLeg {
+  fromName: string;
+  toName: string;
+  distanceKm: number;
+  minutes: number;
+  /** Null when there is a toll of unknown price. */
+  tollAmount: number | null;
+  tollSource: RouteDataSource;
+}
+
 export interface FleetRoute {
   id: string;
   name: string;
@@ -8,6 +26,11 @@ export interface FleetRoute {
   distanceKm: number;
   estimatedMinutes: number | null;
   active: boolean;
+  distanceSource: RouteDataSource;
+  tollAmount: number | null;
+  calculatedAt: string | null;
+  stops: RouteStop[];
+  legs: RouteLeg[];
 }
 
 export interface RouteQuery {
@@ -16,14 +39,45 @@ export interface RouteQuery {
   pageSize: number;
 }
 
+export interface RouteStopRequest {
+  locationId: string;
+  overnight: boolean;
+}
+
 export interface SaveRouteRequest {
   name: string | null;
   originId: string;
   destinationId: string;
-  distanceKm: number;
+  distanceKm: number | null;
   estimatedMinutes: number | null;
+  stops?: RouteStopRequest[];
+  calculate?: boolean;
+  legTolls?: (number | null)[];
 }
 
 export interface SetRouteStatusRequest {
   active: boolean;
+}
+
+export interface RoutePreviewRequest {
+  originId: string;
+  destinationId: string;
+  stops: RouteStopRequest[];
+  vehicleId: string | null;
+}
+
+export interface FuelEstimate {
+  kmPerLiter: number;
+  liters: number;
+  pricePerLiter: number | null;
+  priceOrigin: 'CompanyFixed' | 'Zone' | null;
+  fuelCost: number | null;
+}
+
+export interface RoutePreview {
+  distanceKm: number;
+  minutes: number;
+  tollAmount: number | null;
+  legs: RouteLeg[];
+  fuel: FuelEstimate | null;
 }

@@ -74,6 +74,28 @@
       </div>
     </dl>
 
+    <h3 class="rules__group">Rutas</h3>
+    <dl class="rules__list">
+      <div class="rules__row">
+        <dt>Autopistas de cuota</dt>
+        <dd>{{ value.allowTollRoads ? 'Permitidas' : 'No permitidas' }}</dd>
+      </div>
+      <div class="rules__row">
+        <dt>Precio del litro para estimar</dt>
+        <dd>
+          {{
+            value.fixedPricePerLiter === null
+              ? 'Referencia de la zona'
+              : (value.fixedPricePerLiter | number: '1.2-2') + ' MXN'
+          }}
+        </dd>
+      </div>
+      <div class="rules__row">
+        <dt>Margen de desviación</dt>
+        <dd>{{ value.deviationMarginPercent | number: '1.0-2' }} %</dd>
+      </div>
+    </dl>
+
     <app-period-section scope="Dashboard" title="Periodos del panel" />
     <app-period-section scope="Performance" title="Periodos de rendimiento" />
 

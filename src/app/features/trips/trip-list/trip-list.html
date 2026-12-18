@@ -1,0 +1,74 @@
+<app-page-header title="Rutas realizadas">
+  <button actions type="button" class="btn" (click)="open({ kind: 'trip', trip: null })">
+    Nuevo viaje
+  </button>
+</app-page-header>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="trip-from">Desde</label>
+    <input #from id="trip-from" type="date" (change)="setFilter('from', from.value)" />
+  </div>
+  <div class="filters__field">
+    <label for="trip-to">Hasta</label>
+    <input #to id="trip-to" type="date" (change)="setFilter('to', to.value)" />
+  </div>
+  <div class="filters__field">
+    <label for="trip-filter-driver">Conductor</label>
+    <select #driver id="trip-filter-driver" (change)="setFilter('driverId', driver.value)">
+      <option value="">Todos</option>
+      @for (option of driverOptions(); track option.id) {
+        <option [value]="option.id">{{ option.name }}</option>
+      }
+    </select>
+  </div>
+</form>
+
+@if (saveError(); as message) {
+  <app-api-error-notice [message]="message" />
+}
+
+@if (editor(); as current) {
+  @if (current.kind === 'odometer') {
+    <app-odometer-form
+      [trip]="current.trip"
+      [busy]="saving()"
+      [serverErrors]="fieldErrors()"
+      (saved)="saveOdometer(current.trip, $event)"
+      (cancelled)="open(null)"
+    />
+  } @else {
+    <app-trip-form
+      [trip]="current.trip"
+      [drivers]="driverOptions()"
+      [vehicles]="vehicleOptions()"
+      [routes]="routeOptions()"
+      [busy]="saving()"
+      [serverErrors]="fieldErrors()"
+      (saved)="saveTrip($event)"
+      (cancelled)="open(null)"
+    />
+  }
+}
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else {
+  <app-data-table
+    caption="Rutas realizadas"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="trips.isLoading()"
+    [trackBy]="trackById"
+    emptyText="Aún no hay viajes registrados."
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="trips.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}

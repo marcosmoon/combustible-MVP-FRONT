@@ -25,6 +25,9 @@ const SETTINGS: ClientSettings = {
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
   odometerPhotoMode: 'Informative',
+  allowTollRoads: true,
+  fixedPricePerLiter: null,
+  deviationMarginPercent: 10,
   updatedAt: null,
   updatedBy: null,
 };

@@ -218,6 +218,45 @@
       </app-form-field>
     </fieldset>
 
+    <fieldset class="client-settings__group">
+      <legend>Rutas</legend>
+
+      <label class="client-settings__check">
+        <input type="checkbox" [formField]="form.allowTollRoads" />
+        Usar autopistas de cuota
+      </label>
+
+      <app-form-field
+        label="Precio fijo del litro (MXN)"
+        fieldId="client-fixed-price"
+        [field]="form.fixedPricePerLiter"
+        hint="Vacío: se usa el precio de referencia de la zona"
+        [serverErrors]="errorsFor('fixedPricePerLiter')"
+      >
+        <input
+          id="client-fixed-price"
+          type="number"
+          step="0.01"
+          [formField]="form.fixedPricePerLiter"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Margen de desviación de la ruta (%)"
+        fieldId="client-deviation-margin"
+        [field]="form.deviationMarginPercent"
+        hint="Arriba de este margen se pide una explicación del viaje"
+        [serverErrors]="errorsFor('deviationMarginPercent')"
+      >
+        <input
+          id="client-deviation-margin"
+          type="number"
+          step="0.5"
+          [formField]="form.deviationMarginPercent"
+        />
+      </app-form-field>
+    </fieldset>
+
     <p class="hint">
       Los cambios aplican a las cargas que se capturen después; no se reevalúan las anteriores.
     </p>

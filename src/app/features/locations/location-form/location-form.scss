@@ -13,3 +13,18 @@
 .loading {
   margin: 0;
 }
+
+.location-form__search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.location-form__candidates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -22,6 +22,11 @@ function route(overrides: Partial<FleetRoute> = {}): FleetRoute {
     distanceKm: 1234.5,
     estimatedMinutes: 135,
     active: true,
+    distanceSource: 'Manual',
+    tollAmount: null,
+    calculatedAt: null,
+    stops: [],
+    legs: [],
     ...overrides,
   };
 }
