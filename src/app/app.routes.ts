@@ -11,6 +11,7 @@ export const routes: Routes = [
   },
   {
     path: 'stations-and-prices',
+    canActivate: [superadminGuard],
     loadChildren: () =>
       import('./features/stations-and-prices/stations-and-prices.routes').then(
         (m) => m.STATIONS_AND_PRICES_ROUTES,
@@ -18,6 +19,7 @@ export const routes: Routes = [
   },
   {
     path: 'external-sources',
+    canActivate: [superadminGuard],
     loadChildren: () =>
       import('./features/external-sources/external-sources.routes').then(
         (m) => m.EXTERNAL_SOURCES_ROUTES,
@@ -25,6 +27,7 @@ export const routes: Routes = [
   },
   {
     path: 'vehicle-reference',
+    canActivate: [superadminGuard],
     loadChildren: () =>
       import('./features/vehicle-reference/vehicle-reference.routes').then(
         (m) => m.VEHICLE_REFERENCE_ROUTES,

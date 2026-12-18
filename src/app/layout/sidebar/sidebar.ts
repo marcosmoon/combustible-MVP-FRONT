@@ -25,21 +25,8 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Operación',
     items: [
       { label: 'Panel', route: '/', scope: 'company', exact: true },
+      { label: 'Cargas', route: '/fuel-loads', scope: 'company' },
       { label: 'Alertas', route: '/alerts', scope: 'company' },
-    ],
-  },
-  {
-    title: 'Catálogos',
-    items: [
-      { label: 'Estaciones', route: '/stations-and-prices/stations', scope: 'global' },
-      {
-        label: 'Precios de referencia',
-        route: '/stations-and-prices/reference-prices',
-        scope: 'global',
-      },
-      { label: 'Entidades federativas', route: '/stations-and-prices/states', scope: 'global' },
-      { label: 'Catálogo CONUEE', route: '/vehicle-reference/conuee-catalog', scope: 'global' },
-      { label: 'Modelos de vehículo', route: '/vehicle-reference/vehicle-models', scope: 'global' },
     ],
   },
   {
@@ -48,20 +35,64 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Vehículos', route: '/vehicles', scope: 'company', exact: true },
       { label: 'Rendimiento', route: '/vehicles/performance', scope: 'company' },
       { label: 'Conductores', route: '/drivers', scope: 'company' },
-      { label: 'Rutas', route: '/routes', scope: 'company' },
-      { label: 'Ubicaciones', route: '/locations', scope: 'company' },
-      { label: 'Cargas', route: '/fuel-loads', scope: 'company' },
     ],
   },
   {
-    title: 'Fuentes',
-    items: [{ label: 'Fuentes externas', route: '/external-sources', scope: 'global' }],
+    title: 'Planeación',
+    items: [
+      { label: 'Rutas', route: '/routes', scope: 'company' },
+      { label: 'Ubicaciones', route: '/locations', scope: 'company' },
+    ],
+  },
+  {
+    title: 'Mi empresa',
+    items: [{ label: 'Reglas', route: '/rules', scope: 'company' }],
+  },
+  {
+    title: 'Datos oficiales',
+    items: [
+      {
+        label: 'Estaciones',
+        route: '/stations-and-prices/stations',
+        superadminOnly: true,
+        scope: 'global',
+      },
+      {
+        label: 'Precios de referencia',
+        route: '/stations-and-prices/reference-prices',
+        superadminOnly: true,
+        scope: 'global',
+      },
+      {
+        label: 'Entidades federativas',
+        route: '/stations-and-prices/states',
+        superadminOnly: true,
+        scope: 'global',
+      },
+      {
+        label: 'Catálogo CONUEE',
+        route: '/vehicle-reference/conuee-catalog',
+        superadminOnly: true,
+        scope: 'global',
+      },
+      {
+        label: 'Modelos de vehículo',
+        route: '/vehicle-reference/vehicle-models',
+        superadminOnly: true,
+        scope: 'global',
+      },
+      {
+        label: 'Fuentes externas',
+        route: '/external-sources',
+        superadminOnly: true,
+        scope: 'global',
+      },
+    ],
   },
   {
     title: 'Administración',
     items: [
       { label: 'Clientes', route: '/clients', superadminOnly: true, scope: 'global' },
-      { label: 'Reglas', route: '/rules', scope: 'company' },
       {
         label: 'Periodos de reportes',
         route: '/report-periods',
