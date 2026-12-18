@@ -36,21 +36,21 @@ describe('Sidebar', () => {
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).toEqual([
       'Panel',
+      'Cargas',
       'Alertas',
-      'Estaciones',
-      'Precios de referencia',
-      'Entidades federativas',
-      'Catálogo CONUEE',
-      'Modelos de vehículo',
       'Vehículos',
       'Rendimiento',
       'Conductores',
       'Rutas',
       'Ubicaciones',
-      'Cargas',
+      'Reglas',
+      'Estaciones',
+      'Precios de referencia',
+      'Entidades federativas',
+      'Catálogo CONUEE',
+      'Modelos de vehículo',
       'Fuentes externas',
       'Clientes',
-      'Reglas',
       'Periodos de reportes',
     ]);
   });
@@ -60,6 +60,16 @@ describe('Sidebar', () => {
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).not.toContain('Clientes');
     expect(links).not.toContain('Periodos de reportes');
+    for (const label of [
+      'Estaciones',
+      'Precios de referencia',
+      'Entidades federativas',
+      'Catálogo CONUEE',
+      'Modelos de vehículo',
+      'Fuentes externas',
+    ]) {
+      expect(links).not.toContain(label);
+    }
     expect(links).toContain('Reglas');
   });
 
