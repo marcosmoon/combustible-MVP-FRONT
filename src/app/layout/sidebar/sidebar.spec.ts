@@ -38,6 +38,7 @@ describe('Sidebar', () => {
       'Panel',
       'Cargas',
       'Alertas',
+      'Reporte de gasto',
       'Vehículos',
       'Rendimiento',
       'Conductores',

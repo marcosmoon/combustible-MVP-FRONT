@@ -27,6 +27,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Panel', route: '/', scope: 'company', exact: true },
       { label: 'Cargas', route: '/fuel-loads', scope: 'company' },
       { label: 'Alertas', route: '/alerts', scope: 'company' },
+      { label: 'Reporte de gasto', route: '/reports/spend', scope: 'company' },
     ],
   },
   {

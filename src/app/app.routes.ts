@@ -40,6 +40,12 @@ export const routes: Routes = [
       import('./features/vehicles/vehicles.routes').then((m) => m.VEHICLES_ROUTES),
   },
   {
+    path: 'reports/spend',
+    canActivate: [companyRequiredGuard],
+    loadChildren: () =>
+      import('./features/spend-report/spend-report.routes').then((m) => m.SPEND_REPORT_ROUTES),
+  },
+  {
     path: 'routes',
     canActivate: [companyRequiredGuard],
     loadChildren: () => import('./features/routes/routes.routes').then((m) => m.ROUTES_ROUTES),
