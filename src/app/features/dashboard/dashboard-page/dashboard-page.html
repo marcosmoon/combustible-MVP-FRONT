@@ -64,7 +64,31 @@
         <dt>Tickets pendientes</dt>
         <dd>{{ panel.pendingTicketCount | number: '1.0-0' }}</dd>
       </div>
+      <div class="kpi">
+        <dt>Pérdida estimada</dt>
+        <dd>
+          {{ panel.estimatedLossTotal | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+          <span class="kpi__detail">
+            Litros
+            {{ panel.estimatedLossExcessLiters | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} ·
+            Precio {{ panel.estimatedLossOverprice | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+          </span>
+        </dd>
+      </div>
+      <div class="kpi">
+        <dt>Alertas confirmadas</dt>
+        <dd>
+          {{ panel.confirmedAlertsCount | number: '1.0-0' }} de
+          {{ panel.reviewedAlertsCount | number: '1.0-0' }}
+          <span class="kpi__detail">revisadas</span>
+        </dd>
+      </div>
     </dl>
+    <p class="hint">
+      La pérdida estimada suma, de las cargas con alerta de litros o de precio que no se revisaron
+      como justificadas ni como error de datos, el exceso de litros por el precio pagado y el
+      sobreprecio por los litros cargados.
+    </p>
 
     <section class="panel-section" aria-labelledby="daily-title">
       <h2 id="daily-title">Gasto diario</h2>

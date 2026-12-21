@@ -169,6 +169,9 @@ describe('AlertList', () => {
     await fixture.whenStable();
     (el.querySelector('tbody button') as HTMLButtonElement).click();
     await fixture.whenStable();
+    const reason = el.querySelector<HTMLSelectElement>('#rv-reason')!;
+    reason.value = 'Justified';
+    reason.dispatchEvent(new Event('input'));
     const note = el.querySelector<HTMLTextAreaElement>('#rv-note')!;
     note.value = 'Justificada';
     note.dispatchEvent(new Event('input'));
@@ -179,7 +182,7 @@ describe('AlertList', () => {
     await fixture.whenStable();
     await fixture.whenStable();
 
-    expect(service.review).toHaveBeenCalledWith('k1', { note: 'Justificada' });
+    expect(service.review).toHaveBeenCalledWith('k1', { reason: 'Justified', note: 'Justificada' });
     expect(service.list).toHaveBeenCalledTimes(2);
   });
 

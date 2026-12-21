@@ -20,6 +20,11 @@ const dashboard: Dashboard = {
   openAlertsCount: 7,
   openCriticalAlertsCount: 3,
   pendingTicketCount: 4,
+  estimatedLossExcessLiters: 250,
+  estimatedLossOverprice: 60,
+  estimatedLossTotal: 310,
+  reviewedAlertsCount: 4,
+  confirmedAlertsCount: 3,
   daily: [{ date: '2026-12-09', amount: 1000, liters: 40, hasOpenCriticalAlert: true }],
   vehicleRisk: [
     {
@@ -61,7 +66,7 @@ describe('DashboardPage', () => {
     return term?.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   }
 
-  it('asks for the default period of the API and shows the seven tiles', async () => {
+  it('asks for the default period of the API and shows the nine tiles', async () => {
     const { fixture, service, periodsService, el } = setup(() => of(dashboard));
     await fixture.whenStable();
 
@@ -74,6 +79,8 @@ describe('DashboardPage', () => {
     expect(tile(el, 'No autorizadas')).toBe('2');
     expect(tile(el, 'Alertas abiertas')).toBe('7 3 críticas');
     expect(tile(el, 'Tickets pendientes')).toBe('4');
+    expect(tile(el, 'Pérdida estimada')).toBe('$310.00 Litros $250.00 · Precio $60.00');
+    expect(tile(el, 'Alertas confirmadas')).toBe('3 de 4 revisadas');
   });
 
   it('highlights the critical alerts only when there are some', async () => {

@@ -67,7 +67,7 @@ export class AlertReview {
         this.updated.emit(alert);
       },
       error: (error: unknown) => {
-        const failure = toSaveError(error, ['note'], REVIEW_ERROR);
+        const failure = toSaveError(error, ['reason', 'note'], REVIEW_ERROR);
         this.busy.set(false);
         this.serverErrors.set(failure.fieldErrors);
         this.errorMessage.set(failure.message);

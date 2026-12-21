@@ -45,6 +45,13 @@ describe('ReviewDialog', () => {
     await fixture.whenStable();
   }
 
+  async function choose(fixture: { whenStable(): Promise<void> }, el: HTMLElement, value: string) {
+    const reason = el.querySelector<HTMLSelectElement>('#rv-reason')!;
+    reason.value = value;
+    reason.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
   async function submit(fixture: { whenStable(): Promise<void> }, el: HTMLElement) {
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
@@ -58,25 +65,36 @@ describe('ReviewDialog', () => {
 
     expect(el.querySelector('dialog')?.hasAttribute('open')).toBe(true);
     expect(el.querySelector('label')?.textContent).toContain('Motivo de la revisión');
-    expect(document.activeElement?.id).toBe('rv-note');
+    expect(document.activeElement?.id).toBe('rv-reason');
   });
 
-  it('does not submit without a reason and shows the error', async () => {
+  it('does not submit without a reason and a comment and shows the errors', async () => {
     const { fixture, host, el } = await setup();
     host.open.set(true);
     await fixture.whenStable();
     await submit(fixture, el);
 
     expect(host.submitted).toEqual([]);
-    expect(el.querySelector('.form-field__errors')?.textContent).toContain(
-      'El motivo es obligatorio.',
-    );
+    const errors = Array.from(el.querySelectorAll('.form-field__errors')).map((e) => e.textContent);
+    expect(errors.join(' ')).toContain('Elige el motivo.');
+    expect(errors.join(' ')).toContain('El comentario es obligatorio.');
+  });
+
+  it('does not submit with a comment but no reason', async () => {
+    const { fixture, host, el } = await setup();
+    host.open.set(true);
+    await fixture.whenStable();
+    await type(fixture, el, 'Algo');
+    await submit(fixture, el);
+
+    expect(host.submitted).toEqual([]);
   });
 
   it('rejects more than 140 characters', async () => {
     const { fixture, host, el } = await setup();
     host.open.set(true);
     await fixture.whenStable();
+    await choose(fixture, el, 'Justified');
     await type(fixture, el, 'x'.repeat(141));
     await submit(fixture, el);
 
@@ -86,14 +104,15 @@ describe('ReviewDialog', () => {
     );
   });
 
-  it('emits the trimmed reason', async () => {
+  it('emits the chosen reason and the trimmed comment', async () => {
     const { fixture, host, el } = await setup();
     host.open.set(true);
     await fixture.whenStable();
-    await type(fixture, el, '  Justificada por ruta alterna  ');
+    await choose(fixture, el, 'DataError');
+    await type(fixture, el, '  Capturaron mal los litros  ');
     await submit(fixture, el);
 
-    expect(host.submitted).toEqual([{ note: 'Justificada por ruta alterna' }]);
+    expect(host.submitted).toEqual([{ reason: 'DataError', note: 'Capturaron mal los litros' }]);
   });
 
   it('shows the server field error and the notice', async () => {
@@ -114,6 +133,7 @@ describe('ReviewDialog', () => {
     host.open.set(true);
     host.busy.set(true);
     await fixture.whenStable();
+    await choose(fixture, el, 'Justified');
     await type(fixture, el, 'Motivo');
     await submit(fixture, el);
 

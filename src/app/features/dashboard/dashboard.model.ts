@@ -29,6 +29,13 @@ export interface Dashboard {
   openAlertsCount: number;
   openCriticalAlertsCount: number;
   pendingTicketCount: number;
+  /** Rule D4, computed by the API: liters above the expected, price above the limit, and both added (MXN). */
+  estimatedLossExcessLiters: number;
+  estimatedLossOverprice: number;
+  estimatedLossTotal: number;
+  reviewedAlertsCount: number;
+  /** Reviewed alerts that were a real deviation: the hits of the hypothesis. */
+  confirmedAlertsCount: number;
   daily: DailySpend[];
   vehicleRisk: VehicleRisk[];
 }

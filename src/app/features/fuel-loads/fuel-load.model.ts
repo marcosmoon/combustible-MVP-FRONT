@@ -133,6 +133,15 @@ export interface LoadCheckValue {
 
 export type AlertReviewStatus = 'Open' | 'Reviewed';
 
+/** Why an alert was closed; only a confirmed deviation keeps counting as estimated loss. */
+export type AlertReviewReason = 'ConfirmedDeviation' | 'Justified' | 'DataError';
+
+export const ALERT_REVIEW_REASON_LABELS: Readonly<Record<AlertReviewReason, string>> = {
+  ConfirmedDeviation: 'Desvío confirmado',
+  Justified: 'Justificada',
+  DataError: 'Error de datos',
+};
+
 export const ALERT_REVIEW_STATUS_LABELS: Readonly<Record<AlertReviewStatus, string>> = {
   Open: 'Abierta',
   Reviewed: 'Revisada',
