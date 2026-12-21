@@ -125,4 +125,27 @@ describe('FuelLoadsService', () => {
     expect(request.request.responseType).toBe('blob');
     request.flush(new Blob(['a']));
   });
+
+  it('posts the rows of the import to the batch endpoint', () => {
+    const rows = [
+      {
+        plate: 'ABC-123',
+        station: 'PL/12345/EXP/ES/2015',
+        loadDate: '2026-12-09',
+        loadTime: '14:30',
+        liters: 34.5,
+        pricePerLiter: 25.54,
+        odometer: 45230,
+      },
+    ];
+    let result: unknown;
+
+    service.importLoads(rows).subscribe((r) => (result = r));
+    const request = http.expectOne('/api/fuel-loads/batch');
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ rows });
+    request.flush({ imported: 1, duplicates: 0, errors: [] });
+    expect(result).toEqual({ imported: 1, duplicates: 0, errors: [] });
+  });
 });

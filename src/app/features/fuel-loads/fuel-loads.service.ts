@@ -7,6 +7,8 @@ import {
   CaptureFuelLoadRequest,
   FuelLoad,
   FuelLoadQuery,
+  ImportFuelLoadRow,
+  ImportFuelLoadsResponse,
 } from './fuel-load.model';
 
 const BASE_URL = '/api/fuel-loads';
@@ -60,6 +62,11 @@ export class FuelLoadsService {
   /** Moves a load to another vehicle; returns it with its checks re-evaluated. */
   correctVehicle(id: string, vehicleId: string): Observable<FuelLoad> {
     return this.http.put<FuelLoad>(`${BASE_URL}/${id}/vehicle`, { vehicleId });
+  }
+
+  /** Imports up to 500 loads in one request; the API reports rejected rows and skipped duplicates. */
+  importLoads(rows: ImportFuelLoadRow[]): Observable<ImportFuelLoadsResponse> {
+    return this.http.post<ImportFuelLoadsResponse>(`${BASE_URL}/batch`, { rows });
   }
 
   /** Same body and response as `create`, but nothing is saved. */
