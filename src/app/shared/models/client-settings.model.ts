@@ -23,6 +23,9 @@ export interface ClientSettings {
   amountCapMode: AuthorizationMode;
   gpsMode: AuthorizationMode;
   odometerPhotoMode: AuthorizationMode;
+  allowTollRoads: boolean;
+  fixedPricePerLiter: number | null;
+  deviationMarginPercent: number;
   updatedAt: string | null;
   updatedBy: string | null;
 }

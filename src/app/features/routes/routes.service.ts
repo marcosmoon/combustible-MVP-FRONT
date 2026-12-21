@@ -2,7 +2,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
-import { FleetRoute, RouteQuery, SaveRouteRequest, SetRouteStatusRequest } from './route.model';
+import {
+  FleetRoute,
+  RoutePreview,
+  RoutePreviewRequest,
+  RouteQuery,
+  SaveRouteRequest,
+  SetRouteStatusRequest,
+} from './route.model';
 
 const BASE_URL = '/api/routes';
 
@@ -20,6 +27,10 @@ export class RoutesService {
 
   get(id: string): Observable<FleetRoute> {
     return this.http.get<FleetRoute>(`${BASE_URL}/${id}`);
+  }
+
+  preview(request: RoutePreviewRequest): Observable<RoutePreview> {
+    return this.http.post<RoutePreview>(`${BASE_URL}/preview`, request);
   }
 
   create(request: SaveRouteRequest): Observable<FleetRoute> {

@@ -5,6 +5,7 @@ import { PagedResponse } from '../../shared/models/paged-response';
 import {
   Location,
   LocationQuery,
+  PlaceCandidate,
   SaveLocationRequest,
   SetLocationStatusRequest,
 } from './location.model';
@@ -24,6 +25,16 @@ export class LocationsService {
       params = params.set('activeOnly', true);
     }
     return this.http.get<PagedResponse<Location>>(BASE_URL, { params });
+  }
+
+  states(): Observable<string[]> {
+    return this.http.get<string[]>(`${BASE_URL}/states`);
+  }
+
+  search(query: string): Observable<PlaceCandidate[]> {
+    return this.http.get<PlaceCandidate[]>(`${BASE_URL}/search`, {
+      params: new HttpParams().set('query', query),
+    });
   }
 
   get(id: string): Observable<Location> {

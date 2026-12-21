@@ -1,0 +1,41 @@
+<fieldset class="place-search">
+  <legend>Ubicación en el mapa</legend>
+  <label [for]="inputId()">Buscar dirección</label>
+  <input
+    #searchBox
+    type="search"
+    [id]="inputId()"
+    (keydown.enter)="$event.preventDefault(); search(searchBox.value)"
+  />
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [disabled]="searching()"
+    (click)="search(searchBox.value)"
+  >
+    Buscar
+  </button>
+  @if (searchError(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+  @if (candidates(); as found) {
+    <ul class="place-search__candidates" aria-label="Resultados">
+      @for (candidate of found; track candidate.placeId) {
+        <li>
+          <button type="button" class="btn btn--secondary" (click)="choose(candidate)">
+            {{ candidate.name }} · {{ candidate.address }}
+          </button>
+        </li>
+      } @empty {
+        <li>Sin resultados.</li>
+      }
+    </ul>
+  }
+  <p class="hint">
+    @if (place(); as current) {
+      Coordenadas: {{ current.latitude }}, {{ current.longitude }}
+    } @else {
+      Sin coordenadas: las rutas no se podrán calcular con esta ubicación.
+    }
+  </p>
+</fieldset>

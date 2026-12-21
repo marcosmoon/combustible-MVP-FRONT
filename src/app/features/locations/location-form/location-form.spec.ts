@@ -26,6 +26,7 @@ describe('LocationForm', () => {
       get: vi.fn(() => of(location())),
       create: vi.fn(() => of(location())),
       update: vi.fn(() => of(location())),
+      states: vi.fn(() => of(['Nuevo León', 'Puebla'])),
     };
     TestBed.configureTestingModule({
       imports: [LocationForm],
@@ -93,6 +94,7 @@ describe('LocationForm', () => {
     await fixture.whenStable();
 
     expect((el.querySelector('#loc-name') as HTMLInputElement).value).toBe('Planta Norte');
+    expect((el.querySelector('#loc-state') as HTMLSelectElement).value).toBe('Nuevo León');
     await fill(fixture, el, 'loc-municipality', 'Apodaca');
     submitForm(el);
     await fixture.whenStable();

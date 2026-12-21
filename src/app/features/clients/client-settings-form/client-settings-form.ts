@@ -41,6 +41,9 @@ interface ClientSettingsFormValue {
   amountCapMode: AuthorizationMode;
   gpsMode: AuthorizationMode;
   odometerPhotoMode: AuthorizationMode;
+  allowTollRoads: boolean;
+  fixedPricePerLiter: number | null;
+  deviationMarginPercent: number | null;
 }
 
 interface LastUpdate {
@@ -63,6 +66,9 @@ const EMPTY_VALUE: ClientSettingsFormValue = {
   amountCapMode: 'Blocking',
   gpsMode: 'Informative',
   odometerPhotoMode: 'Informative',
+  allowTollRoads: true,
+  fixedPricePerLiter: null,
+  deviationMarginPercent: null,
 };
 const DEFAULT_ERROR = 'No se pudieron guardar los parámetros. Intenta de nuevo.';
 const LIST_URL = '/clients';
@@ -143,7 +149,10 @@ export class ClientSettingsForm {
       value.identityMode === last.identityMode &&
       value.amountCapMode === last.amountCapMode &&
       value.gpsMode === last.gpsMode &&
-      value.odometerPhotoMode === last.odometerPhotoMode
+      value.odometerPhotoMode === last.odometerPhotoMode &&
+      value.allowTollRoads === last.allowTollRoads &&
+      value.fixedPricePerLiter === last.fixedPricePerLiter &&
+      value.deviationMarginPercent === last.deviationMarginPercent
     );
   });
 
@@ -231,6 +240,19 @@ export class ClientSettingsForm {
     max(path.ticketAmountTolerancePercent, 100, {
       message: 'La tolerancia del monto del ticket debe estar entre 0 y 100.',
     });
+    validate(path.fixedPricePerLiter, ({ value }) => {
+      const price = value();
+      return price !== null && price <= 0
+        ? { kind: 'positive', message: 'El precio fijo del litro debe ser mayor que cero.' }
+        : undefined;
+    });
+    required(path.deviationMarginPercent, { message: 'Captura el margen de desviación.' });
+    min(path.deviationMarginPercent, 0, {
+      message: 'El margen de desviación debe estar entre 0 y 100.',
+    });
+    max(path.deviationMarginPercent, 100, {
+      message: 'El margen de desviación debe estar entre 0 y 100.',
+    });
   });
 
   constructor() {
@@ -280,6 +302,9 @@ export class ClientSettingsForm {
       amountCapMode: settings.amountCapMode,
       gpsMode: settings.gpsMode,
       odometerPhotoMode: settings.odometerPhotoMode,
+      allowTollRoads: settings.allowTollRoads,
+      fixedPricePerLiter: settings.fixedPricePerLiter,
+      deviationMarginPercent: settings.deviationMarginPercent,
     };
     this.value.set({ ...applied });
     this.lastApplied.set(applied);

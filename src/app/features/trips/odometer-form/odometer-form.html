@@ -1,0 +1,36 @@
+<form class="trip-form" aria-label="Odómetro" novalidate (submit)="onSubmit($event)">
+  <h2>Odómetro · {{ trip().driverName }} · {{ trip().routeName }}</h2>
+  <p class="hint">Km previstos: {{ trip().plannedKm | number: '1.0-2' }}</p>
+
+  <app-form-field
+    label="Odómetro de salida"
+    fieldId="odo-start"
+    [field]="form.odometerStart"
+    [serverErrors]="errorsFor('odometerStart')"
+  >
+    <input id="odo-start" type="number" step="1" [formField]="form.odometerStart" />
+  </app-form-field>
+
+  <app-form-field
+    label="Odómetro de regreso"
+    fieldId="odo-end"
+    [field]="form.odometerEnd"
+    [serverErrors]="errorsFor('odometerEnd')"
+  >
+    <input id="odo-end" type="number" step="1" [formField]="form.odometerEnd" />
+  </app-form-field>
+
+  <app-form-field
+    label="Explicación de la desviación"
+    fieldId="odo-explanation"
+    [field]="form.explanation"
+    [serverErrors]="errorsFor('explanation')"
+  >
+    <textarea id="odo-explanation" rows="3" [formField]="form.explanation"></textarea>
+  </app-form-field>
+
+  <div class="trip-form__actions">
+    <button type="submit" class="btn" [disabled]="busy()">Guardar odómetro</button>
+    <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
+  </div>
+</form>

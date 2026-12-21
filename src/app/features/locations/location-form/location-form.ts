@@ -10,12 +10,14 @@ import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import {
   LOCATION_FIELDS,
   Location,
+  PlaceCandidate,
   MAX_LOCATION_ADDRESS_LENGTH,
   MAX_LOCATION_AREA_LENGTH,
   MAX_LOCATION_NAME_LENGTH,
   SaveLocationRequest,
 } from '../location.model';
 import { LocationsService } from '../locations.service';
+import { Place, PlaceSearch } from '../place-search/place-search';
 
 interface LocationFormValue {
   name: string;
@@ -37,13 +39,24 @@ function toFormValue(location: Location): LocationFormValue {
   };
 }
 
+/** Coordinates of the chosen place; kept apart from the typed fields. */
+function toPlace(location: Location | null): Place | null {
+  return location && location.latitude != null && location.longitude != null
+    ? {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        placeId: location.placeId ?? null,
+      }
+    : null;
+}
+
 function orNull(text: string): string | null {
   const trimmed = text.trim();
   return trimmed === '' ? null : trimmed;
 }
 
 @Component({
-  imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
+  imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, PlaceSearch, RouterLink],
   selector: 'app-location-form',
   styleUrl: './location-form.scss',
   templateUrl: './location-form.html',
@@ -81,6 +94,31 @@ export class LocationForm {
     maxLength(path.address, MAX_LOCATION_ADDRESS_LENGTH, { message: 'Máximo 250 caracteres.' });
   });
 
+  private readonly states = rxResource({ stream: () => this.service.states() });
+  /** The saved text stays selectable even when it is not in the catalog. */
+  protected readonly stateOptions = computed(() => {
+    const catalog = this.states.hasValue() ? this.states.value() : [];
+    const current = this.value().state;
+    return current && !catalog.includes(current) ? [current, ...catalog] : catalog;
+  });
+
+  protected readonly place = linkedSignal<Location | null, Place | null>({
+    source: this.existingLocation,
+    computation: toPlace,
+  });
+  protected choose(candidate: PlaceCandidate): void {
+    this.place.set({
+      latitude: candidate.latitude,
+      longitude: candidate.longitude,
+      placeId: candidate.placeId,
+    });
+    this.value.update((current) => ({
+      ...current,
+      name: current.name.trim() || candidate.name,
+      address: candidate.address?.slice(0, MAX_LOCATION_ADDRESS_LENGTH) ?? current.address,
+    }));
+  }
+
   protected errorsFor(field: string): string[] {
     return this.serverErrors()[field] ?? [];
   }
@@ -109,6 +147,7 @@ export class LocationForm {
       state: orNull(value.state),
       municipality: orNull(value.municipality),
       address: orNull(value.address),
+      ...this.place(),
     };
     return this.id !== null ? this.service.update(this.id, body) : this.service.create(body);
   }
