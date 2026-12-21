@@ -11,7 +11,7 @@ import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { ReportPeriod, defaultDays, periodLabel } from '../../report-periods/report-period.model';
 import { ReportPeriodsService } from '../../report-periods/report-periods.service';
-import { SpendGroupBy, SpendReportItem } from '../spend-report.model';
+import { SpendGroupBy, SpendReport, SpendReportItem } from '../spend-report.model';
 import { SpendReportService } from '../spend-report.service';
 
 /** «Reporte de gasto»: spend and liters per vehicle or driver, ranked by open-alert risk. All figures come from the API. */
@@ -49,9 +49,19 @@ export class SpendReportPage {
     },
     stream: ({ params }) => this.service.get(params.days, params.groupBy),
   });
-  protected readonly data = computed(() =>
-    this.report.hasValue() ? this.report.value() : undefined,
-  );
+  /** Keeps the last report of the same company while a new one loads; never shows another company's data. */
+  protected readonly data = linkedSignal<
+    { companyId: string | null; value: SpendReport | undefined },
+    SpendReport | undefined
+  >({
+    source: () => ({
+      companyId: this.selectedCompany.companyId(),
+      value: this.report.hasValue() ? this.report.value() : undefined,
+    }),
+    computation: (current, previous) =>
+      current.value ??
+      (previous?.source.companyId === current.companyId ? previous?.value : undefined),
+  });
   protected readonly periodsFailed = computed(() => this.periodsResource.error() !== undefined);
   protected readonly failed = computed(
     () => this.periodsFailed() || this.report.error() !== undefined,
