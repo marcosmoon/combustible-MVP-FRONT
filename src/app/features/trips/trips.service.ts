@@ -9,6 +9,7 @@ import {
   SetOdometerRequest,
   Trip,
   TripQuery,
+  Week,
 } from './trip.model';
 
 const BASE_URL = '/api/assignments';
@@ -34,6 +35,14 @@ export class TripsService {
 
   update(id: string, request: SaveTripRequest): Observable<Trip> {
     return this.http.put<Trip>(`${BASE_URL}/${id}`, request);
+  }
+
+  week(date: string): Observable<Week> {
+    return this.http.get<Week>(`${BASE_URL}/week`, { params: { date } });
+  }
+
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE_URL}/${id}`);
   }
 
   import(rows: ImportTripRow[]): Observable<ImportTripsResult> {
