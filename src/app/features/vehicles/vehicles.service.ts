@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
 import {
   CreateVehicleRequest,
+  ImportVehicleRow,
+  ImportVehiclesResult,
   SetVehicleStatusRequest,
   UpdateVehicleRequest,
   Vehicle,
@@ -33,6 +35,11 @@ export class VehiclesService {
 
   get(id: string): Observable<Vehicle> {
     return this.http.get<Vehicle>(`${BASE_URL}/${id}`);
+  }
+
+  /** `apply: false` validates the whole file and answers what would happen without saving. */
+  import(rows: ImportVehicleRow[], apply: boolean): Observable<ImportVehiclesResult> {
+    return this.http.post<ImportVehiclesResult>(`${BASE_URL}/batch`, { rows, apply });
   }
 
   create(request: CreateVehicleRequest): Observable<Vehicle> {
