@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ReportPeriodsService } from '../../report-periods/report-periods.service';
 import { periodsOf } from '../../report-periods/report-periods.testing';
 import { SpendGroupBy, SpendReport, SpendReportItem } from '../spend-report.model';
@@ -84,6 +85,58 @@ describe('SpendReportPage', () => {
     expect(service.get).toHaveBeenLastCalledWith(30, 'driver');
     expect(el.querySelector('thead')?.textContent).toContain('Conductor');
     expect(el.querySelector('tbody')?.textContent).toContain('Ana Pérez');
+  });
+
+  it('keeps the previous report visible while the new grouping loads, then replaces it', async () => {
+    const next = new Subject<SpendReport>();
+    const { fixture, el } = setup((_, groupBy) =>
+      groupBy === 'driver' ? next : of(report([item({ name: 'ABC-123' })])),
+    );
+    await fixture.whenStable();
+
+    const select = el.querySelector<HTMLSelectElement>('#spend-group')!;
+    select.value = 'driver';
+    select.dispatchEvent(new Event('change'));
+    // The pending request keeps the fixture unstable, so flush effects manually.
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+
+    expect(el.querySelector('tbody')?.textContent).toContain('ABC-123');
+    expect(el.querySelector('.kpis')).not.toBeNull();
+    expect(el.querySelector(':scope > .loading')).toBeNull();
+    expect(el.querySelector('[aria-busy="true"]')).not.toBeNull();
+
+    next.next(report([item({ name: 'Ana Pérez' })], 'driver'));
+    next.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('tbody')?.textContent).toContain('Ana Pérez');
+    expect(el.querySelector('tbody')?.textContent).not.toContain('ABC-123');
+    expect(el.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('does not keep the report of another company while the new company loads', async () => {
+    const next = new Subject<SpendReport>();
+    let calls = 0;
+    const { fixture, el } = setup(() =>
+      calls++ === 0 ? of(report([item({ name: 'ABC-123' })])) : next,
+    );
+    await fixture.whenStable();
+    expect(el.querySelector('tbody')?.textContent).toContain('ABC-123');
+
+    TestBed.inject(SelectedCompanyService).select('company-2', 'Otra empresa');
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+
+    expect(el.textContent).not.toContain('ABC-123');
+    expect(el.querySelector(':scope > .loading')).not.toBeNull();
+
+    next.next(report([item({ name: 'ZZZ-999' })]));
+    next.complete();
+    await fixture.whenStable();
+    expect(el.querySelector('tbody')?.textContent).toContain('ZZZ-999');
   });
 
   it('exports with the current period and grouping', async () => {
