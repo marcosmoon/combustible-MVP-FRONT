@@ -65,4 +65,13 @@ describe('AlertsService', () => {
     expect(request.request.body).toBeNull();
     request.flush({});
   });
+
+  it('exports with the filters and without paging, as a file', () => {
+    service.export({ status: 'Open', severity: 'Critical', page: 3, pageSize: 20 }).subscribe();
+    const request = http.expectOne('/api/alerts/export?status=Open&severity=Critical');
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['a']));
+  });
 });

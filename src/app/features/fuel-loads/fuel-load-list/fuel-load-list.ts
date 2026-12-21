@@ -1,4 +1,5 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
@@ -10,6 +11,7 @@ import {
   TableActionEvent,
   TableColumn,
 } from '../../../shared/ui/data-table/data-table.model';
+import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
@@ -28,7 +30,15 @@ const PAGE_SIZE = 20;
 const VEHICLE_OPTIONS_LIMIT = 100;
 
 @Component({
-  imports: [ApiErrorNotice, AttachTicket, DataTable, PageHeader, Pagination, RouterLink],
+  imports: [
+    ExportButton,
+    ApiErrorNotice,
+    AttachTicket,
+    DataTable,
+    PageHeader,
+    Pagination,
+    RouterLink,
+  ],
   selector: 'app-fuel-load-list',
   styleUrl: './fuel-load-list.scss',
   templateUrl: './fuel-load-list.html',
@@ -66,6 +76,8 @@ export class FuelLoadList {
     page: this.page(),
     pageSize: PAGE_SIZE,
   }));
+
+  protected readonly exportLoads = (): Observable<Blob> => this.service.export(this.query());
 
   protected readonly loads = rxResource({
     params: () => ({ query: this.query(), companyId: this.selectedCompany.companyId() }),

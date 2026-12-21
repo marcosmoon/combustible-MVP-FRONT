@@ -33,6 +33,13 @@ export class VehiclesService {
     });
   }
 
+  exportPerformance(days: number): Observable<Blob> {
+    return this.http.get(`${BASE_URL}/performance/export`, {
+      params: new HttpParams().set('days', days),
+      responseType: 'blob',
+    });
+  }
+
   get(id: string): Observable<Vehicle> {
     return this.http.get<Vehicle>(`${BASE_URL}/${id}`);
   }

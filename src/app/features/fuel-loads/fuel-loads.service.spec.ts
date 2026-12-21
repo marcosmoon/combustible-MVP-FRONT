@@ -117,4 +117,12 @@ describe('FuelLoadsService', () => {
     expect(request.request.body).toEqual({ ticketUuid: 'u', ticketAmount: 10.5 });
     request.flush({});
   });
+
+  it('exports with the filters and without paging, as a file', () => {
+    service.export({ vehicleId: 'v1', onlyAlerts: true, page: 2, pageSize: 20 }).subscribe();
+    const request = http.expectOne('/api/fuel-loads/export?vehicleId=v1&onlyAlerts=true');
+
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['a']));
+  });
 });

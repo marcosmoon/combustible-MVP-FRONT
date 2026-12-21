@@ -1,9 +1,11 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { riskLabel, riskTone } from '../../../shared/models/risk-score';
+import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { DeviationBar } from '../deviation-bar/deviation-bar';
@@ -17,7 +19,7 @@ import { VehiclesService } from '../vehicles.service';
  * holds a bar; the shared table only formats plain values.
  */
 @Component({
-  imports: [ApiErrorNotice, DecimalPipe, DeviationBar, PageHeader, StatusBadge],
+  imports: [ExportButton, ApiErrorNotice, DecimalPipe, DeviationBar, PageHeader, StatusBadge],
   selector: 'app-vehicle-performance',
   styleUrl: './vehicle-performance.scss',
   templateUrl: './vehicle-performance.html',
@@ -40,6 +42,9 @@ export class VehiclePerformancePage {
     source: this.periods,
     computation: (periods) => defaultDays(periods),
   });
+
+  protected readonly exportPerformance = (): Observable<Blob> =>
+    this.service.exportPerformance(this.days() ?? 0);
 
   protected readonly performance = rxResource({
     params: () => {

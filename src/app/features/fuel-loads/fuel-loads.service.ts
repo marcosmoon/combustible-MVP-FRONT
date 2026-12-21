@@ -29,6 +29,21 @@ export class FuelLoadsService {
     return this.http.get<PagedResponse<FuelLoad>>(BASE_URL, { params });
   }
 
+  /** The CSV of the same list, with the filters of the screen and without paging. */
+  export(query: FuelLoadQuery): Observable<Blob> {
+    let params = new HttpParams();
+    if (query.vehicleId) {
+      params = params.set('vehicleId', query.vehicleId);
+    }
+    if (query.onlyAlerts) {
+      params = params.set('onlyAlerts', true);
+    }
+    if (query.authorization) {
+      params = params.set('authorization', query.authorization);
+    }
+    return this.http.get(`${BASE_URL}/export`, { params, responseType: 'blob' });
+  }
+
   get(id: string): Observable<FuelLoad> {
     return this.http.get<FuelLoad>(`${BASE_URL}/${id}`);
   }

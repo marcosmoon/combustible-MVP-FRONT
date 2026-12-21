@@ -1,4 +1,5 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
@@ -10,6 +11,7 @@ import {
   TableActionEvent,
   TableColumn,
 } from '../../../shared/ui/data-table/data-table.model';
+import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { StatusBadgeTone } from '../../../shared/ui/status-badge/status-badge';
@@ -44,7 +46,7 @@ function asSeverity(value: string): LoadCheckSeverity | '' {
 }
 
 @Component({
-  imports: [AlertReview, ApiErrorNotice, DataTable, PageHeader, Pagination],
+  imports: [ExportButton, AlertReview, ApiErrorNotice, DataTable, PageHeader, Pagination],
   selector: 'app-alert-list',
   styleUrl: './alert-list.scss',
   templateUrl: './alert-list.html',
@@ -100,6 +102,8 @@ export class AlertList {
     page: this.page(),
     pageSize: PAGE_SIZE,
   }));
+
+  protected readonly exportAlerts = (): Observable<Blob> => this.service.export(this.query());
 
   protected readonly alerts = rxResource({
     params: () => ({ query: this.query(), companyId: this.selectedCompany.companyId() }),
