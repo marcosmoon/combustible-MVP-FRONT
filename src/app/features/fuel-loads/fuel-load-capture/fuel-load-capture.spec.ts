@@ -306,6 +306,67 @@ describe('FuelLoadCapture', () => {
     expect(el.textContent).toContain('app del conductor');
   });
 
+  it('groups the form in four numbered steps in order', async () => {
+    const { fixture, el } = setup();
+    await pickStation(fixture, el);
+
+    const headings = Array.from(el.querySelectorAll('form.fuel-load-form section.step h2')).map(
+      (h) => h.textContent?.trim(),
+    );
+    expect(headings).toEqual([
+      '1. Quién y dónde',
+      '2. Cuánto',
+      '3. Comprobante (opcional)',
+      '4. Validación previa',
+    ]);
+    el.querySelectorAll('form.fuel-load-form section.step').forEach((section) => {
+      const labelledBy = section.getAttribute('aria-labelledby') ?? '';
+      expect(section.querySelector(`h2#${labelledBy}`)).not.toBeNull();
+    });
+  });
+
+  it('keeps the test validations collapsed by default but checked', async () => {
+    const { fixture, el } = setup();
+    await pickStation(fixture, el);
+
+    const details = el.querySelector('form.fuel-load-form details');
+    expect(details).not.toBeNull();
+    expect(details?.hasAttribute('open')).toBe(false);
+    expect(details?.querySelector('summary')?.textContent?.trim()).toBe(
+      'Validación previa (casillas de prueba)',
+    );
+    const boxes = Array.from(
+      details?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? [],
+    );
+    expect(boxes).toHaveLength(3);
+    expect(boxes.every((box) => box.checked)).toBe(true);
+  });
+
+  it('changes the station from inside the form and returns to the picker', async () => {
+    const { fixture, el } = setup();
+    await pickStation(fixture, el);
+
+    const change = Array.from(el.querySelectorAll('form.fuel-load-form button')).find(
+      (b) => b.textContent?.trim() === 'Cambiar estación',
+    ) as HTMLButtonElement;
+    expect(change.type).toBe('button');
+    expect(el.querySelector('form.fuel-load-form')?.textContent).toContain('cre-1 · Zona Centro');
+    change.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('form.fuel-load-form')).toBeNull();
+    expect(el.querySelector('app-station-picker')).not.toBeNull();
+  });
+
+  it('shows the live result panel next to the form', async () => {
+    const { fixture, el } = setup();
+    await pickStation(fixture, el);
+
+    const layout = el.querySelector('.capture-layout');
+    expect(layout?.querySelector('form.fuel-load-form')).not.toBeNull();
+    expect(layout?.querySelector('aside.preview')).not.toBeNull();
+  });
+
   it('requires vehicle, quantity, price and odometer before sending', async () => {
     const { fixture, el, create } = setup();
     await pickStation(fixture, el);
