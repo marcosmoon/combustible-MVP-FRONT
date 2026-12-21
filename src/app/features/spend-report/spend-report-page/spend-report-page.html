@@ -1,0 +1,72 @@
+<app-page-header title="Reporte de gasto">
+  @if (days() !== null) {
+    <app-export-button actions [source]="exportReport" fileName="gasto.csv" />
+  }
+</app-page-header>
+
+<div class="filters">
+  <div class="filter">
+    <label for="spend-days">Periodo</label>
+    <select
+      #daysSelect
+      id="spend-days"
+      [disabled]="periodsFailed() || periods().length === 0"
+      [value]="days()"
+      (change)="onDaysChange(daysSelect.value)"
+    >
+      @for (option of periods(); track option.id) {
+        <option [value]="option.days" [selected]="option.days === days()">
+          {{ periodLabel(option.days) }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="filter">
+    <label for="spend-group">Agrupar por</label>
+    <select
+      #groupSelect
+      id="spend-group"
+      [value]="groupBy()"
+      (change)="onGroupByChange(groupSelect.value)"
+    >
+      <option value="vehicle" [selected]="groupBy() === 'vehicle'">Vehículo</option>
+      <option value="driver" [selected]="groupBy() === 'driver'">Conductor</option>
+    </select>
+  </div>
+</div>
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else if (data(); as spend) {
+  <div [attr.aria-busy]="report.isLoading() ? 'true' : null">
+    <dl class="kpis" aria-label="Totales del periodo">
+      <div class="kpi">
+        <dt>Gasto</dt>
+        <dd>{{ spend.totals.amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
+      </div>
+      <div class="kpi">
+        <dt>Litros</dt>
+        <dd>{{ spend.totals.liters | number: '1.2-2' }} L</dd>
+      </div>
+      <div class="kpi">
+        <dt>Cargas</dt>
+        <dd>{{ spend.totals.loadsCount | number: '1.0-0' }}</dd>
+      </div>
+    </dl>
+    <p class="hint">
+      Solo cargas autorizadas. El score suma las alertas abiertas de las cargas del periodo; las
+      cargas sin {{ groupBy() === 'driver' ? 'conductor' : 'vehículo' }} aparecen como «Sin
+      asignar».
+    </p>
+    <app-data-table
+      [caption]="groupBy() === 'driver' ? 'Gasto por conductor' : 'Gasto por vehículo'"
+      [columns]="columns()"
+      [rows]="spend.items"
+      [loading]="report.isLoading()"
+      [trackBy]="trackById"
+      emptyText="No hay cargas autorizadas en el periodo."
+    />
+  </div>
+} @else {
+  <p class="loading" role="status">Cargando…</p>
+}
