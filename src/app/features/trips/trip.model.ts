@@ -50,3 +50,19 @@ export interface TripOption {
   id: string;
   name: string;
 }
+
+/** A line of the import file: driver, vehicle and route by name or plate, as the CSV has them. */
+export interface ImportTripRow {
+  date: string | null;
+  driver: string;
+  plate: string;
+  route: string;
+}
+
+export interface ImportTripsResult {
+  imported: number;
+  created: number;
+  updated: number;
+  /** `row` is the 1-based position among the rows sent. */
+  errors: { row: number; message: string }[];
+}

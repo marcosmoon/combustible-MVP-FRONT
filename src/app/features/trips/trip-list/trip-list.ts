@@ -18,6 +18,7 @@ import { RoutesService } from '../../routes/routes.service';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { OdometerForm } from '../odometer-form/odometer-form';
 import { TripForm } from '../trip-form/trip-form';
+import { TripImport } from '../trip-import/trip-import';
 import {
   SaveTripRequest,
   SetOdometerRequest,
@@ -28,7 +29,8 @@ import {
 } from '../trip.model';
 import { TripsService } from '../trips.service';
 
-type Editor = { kind: 'trip'; trip: Trip | null } | { kind: 'odometer'; trip: Trip };
+type Editor =
+  { kind: 'trip'; trip: Trip | null } | { kind: 'odometer'; trip: Trip } | { kind: 'import' };
 
 const PAGE_SIZE = 20;
 const OPTIONS_SIZE = 100;
@@ -44,7 +46,7 @@ const FIELDS = [
 ];
 
 @Component({
-  imports: [ApiErrorNotice, DataTable, OdometerForm, PageHeader, Pagination, TripForm],
+  imports: [ApiErrorNotice, DataTable, OdometerForm, PageHeader, Pagination, TripForm, TripImport],
   selector: 'app-trip-list',
   styleUrl: './trip-list.scss',
   templateUrl: './trip-list.html',
@@ -179,6 +181,10 @@ export class TripList {
     this.editor.set(editor);
   }
 
+  protected refresh(): void {
+    this.trips.reload();
+  }
+
   protected onAction(event: TableActionEvent<Trip>): void {
     this.open({ kind: event.actionId === 'odometer' ? 'odometer' : 'trip', trip: event.row });
   }
@@ -186,7 +192,9 @@ export class TripList {
   protected saveTrip(request: SaveTripRequest): void {
     const editor = this.editor();
     this.save(
-      editor?.trip ? this.service.update(editor.trip.id, request) : this.service.create(request),
+      editor?.kind === 'trip' && editor.trip
+        ? this.service.update(editor.trip.id, request)
+        : this.service.create(request),
     );
   }
 

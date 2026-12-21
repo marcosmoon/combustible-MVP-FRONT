@@ -1,4 +1,7 @@
 <app-page-header title="Rutas realizadas">
+  <button actions type="button" class="btn btn--secondary" (click)="open({ kind: 'import' })">
+    Importar CSV
+  </button>
   <button actions type="button" class="btn" (click)="open({ kind: 'trip', trip: null })">
     Nuevo viaje
   </button>
@@ -29,7 +32,9 @@
 }
 
 @if (editor(); as current) {
-  @if (current.kind === 'odometer') {
+  @if (current.kind === 'import') {
+    <app-trip-import (imported)="refresh()" (closed)="open(null)" />
+  } @else if (current.kind === 'odometer') {
     <app-odometer-form
       [trip]="current.trip"
       [busy]="saving()"

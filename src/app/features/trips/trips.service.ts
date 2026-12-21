@@ -2,7 +2,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
-import { SaveTripRequest, SetOdometerRequest, Trip, TripQuery } from './trip.model';
+import {
+  ImportTripRow,
+  ImportTripsResult,
+  SaveTripRequest,
+  SetOdometerRequest,
+  Trip,
+  TripQuery,
+} from './trip.model';
 
 const BASE_URL = '/api/assignments';
 
@@ -27,6 +34,10 @@ export class TripsService {
 
   update(id: string, request: SaveTripRequest): Observable<Trip> {
     return this.http.put<Trip>(`${BASE_URL}/${id}`, request);
+  }
+
+  import(rows: ImportTripRow[]): Observable<ImportTripsResult> {
+    return this.http.post<ImportTripsResult>(`${BASE_URL}/batch`, { rows });
   }
 
   setOdometer(id: string, request: SetOdometerRequest): Observable<Trip> {
