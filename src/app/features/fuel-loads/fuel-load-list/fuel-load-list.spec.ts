@@ -7,6 +7,7 @@ import { Vehicle } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { AttachTicketRequest, FuelLoad, FuelLoadQuery } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
+import { FUEL_LOADS_CSV_HEADER } from '../fuel-loads-csv';
 import { FuelLoadList } from './fuel-load-list';
 
 function badgeTexts(el: HTMLElement): (string | undefined)[] {
@@ -70,6 +71,7 @@ describe('FuelLoadList', () => {
     const service = {
       list: vi.fn(list),
       attachTicket: vi.fn((_id: string, _request: AttachTicketRequest) => of(load())),
+      importLoads: vi.fn(() => of({ imported: 1, duplicates: 0, errors: [] })),
     };
     TestBed.configureTestingModule({
       imports: [FuelLoadList],
@@ -364,6 +366,51 @@ describe('FuelLoadList', () => {
     });
     expect(service.list).toHaveBeenCalledTimes(2);
     expect(el.querySelector('dialog')?.open).toBe(false);
+    el.remove();
+  });
+
+  it('opens the import dialog from the header and refreshes the list after importing', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+    const { fixture, el, service } = setup(() => of(page([load()])));
+    document.body.appendChild(el);
+    await fixture.whenStable();
+
+    const button = Array.from(el.querySelectorAll<HTMLButtonElement>('.page-header button')).find(
+      (b) => b.textContent?.trim() === 'Importar cargas',
+    );
+    expect(button).toBeDefined();
+    button!.click();
+    await fixture.whenStable();
+    const dialog = el.querySelector<HTMLDialogElement>('app-fuel-load-import dialog')!;
+    expect(dialog.open).toBe(true);
+
+    const file = el.querySelector<HTMLInputElement>('#fuel-load-import-file')!;
+    Object.defineProperty(file, 'files', {
+      configurable: true,
+      value: {
+        item: () =>
+          new File(
+            [`${FUEL_LOADS_CSV_HEADER}\n2026-12-09,14:30,ABC-123,,Norte,34.5,,25.54,45230,,,`],
+            'cargas.csv',
+          ),
+      },
+    });
+    file.dispatchEvent(new Event('change'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(service.importLoads).toHaveBeenCalledTimes(1);
+    expect(service.list).toHaveBeenCalledTimes(2);
+
+    el.querySelector<HTMLButtonElement>('.fuel-load-import__actions button')!.click();
+    await fixture.whenStable();
+    expect(dialog.open).toBe(false);
     el.remove();
   });
 });

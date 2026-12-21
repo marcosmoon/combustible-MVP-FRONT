@@ -25,6 +25,40 @@ export interface AttachTicketRequest {
   ticketAmount?: number;
 }
 
+/**
+ * A line of the batch import. Exactly one of `plate`/`card` and one of `liters`/`amount` must be
+ * set; the API checks it (and `station` may be a CRE permit or a name). Empty cells are omitted.
+ */
+export interface ImportFuelLoadRow {
+  plate?: string;
+  card?: string;
+  station: string;
+  /** `YYYY-MM-DD`, Mexico local date. */
+  loadDate: string;
+  /** `HH:mm`, Mexico local time. */
+  loadTime: string;
+  liters?: number;
+  amount?: number;
+  pricePerLiter: number;
+  odometer: number;
+  routeKm?: number;
+  ticketUuid?: string;
+  ticketAmount?: number;
+}
+
+export interface ImportFuelLoadError {
+  /** 1-based position among the rows sent. */
+  row: number;
+  message: string;
+}
+
+export interface ImportFuelLoadsResponse {
+  imported: number;
+  /** Loads that already existed; they are skipped, not an error. */
+  duplicates: number;
+  errors: ImportFuelLoadError[];
+}
+
 export type FuelLoadLink = 'Complete' | 'WithoutDriver' | 'WithoutVehicle';
 
 /** Badge text per link state; a complete load has no badge. */

@@ -15,6 +15,7 @@ import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
+import { FuelLoadImport } from '../fuel-load-import/fuel-load-import';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import {
   FUEL_LOAD_AUTHORIZATION_LABELS,
@@ -35,6 +36,7 @@ const VEHICLE_OPTIONS_LIMIT = 100;
     ApiErrorNotice,
     AttachTicket,
     DataTable,
+    FuelLoadImport,
     PageHeader,
     Pagination,
     RouterLink,
@@ -178,6 +180,7 @@ export class FuelLoadList {
   protected readonly trackById = (load: FuelLoad): string => load.id;
 
   protected readonly ticketTarget = signal<FuelLoad | null>(null);
+  protected readonly importing = signal(false);
 
   protected onAction(event: TableActionEvent<FuelLoad>): void {
     if (event.actionId === 'attach-ticket') {

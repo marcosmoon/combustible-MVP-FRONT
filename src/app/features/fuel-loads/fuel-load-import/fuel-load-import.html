@@ -1,0 +1,80 @@
+<dialog
+  #dialog
+  class="fuel-load-import"
+  aria-labelledby="fuel-load-import-title"
+  aria-describedby="fuel-load-import-help"
+  (cancel)="onCancel($event)"
+>
+  <h2 id="fuel-load-import-title" class="fuel-load-import__title">Importar cargas</h2>
+  <div id="fuel-load-import-help" class="fuel-load-import__help">
+    <p class="hint">
+      CSV con el encabezado <code>{{ header }}</code>. Cada fila lleva placa o tarjeta, y litros o
+      importe, no ambos. La estación es el permiso CRE o el nombre. Máximo {{ maxRows }} filas por
+      archivo. Las filas con error no impiden importar las demás, y las cargas que ya existían se
+      omiten.
+    </p>
+    <button type="button" class="btn btn--secondary" (click)="downloadTemplate()">
+      Descargar plantilla
+    </button>
+  </div>
+
+  <div class="fuel-load-import__file">
+    <label for="fuel-load-import-file">Archivo CSV</label>
+    <input
+      id="fuel-load-import-file"
+      type="file"
+      accept=".csv,text/csv"
+      [disabled]="busy()"
+      (change)="onFile($event)"
+    />
+  </div>
+
+  @if (problem(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+
+  @let errors = formatErrors();
+  @if (errors.length > 0) {
+    <div class="fuel-load-import__result" role="alert">
+      <p>
+        El archivo tiene {{ errors.length }}
+        {{ errors.length === 1 ? 'línea con error' : 'líneas con error' }}. Corrígelo y vuelve a
+        elegirlo; no se envió nada.
+      </p>
+      <ul>
+        @for (error of errors; track error.line) {
+          <li>Línea {{ error.line }}: {{ error.message }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (busy()) {
+    <p class="loading" role="status">
+      Importando… puede tardar hasta un minuto con archivos grandes
+    </p>
+  }
+
+  @if (summary(); as result) {
+    <div role="status" class="fuel-load-import__result">
+      <p>
+        <strong>{{ result.imported }}</strong> importadas,
+        <strong>{{ result.duplicates }}</strong> duplicadas (ya existían),
+        <strong>{{ result.errors.length }}</strong> con error
+      </p>
+      @if (result.errors.length > 0) {
+        <ul>
+          @for (error of result.errors; track error.line) {
+            <li>Línea {{ error.line }}: {{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <div class="fuel-load-import__actions">
+    <button type="button" class="btn btn--secondary" [disabled]="busy()" (click)="close()">
+      Cerrar
+    </button>
+  </div>
+</dialog>

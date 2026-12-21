@@ -1,4 +1,7 @@
 <app-page-header [title]="title()">
+  <button actions type="button" class="btn btn--secondary" (click)="importing.set(true)">
+    Importar cargas
+  </button>
   <app-export-button actions [source]="exportLoads" fileName="cargas.csv" />
   <a actions class="btn" routerLink="/fuel-loads/new">Capturar carga</a>
 </app-page-header>
@@ -69,4 +72,10 @@
   [load]="ticketTarget()"
   (attached)="onTicketAttached()"
   (cancelled)="ticketTarget.set(null)"
+/>
+
+<app-fuel-load-import
+  [open]="importing()"
+  (imported)="loads.reload()"
+  (closed)="importing.set(false)"
 />
