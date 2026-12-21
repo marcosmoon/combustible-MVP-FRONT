@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   FormField,
@@ -18,6 +18,7 @@ import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { FuelStation } from '../../stations-and-prices/stations/station.model';
+import { TripsService } from '../../trips/trips.service';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { CaptureFuelLoadRequest, FuelLoad } from '../fuel-load.model';
@@ -131,6 +132,7 @@ function emptyValue(): FuelLoadFormValue {
 export class FuelLoadCapture {
   private readonly service = inject(FuelLoadsService);
   private readonly vehiclesService = inject(VehiclesService);
+  private readonly tripsService = inject(TripsService);
   private readonly selectedCompany = inject(SelectedCompanyService);
 
   protected readonly today = mexicoParts().date;
@@ -235,6 +237,27 @@ export class FuelLoadCapture {
   );
   protected readonly vehiclesFailed = computed(() => this.vehicles.error() !== undefined);
 
+  /** Planned km of the route assigned to the chosen vehicle that day; it pre-fills the day's route km. */
+  private readonly assignedRoute = rxResource({
+    params: () => {
+      const { captureBy, vehicleId, loadDate } = this.value();
+      return captureBy === 'vehicle' && vehicleId !== '' && loadDate !== ''
+        ? { companyId: this.selectedCompany.companyId(), vehicleId, loadDate }
+        : undefined;
+    },
+    stream: ({ params }) =>
+      this.tripsService.list({
+        vehicleId: params.vehicleId,
+        from: params.loadDate,
+        to: params.loadDate,
+        page: 1,
+        pageSize: 1,
+      }),
+  });
+  protected readonly assignedKm = computed<number | null>(() =>
+    this.assignedRoute.hasValue() ? (this.assignedRoute.value().items[0]?.plannedKm ?? null) : null,
+  );
+
   /** The request the form would send, or undefined while the form is not valid enough. */
   private readonly previewRequest = computed<CaptureFuelLoadRequest | undefined>(() =>
     this.form().valid() && this.pickedStation() !== null ? this.buildRequest() : undefined,
@@ -263,6 +286,15 @@ export class FuelLoadCapture {
     return toSaveError(http, SERVER_FIELDS, PREVIEW_ERROR);
   });
   protected readonly previewMessage = computed(() => this.previewFailure()?.message ?? null);
+
+  private readonly prefillRouteKm = effect(() => {
+    const km = this.assignedKm();
+    untracked(() => {
+      if (!this.form.routeKm().dirty()) {
+        this.value.update((value) => ({ ...value, routeKm: km }));
+      }
+    });
+  });
 
   protected onPickStation(station: FuelStation): void {
     this.pickedStation.set(station);

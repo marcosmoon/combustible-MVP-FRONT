@@ -2,6 +2,8 @@ import { registerLocaleData } from '@angular/common';
 import localeEsMx from '@angular/common/locales/es-MX';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { Trip } from '../../trips/trip.model';
+import { TripsService } from '../../trips/trips.service';
 import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { FuelStation, StationQuery } from '../../stations-and-prices/stations/station.model';
@@ -76,15 +78,27 @@ describe('FuelLoadCapture', () => {
     overrides: {
       create?: (request: CaptureFuelLoadRequest) => Observable<FuelLoad>;
       preview?: (request: CaptureFuelLoadRequest) => Observable<FuelLoad>;
+      plannedKm?: number | null;
     } = {},
   ) {
     const create = vi.fn(overrides.create ?? ((_request: CaptureFuelLoadRequest) => of(load)));
     const attachTicket = vi.fn(() => of({ ...load, hasTicket: true, ticketUuid: 'u' }));
     const preview = vi.fn(overrides.preview ?? ((_request: CaptureFuelLoadRequest) => of(load)));
+    const trips = {
+      list: vi.fn(() =>
+        of({
+          items: overrides.plannedKm == null ? [] : [{ plannedKm: overrides.plannedKm } as Trip],
+          page: 1,
+          pageSize: 1,
+          total: overrides.plannedKm == null ? 0 : 1,
+        }),
+      ),
+    };
     TestBed.configureTestingModule({
       imports: [FuelLoadCapture],
       providers: [
         provideRouter([]),
+        { provide: TripsService, useValue: trips },
         { provide: FuelLoadsService, useValue: { create, preview, attachTicket } },
         {
           provide: VehiclesService,
@@ -101,7 +115,14 @@ describe('FuelLoadCapture', () => {
       ],
     });
     const fixture = TestBed.createComponent(FuelLoadCapture);
-    return { fixture, el: fixture.nativeElement as HTMLElement, create, preview, attachTicket };
+    return {
+      fixture,
+      el: fixture.nativeElement as HTMLElement,
+      create,
+      preview,
+      attachTicket,
+      trips,
+    };
   }
 
   type Fixture = { whenStable(): Promise<void> };
@@ -149,6 +170,34 @@ describe('FuelLoadCapture', () => {
       new Event('submit', { cancelable: true }),
     );
   }
+
+  it('pre-fills the route km with the route assigned to the vehicle that day', async () => {
+    const { fixture, el, trips } = setup({ plannedKm: 410 });
+    await pickStation(fixture, el);
+    await fill(fixture, el, '#fl-vehicle', 'v1');
+
+    expect(trips.list).toHaveBeenCalledWith(expect.objectContaining({ vehicleId: 'v1' }));
+    expect((el.querySelector('#fl-route-km') as HTMLInputElement).value).toBe('410');
+    expect(el.textContent).toContain('Precargado de la ruta asignada');
+  });
+
+  it('keeps the route km the dispatcher typed', async () => {
+    const { fixture, el } = setup({ plannedKm: 410 });
+    await pickStation(fixture, el);
+    await fill(fixture, el, '#fl-route-km', '140');
+    await fill(fixture, el, '#fl-vehicle', 'v1');
+
+    expect((el.querySelector('#fl-route-km') as HTMLInputElement).value).toBe('140');
+  });
+
+  it('leaves the route km empty when the vehicle has no assignment', async () => {
+    const { fixture, el } = setup();
+    await pickStation(fixture, el);
+    await fill(fixture, el, '#fl-vehicle', 'v1');
+
+    expect((el.querySelector('#fl-route-km') as HTMLInputElement).value).toBe('');
+    expect(el.textContent).not.toContain('Precargado');
+  });
 
   it('captures by vehicle with liters and sends the full body', async () => {
     const { fixture, el, create } = setup();

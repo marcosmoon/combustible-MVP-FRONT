@@ -161,6 +161,9 @@
           [serverErrors]="errorsFor('routeKm')"
         >
           <input id="fl-route-km" type="number" step="0.01" [formField]="form.routeKm" />
+          @if (assignedKm() !== null) {
+            <p class="hint">Precargado de la ruta asignada a este vehículo ese día.</p>
+          }
         </app-form-field>
 
         <app-form-field
