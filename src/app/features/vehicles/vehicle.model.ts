@@ -73,3 +73,24 @@ export interface VehiclePerformance {
   toleranceMarkPercent: number;
   items: VehiclePerformanceItem[];
 }
+
+/** A line of the import file: the model is found in the catalog by brand, model and year. */
+export interface ImportVehicleRow {
+  plate: string;
+  brand: string;
+  model: string;
+  year: number | null;
+  fuelType: string | null;
+  tankLiters: number | null;
+  kmPerLiter: number | null;
+  kmPerDay: number | null;
+}
+
+export interface ImportVehiclesResult {
+  /** `false` for the preview: nothing was saved. */
+  applied: boolean;
+  created: number;
+  updated: number;
+  /** `row` is the 1-based position among the rows sent. */
+  errors: { row: number; message: string }[];
+}

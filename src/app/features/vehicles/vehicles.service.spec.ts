@@ -68,4 +68,25 @@ describe('VehiclesService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
+
+  it('posts the rows of the file to the batch endpoint with the apply flag', () => {
+    const rows = [
+      {
+        plate: 'ABC-123',
+        brand: 'Nissan',
+        model: 'Versa',
+        year: 2024,
+        fuelType: null,
+        tankLiters: null,
+        kmPerLiter: null,
+        kmPerDay: null,
+      },
+    ];
+    service.import(rows, false).subscribe();
+    const request = http.expectOne('/api/vehicles/batch');
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ rows, apply: false });
+    request.flush({ applied: false, created: 1, updated: 0, errors: [] });
+  });
 });

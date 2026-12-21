@@ -1,6 +1,13 @@
 <app-page-header [title]="title()">
+  <button actions type="button" class="btn btn--secondary" (click)="importing.set(true)">
+    Importar CSV
+  </button>
   <a actions class="btn" routerLink="/vehicles/new">Nuevo vehículo</a>
 </app-page-header>
+
+@if (importing()) {
+  <app-vehicle-import (imported)="refresh()" (closed)="importing.set(false)" />
+}
 
 <form class="filters" (submit)="$event.preventDefault()">
   <div class="filters__field">

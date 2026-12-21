@@ -1,0 +1,67 @@
+<section class="vehicle-import" aria-labelledby="vehicle-import-title">
+  <h2 id="vehicle-import-title">Importar vehículos</h2>
+  <p class="hint">
+    CSV con el encabezado <code>{{ header }}</code>. Las últimas cuatro columnas son opcionales: sin
+    ellas se usan los datos del catálogo. Si la placa ya existe, se actualiza. Primero verás una
+    vista previa; nada se guarda hasta que la apliques.
+  </p>
+  <button type="button" class="btn btn--secondary" (click)="downloadTemplate()">
+    Descargar plantilla
+  </button>
+
+  <div class="vehicle-import__file">
+    <label for="vehicle-import-file">Archivo CSV</label>
+    <input
+      id="vehicle-import-file"
+      type="file"
+      accept=".csv,text/csv"
+      [disabled]="busy()"
+      (change)="onFile($event)"
+    />
+  </div>
+
+  @if (problem(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+
+  @if (busy()) {
+    <p class="loading" role="status">Procesando…</p>
+  }
+
+  @if (report(); as result) {
+    <div role="status" class="vehicle-import__result">
+      @if (result.applied) {
+        <p>
+          <strong>Importación aplicada:</strong> {{ result.created }} nuevos,
+          {{ result.updated }} actualizados.
+        </p>
+      } @else {
+        <p>
+          <strong>Vista previa:</strong> se crearían {{ result.created }} y se actualizarían
+          {{ result.updated }}. Todavía no se guardó nada.
+        </p>
+      }
+      @if (result.errors.length > 0) {
+        <p>
+          {{ result.errors.length }}
+          {{ result.errors.length === 1 ? 'línea con error' : 'líneas con error' }}
+          (no se importarán):
+        </p>
+        <ul>
+          @for (error of result.errors; track error.line) {
+            <li>Línea {{ error.line }}: {{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <div class="vehicle-import__actions">
+    @if (canApply()) {
+      <button type="button" class="btn" [disabled]="busy()" (click)="apply()">
+        Aplicar importación
+      </button>
+    }
+    <button type="button" class="btn btn--secondary" (click)="closed.emit()">Cerrar</button>
+  </div>
+</section>

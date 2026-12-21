@@ -3,7 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { PagedResponse } from '../../../shared/models/paged-response';
-import { SetVehicleStatusRequest, Vehicle, VehicleQuery } from '../vehicle.model';
+import {
+  ImportVehiclesResult,
+  SetVehicleStatusRequest,
+  Vehicle,
+  VehicleQuery,
+} from '../vehicle.model';
 import { VehiclesService } from '../vehicles.service';
 import { VehicleList } from './vehicle-list';
 
@@ -49,7 +54,19 @@ describe('VehicleList', () => {
     setStatus: (id: string, request: SetVehicleStatusRequest) => Observable<Vehicle> = () =>
       of(vehicle()),
   ) {
-    const service = { list: vi.fn(list), setStatus: vi.fn(setStatus) };
+    const service = {
+      list: vi.fn(list),
+      setStatus: vi.fn(setStatus),
+      import: vi.fn(
+        (_rows: unknown, apply: boolean) =>
+          of({
+            applied: apply,
+            created: 1,
+            updated: 0,
+            errors: apply ? [] : [{ row: 2, message: 'No existe el modelo «X» en el catálogo.' }],
+          }) as Observable<ImportVehiclesResult>,
+      ),
+    };
     TestBed.configureTestingModule({
       imports: [VehicleList],
       providers: [provideRouter([]), { provide: VehiclesService, useValue: service }],
@@ -150,5 +167,55 @@ describe('VehicleList', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('app-api-error-notice')).not.toBeNull();
+  });
+
+  function button(el: HTMLElement, label: string): HTMLButtonElement {
+    return [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!;
+  }
+
+  async function pick(fixture: { whenStable(): Promise<void> }, el: HTMLElement, csv: string) {
+    const input = el.querySelector('#vehicle-import-file') as HTMLInputElement;
+    const file = new File([csv], 'v.csv');
+    Object.defineProperty(input, 'files', { value: { item: () => file }, configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(el.querySelector('.vehicle-import__result')).not.toBeNull());
+    await fixture.whenStable();
+  }
+
+  it('previews the import without saving and applies it on confirmation', async () => {
+    const { fixture, el, service } = setup(() => of(page([vehicle()])));
+    await fixture.whenStable();
+    button(el, 'Importar CSV').click();
+    await fixture.whenStable();
+    await pick(fixture, el, 'placa,marca,modelo,año\nABC-123,Nissan,Versa,2024\nX-1,X,X,2020');
+
+    expect(service.import).toHaveBeenCalledWith(expect.any(Array), false);
+    expect(el.querySelector('.vehicle-import__result')?.textContent).toContain('Vista previa');
+    expect(el.querySelector('.vehicle-import__result li')?.textContent).toContain('Línea 3');
+
+    button(el, 'Aplicar importación').click();
+    await fixture.whenStable();
+
+    expect(service.import).toHaveBeenLastCalledWith(expect.any(Array), true);
+    expect(el.querySelector('.vehicle-import__result')?.textContent).toContain(
+      'Importación aplicada',
+    );
+    expect(service.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not call the API with a file that has the wrong header', async () => {
+    const { fixture, el, service } = setup(() => of(page([vehicle()])));
+    await fixture.whenStable();
+    button(el, 'Importar CSV').click();
+    await fixture.whenStable();
+    const input = el.querySelector('#vehicle-import-file') as HTMLInputElement;
+    Object.defineProperty(input, 'files', {
+      value: { item: () => new File(['a,b\n1,2'], 'v.csv') },
+      configurable: true,
+    });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(el.querySelector('[role="alert"]')).not.toBeNull());
+
+    expect(service.import).not.toHaveBeenCalled();
   });
 });

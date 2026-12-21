@@ -16,13 +16,22 @@ import {
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { Vehicle, VehicleQuery, kmPerDaySourceLabel, sourceLabel } from '../vehicle.model';
+import { VehicleImport } from '../vehicle-import/vehicle-import';
 import { VehiclesService } from '../vehicles.service';
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
 
 @Component({
-  imports: [ApiErrorNotice, ConfirmDialog, DataTable, PageHeader, Pagination, RouterLink],
+  imports: [
+    ApiErrorNotice,
+    ConfirmDialog,
+    DataTable,
+    PageHeader,
+    Pagination,
+    RouterLink,
+    VehicleImport,
+  ],
   selector: 'app-vehicle-list',
   styleUrl: './vehicle-list.scss',
   templateUrl: './vehicle-list.html',
@@ -42,6 +51,7 @@ export class VehicleList {
   protected readonly statusError = signal<string | null>(null);
   protected readonly confirming = signal<Vehicle | null>(null);
   protected readonly savingStatus = signal(false);
+  protected readonly importing = signal(false);
 
   protected readonly query = computed<VehicleQuery>(() => ({
     search: this.search() || undefined,
@@ -119,6 +129,10 @@ export class VehicleList {
         this.search.set(text.trim());
         this.page.set(1);
       });
+  }
+
+  protected refresh(): void {
+    this.vehicles.reload();
   }
 
   protected onSearchInput(value: string): void {
