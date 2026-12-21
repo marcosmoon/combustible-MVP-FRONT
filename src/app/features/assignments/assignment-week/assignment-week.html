@@ -1,0 +1,107 @@
+<app-page-header title="Asignación semanal" />
+
+<div class="week-nav">
+  <button type="button" class="btn btn--secondary" (click)="move(-1)">Semana anterior</button>
+  <button type="button" class="btn btn--secondary" (click)="goToday()">Hoy</button>
+  <button type="button" class="btn btn--secondary" (click)="move(1)">Semana siguiente</button>
+  <p class="week-nav__range" aria-live="polite">{{ range() }}</p>
+</div>
+
+@if (saveError(); as message) {
+  <app-api-error-notice [message]="message" />
+}
+
+@if (editing(); as current) {
+  <section class="week-editor" aria-label="Editar asignación">
+    @if (current.cell.note; as note) {
+      <p class="hint">{{ note }}</p>
+    }
+    <app-trip-form
+      [preset]="preset()"
+      [drivers]="driverOptions()"
+      [vehicles]="vehicleOptions()"
+      [routes]="routeOptions()"
+      [busy]="saving()"
+      [serverErrors]="fieldErrors()"
+      (saved)="save($event)"
+      (cancelled)="close()"
+    />
+    @if (current.cell.assignmentId) {
+      <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="free()">
+        Dejar libre
+      </button>
+    }
+  </section>
+}
+
+@if (failed()) {
+  <app-api-error-notice />
+} @else if (data(); as week) {
+  @if (week.drivers.length === 0) {
+    <p class="hint">Aún no hay conductores. Da de alta conductores para asignarles rutas.</p>
+  } @else {
+    <div class="week-scroll">
+      <table class="week">
+        <caption class="week__caption">
+          Asignación de la semana
+          {{
+            range()
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Conductor</th>
+            @for (header of headers(); track header.date) {
+              <th scope="col" [class.week__today]="header.date === today">{{ header.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (driver of week.drivers; track driver.driverId) {
+            <tr>
+              <th scope="row">
+                {{ driver.driverName }}
+                @if (driver.usualPlate) {
+                  <span class="week__usual">{{ driver.usualPlate }}</span>
+                }
+              </th>
+              @for (cell of driver.days; track cell.date) {
+                <td
+                  [class.week__today]="cell.date === today"
+                  [class.week__substitution]="cell.substitution"
+                >
+                  @if (cell.closed) {
+                    <span class="week__cell">
+                      <strong>{{ cell.vehiclePlate }}</strong>
+                      <span>{{ cell.routeName }}</span>
+                      <span class="week__note">Cerrado</span>
+                    </span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="week__cell week__button"
+                      [attr.aria-label]="cellLabel(driver, cell)"
+                      (click)="edit(driver, cell)"
+                    >
+                      @if (cell.assignmentId) {
+                        <strong>{{ cell.vehiclePlate }}</strong>
+                        <span>{{ cell.routeName }}</span>
+                      } @else {
+                        <span class="week__free">Libre</span>
+                      }
+                      @if (cell.note) {
+                        <span class="week__note">{{ cell.note }}</span>
+                      }
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <p class="loading" role="status">Cargando…</p>
+}

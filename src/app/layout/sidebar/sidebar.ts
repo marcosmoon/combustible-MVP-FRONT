@@ -41,6 +41,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Planeación',
     items: [
       { label: 'Rutas', route: '/routes', scope: 'company' },
+      { label: 'Asignación semanal', route: '/assignments', scope: 'company' },
       { label: 'Rutas realizadas', route: '/trips', scope: 'company' },
       { label: 'Ubicaciones', route: '/locations', scope: 'company' },
     ],

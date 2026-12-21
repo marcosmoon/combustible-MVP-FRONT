@@ -47,6 +47,35 @@ export interface SetOdometerRequest {
   explanation: string | null;
 }
 
+/** One day of a driver in the weekly table. A cell without `assignmentId` is free. */
+export interface WeekCell {
+  date: string;
+  assignmentId: string | null;
+  vehicleId: string | null;
+  vehiclePlate: string | null;
+  routeId: string | null;
+  routeName: string | null;
+  /** The trip has its return odometer: it can no longer change. */
+  closed: boolean;
+  substitution: boolean;
+  /** «Sustituye a Marta» or «Libre, la cubre Sofía», written by the API. */
+  note: string | null;
+}
+
+export interface WeekDriver {
+  driverId: string;
+  driverName: string;
+  usualVehicleId: string | null;
+  usualPlate: string | null;
+  days: WeekCell[];
+}
+
+export interface Week {
+  from: string;
+  to: string;
+  drivers: WeekDriver[];
+}
+
 export interface TripOption {
   id: string;
   name: string;

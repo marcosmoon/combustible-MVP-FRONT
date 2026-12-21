@@ -45,6 +45,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/routes/routes.routes').then((m) => m.ROUTES_ROUTES),
   },
   {
+    path: 'assignments',
+    canActivate: [companyRequiredGuard],
+    loadChildren: () =>
+      import('./features/assignments/assignments.routes').then((m) => m.ASSIGNMENTS_ROUTES),
+  },
+  {
     path: 'trips',
     canActivate: [companyRequiredGuard],
     loadChildren: () => import('./features/trips/trips.routes').then((m) => m.TRIPS_ROUTES),
