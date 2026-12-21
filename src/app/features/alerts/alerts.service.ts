@@ -30,6 +30,18 @@ export class AlertsService {
     return this.http.get<PagedResponse<AlertItem>>(BASE_URL, { params });
   }
 
+  /** The CSV of the same list, with the filters of the screen and without paging. */
+  export(query: AlertQuery): Observable<Blob> {
+    let params = new HttpParams();
+    for (const key of ['status', 'severity', 'vehicleId', 'from', 'to'] as const) {
+      const value = query[key];
+      if (value) {
+        params = params.set(key, value);
+      }
+    }
+    return this.http.get(`${BASE_URL}/export`, { params, responseType: 'blob' });
+  }
+
   review(checkId: string, request: ReviewAlertRequest): Observable<AlertItem> {
     return this.http.put<AlertItem>(`${BASE_URL}/${checkId}/review`, request);
   }

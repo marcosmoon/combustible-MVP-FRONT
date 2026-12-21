@@ -1,4 +1,8 @@
-<app-page-header title="Vehículos · rendimiento real vs esperado" />
+<app-page-header title="Vehículos · rendimiento real vs esperado">
+  @if (days() !== null) {
+    <app-export-button actions [source]="exportPerformance" fileName="rendimiento.csv" />
+  }
+</app-page-header>
 
 <div class="period">
   <label for="performance-days">Periodo</label>

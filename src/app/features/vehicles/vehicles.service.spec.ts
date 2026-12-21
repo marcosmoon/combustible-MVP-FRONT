@@ -89,4 +89,12 @@ describe('VehiclesService', () => {
     expect(request.request.body).toEqual({ rows, apply: false });
     request.flush({ applied: false, created: 1, updated: 0, errors: [] });
   });
+
+  it('exports the performance of the period as a file', () => {
+    service.exportPerformance(30).subscribe();
+    const request = http.expectOne('/api/vehicles/performance/export?days=30');
+
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['a']));
+  });
 });

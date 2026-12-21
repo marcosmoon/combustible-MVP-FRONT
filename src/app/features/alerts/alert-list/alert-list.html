@@ -1,4 +1,6 @@
-<app-page-header [title]="title()" />
+<app-page-header [title]="title()">
+  <app-export-button actions [source]="exportAlerts" fileName="alertas.csv" />
+</app-page-header>
 
 <form class="filters" aria-label="Filtros de alertas" (submit)="$event.preventDefault()">
   <div class="filters__field">

@@ -1,4 +1,5 @@
 <app-page-header [title]="title()">
+  <app-export-button actions [source]="exportLoads" fileName="cargas.csv" />
   <a actions class="btn" routerLink="/fuel-loads/new">Capturar carga</a>
 </app-page-header>
 
