@@ -2,16 +2,18 @@ import { Component, ElementRef, effect, input, output, signal, viewChild } from 
 import { FormField, form, maxLength, required, submit } from '@angular/forms/signals';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
+import { ALERT_REVIEW_REASON_LABELS, AlertReviewReason } from '../../fuel-loads/fuel-load.model';
 import { MAX_REVIEW_NOTE_LENGTH, ReviewAlertRequest } from '../alert.model';
 
 interface ReviewDialogValue {
+  reason: AlertReviewReason | '';
   note: string;
 }
 
-const EMPTY_VALUE: ReviewDialogValue = { note: '' };
+const EMPTY_VALUE: ReviewDialogValue = { reason: '', note: '' };
 
 /**
- * Modal to mark an alert as reviewed with a required reason (max 140 characters). It does not call
+ * Modal to mark an alert as reviewed with a reason category and a comment (max 140 characters). It does not call
  * the API: the parent saves the request and feeds back `busy`, `errorMessage` and `serverErrors`.
  * Focus moves to the reason on open and returns to the opener on close.
  */
@@ -33,9 +35,14 @@ export class ReviewDialog {
   private returnFocus: HTMLElement | null = null;
 
   protected readonly maxLength = MAX_REVIEW_NOTE_LENGTH;
+  protected readonly reasons = Object.entries(ALERT_REVIEW_REASON_LABELS) as [
+    AlertReviewReason,
+    string,
+  ][];
   protected readonly value = signal<ReviewDialogValue>({ ...EMPTY_VALUE });
   protected readonly form = form(this.value, (path) => {
-    required(path.note, { message: 'El motivo es obligatorio.' });
+    required(path.reason, { message: 'Elige el motivo.' });
+    required(path.note, { message: 'El comentario es obligatorio.' });
     maxLength(path.note, MAX_REVIEW_NOTE_LENGTH, {
       message: `Máximo ${MAX_REVIEW_NOTE_LENGTH} caracteres.`,
     });
@@ -49,7 +56,7 @@ export class ReviewDialog {
         this.value.set({ ...EMPTY_VALUE });
         this.form().reset();
         dialog.showModal();
-        dialog.querySelector<HTMLElement>('#rv-note')?.focus();
+        dialog.querySelector<HTMLElement>('#rv-reason')?.focus();
       } else if (!this.open() && dialog.open) {
         dialog.close();
         this.returnFocus?.focus();
@@ -72,7 +79,10 @@ export class ReviewDialog {
       return;
     }
     await submit(this.form, async () => {
-      this.submitted.emit({ note: this.value().note.trim() });
+      const { reason, note } = this.value();
+      if (reason !== '') {
+        this.submitted.emit({ reason, note: note.trim() });
+      }
       return undefined;
     });
   }

@@ -1,4 +1,5 @@
 import {
+  AlertReviewReason,
   AlertReviewStatus,
   LoadCheckSeverity,
   LoadCheckValue,
@@ -22,6 +23,7 @@ export interface AlertItem {
   formula: string | null;
   values: LoadCheckValue[];
   status: AlertReviewStatus;
+  reviewReason: AlertReviewReason | null;
   reviewNote: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;
@@ -39,8 +41,9 @@ export interface AlertQuery {
   pageSize: number;
 }
 
-/** Body of `PUT /api/alerts/{checkId}/review`: 1 to 140 characters. */
+/** Body of `PUT /api/alerts/{checkId}/review`: a reason plus a comment of 1 to 140 characters. */
 export interface ReviewAlertRequest {
+  reason: AlertReviewReason;
   note: string;
 }
 

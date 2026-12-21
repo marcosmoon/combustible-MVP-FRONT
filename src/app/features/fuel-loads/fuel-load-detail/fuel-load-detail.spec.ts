@@ -152,6 +152,9 @@ describe('FuelLoadDetail', () => {
       el.querySelector('[data-control="AmountCap"] .checks__review button') as HTMLButtonElement
     ).click();
     await fixture.whenStable();
+    const reason = el.querySelector<HTMLSelectElement>('#rv-reason')!;
+    reason.value = 'ConfirmedDeviation';
+    reason.dispatchEvent(new Event('input'));
     const note = el.querySelector<HTMLTextAreaElement>('#rv-note')!;
     note.value = 'Confirmada con el conductor';
     note.dispatchEvent(new Event('input'));
@@ -162,7 +165,10 @@ describe('FuelLoadDetail', () => {
     await fixture.whenStable();
     await fixture.whenStable();
 
-    expect(alerts.review).toHaveBeenCalledWith('k-cap', { note: 'Confirmada con el conductor' });
+    expect(alerts.review).toHaveBeenCalledWith('k-cap', {
+      reason: 'ConfirmedDeviation',
+      note: 'Confirmada con el conductor',
+    });
     expect(service.get).toHaveBeenCalledTimes(2);
   });
 

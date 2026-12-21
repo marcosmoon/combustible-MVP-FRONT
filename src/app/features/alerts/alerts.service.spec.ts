@@ -49,11 +49,11 @@ describe('AlertsService', () => {
   });
 
   it('puts the review note', () => {
-    service.review('c1', { note: 'Justificada' }).subscribe();
+    service.review('c1', { reason: 'Justified', note: 'Justificada' }).subscribe();
     const request = http.expectOne('/api/alerts/c1/review');
 
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ note: 'Justificada' });
+    expect(request.request.body).toEqual({ reason: 'Justified', note: 'Justificada' });
     request.flush({});
   });
 

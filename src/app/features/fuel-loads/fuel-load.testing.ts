@@ -68,6 +68,7 @@ export function makeAlert(overrides: Partial<AlertItem> = {}): AlertItem {
     formula: 'importe ≤ tope',
     values: [],
     status: 'Open',
+    reviewReason: null,
     reviewNote: null,
     reviewedAt: null,
     reviewedBy: null,

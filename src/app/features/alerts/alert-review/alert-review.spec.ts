@@ -53,6 +53,9 @@ describe('AlertReview', () => {
     el: HTMLElement,
     note: string,
   ) {
+    const reason = el.querySelector<HTMLSelectElement>('#rv-reason')!;
+    reason.value = 'Justified';
+    reason.dispatchEvent(new Event('input'));
     const input = el.querySelector<HTMLTextAreaElement>('#rv-note')!;
     input.value = note;
     input.dispatchEvent(new Event('input'));
@@ -71,7 +74,7 @@ describe('AlertReview', () => {
     await fixture.whenStable();
     await submitNote(fixture, el, 'Justificada');
 
-    expect(service.review).toHaveBeenCalledWith('k1', { note: 'Justificada' });
+    expect(service.review).toHaveBeenCalledWith('k1', { reason: 'Justified', note: 'Justificada' });
     expect(host.updated).toEqual([reviewed]);
   });
 

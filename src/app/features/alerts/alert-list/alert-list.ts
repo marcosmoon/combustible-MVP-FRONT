@@ -14,6 +14,7 @@ import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { StatusBadgeTone } from '../../../shared/ui/status-badge/status-badge';
 import {
+  ALERT_REVIEW_REASON_LABELS,
   ALERT_REVIEW_STATUS_LABELS,
   AlertReviewStatus,
   LOAD_CHECK_SEVERITY_LABELS,
@@ -159,7 +160,7 @@ export class AlertList {
       header: 'Estado',
       value: (a) =>
         a.status === 'Reviewed'
-          ? `${ALERT_REVIEW_STATUS_LABELS.Reviewed}: ${a.reviewNote ?? ''}`
+          ? `${a.reviewReason ? ALERT_REVIEW_REASON_LABELS[a.reviewReason] : ALERT_REVIEW_STATUS_LABELS.Reviewed}: ${a.reviewNote ?? ''}`
           : ALERT_REVIEW_STATUS_LABELS.Open,
     },
   ];

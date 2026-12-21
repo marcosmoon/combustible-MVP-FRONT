@@ -12,6 +12,20 @@
 
     <app-form-field
       label="Motivo de la revisión"
+      fieldId="rv-reason"
+      [field]="form.reason"
+      [serverErrors]="errorsFor('reason')"
+    >
+      <select id="rv-reason" [formField]="form.reason">
+        <option value="">Elige un motivo</option>
+        @for (reason of reasons; track reason[0]) {
+          <option [value]="reason[0]">{{ reason[1] }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field
+      label="Comentario"
       fieldId="rv-note"
       [field]="form.note"
       [hint]="'Hasta ' + maxLength + ' caracteres'"
