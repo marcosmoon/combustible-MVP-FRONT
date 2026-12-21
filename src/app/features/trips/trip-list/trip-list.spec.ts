@@ -6,7 +6,7 @@ import { SelectedCompanyService } from '../../../core/selected-company/selected-
 import { DriversService } from '../../drivers/drivers.service';
 import { RoutesService } from '../../routes/routes.service';
 import { VehiclesService } from '../../vehicles/vehicles.service';
-import { Trip } from '../trip.model';
+import { ImportTripsResult, Trip } from '../trip.model';
 import { TripsService } from '../trips.service';
 import { TripList } from './trip-list';
 
@@ -35,6 +35,9 @@ describe('TripList', () => {
       create: vi.fn(() => of(TRIP)),
       update: vi.fn(() => of(TRIP)),
       setOdometer: vi.fn(() => of(TRIP)),
+      import: vi.fn(() =>
+        of<ImportTripsResult>({ imported: 1, created: 1, updated: 0, errors: [] }),
+      ),
     };
     const empty = () => of({ items: [], page: 1, pageSize: 100, total: 0 });
     const companyId = signal<string | null>('c1');
@@ -119,5 +122,74 @@ describe('TripList', () => {
 
     expect(el.textContent).toContain('Regreso menor que la salida.');
     expect(el.querySelector('app-odometer-form')).not.toBeNull();
+  });
+
+  it('imports a CSV, shows the result and refreshes the list', async () => {
+    const { fixture, el, trips } = setup();
+    await fixture.whenStable();
+    button(el, 'Importar CSV').click();
+    await fixture.whenStable();
+
+    const input = el.querySelector('#trip-import-file') as HTMLInputElement;
+    const file = new File(['fecha,conductor,placa,ruta\n2026-12-21,Ana,AAA-111,Puebla'], 'a.csv');
+    Object.defineProperty(input, 'files', { value: { item: () => file } });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(trips.import).toHaveBeenCalled());
+    await fixture.whenStable();
+
+    expect(trips.import).toHaveBeenCalledWith([
+      { date: '2026-12-21', driver: 'Ana', plate: 'AAA-111', route: 'Puebla' },
+    ]);
+    expect(el.querySelector('.trip-import__result')?.textContent).toContain(
+      '1 asignación importada',
+    );
+    expect(trips.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('points at the line of the file that the API rejected', async () => {
+    const { fixture, el, trips } = setup();
+    trips.import.mockReturnValue(
+      of({
+        imported: 1,
+        created: 1,
+        updated: 0,
+        errors: [{ row: 2, message: 'No existe el conductor «Nadie».' }],
+      }),
+    );
+    await fixture.whenStable();
+    button(el, 'Importar CSV').click();
+    await fixture.whenStable();
+
+    const input = el.querySelector('#trip-import-file') as HTMLInputElement;
+    const file = new File(
+      [
+        'fecha,conductor,placa,ruta\n2026-12-21,Ana,AAA-111,Puebla\n\n2026-12-21,Nadie,AAA-111,Puebla',
+      ],
+      'a.csv',
+    );
+    Object.defineProperty(input, 'files', { value: { item: () => file } });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(trips.import).toHaveBeenCalled());
+    await fixture.whenStable();
+
+    expect(el.querySelector('.trip-import__result li')?.textContent).toContain(
+      'Línea 4: No existe el conductor «Nadie».',
+    );
+  });
+
+  it('does not call the API with a file that has the wrong header', async () => {
+    const { fixture, el, trips } = setup();
+    await fixture.whenStable();
+    button(el, 'Importar CSV').click();
+    await fixture.whenStable();
+
+    const input = el.querySelector('#trip-import-file') as HTMLInputElement;
+    const file = new File(['a,b\n1,2'], 'a.csv');
+    Object.defineProperty(input, 'files', { value: { item: () => file } });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(el.querySelector('[role="alert"]')).not.toBeNull());
+
+    expect(trips.import).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('encabezado');
   });
 });

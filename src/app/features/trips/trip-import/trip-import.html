@@ -1,0 +1,50 @@
+<section class="trip-import" aria-labelledby="trip-import-title">
+  <h2 id="trip-import-title">Importar asignaciones</h2>
+  <p class="hint">
+    CSV con el encabezado <code>{{ header }}</code>, por ejemplo
+    <code>2026-10-31,Luis Ortega,UFR-482-A,Norte – Autopista</code>. Si el conductor ya tiene
+    asignación ese día, se actualiza; las líneas con error no impiden importar las demás.
+  </p>
+
+  <div class="trip-import__file">
+    <label for="trip-import-file">Archivo CSV</label>
+    <input
+      id="trip-import-file"
+      type="file"
+      accept=".csv,text/csv"
+      [disabled]="busy()"
+      (change)="onFile($event)"
+    />
+  </div>
+
+  @if (problem(); as message) {
+    <app-api-error-notice [message]="message" />
+  }
+
+  @if (busy()) {
+    <p class="loading" role="status">Importando…</p>
+  }
+
+  @if (summary(); as result) {
+    <div role="status" class="trip-import__result">
+      <p>
+        <strong>{{ result.imported }}</strong>
+        {{ result.imported === 1 ? 'asignación importada' : 'asignaciones importadas' }}
+        ({{ result.created }} nuevas, {{ result.updated }} actualizadas).
+      </p>
+      @if (result.errors.length > 0) {
+        <p>
+          {{ result.errors.length }}
+          {{ result.errors.length === 1 ? 'línea con error:' : 'líneas con error:' }}
+        </p>
+        <ul>
+          @for (error of result.errors; track error.line) {
+            <li>Línea {{ error.line }}: {{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <button type="button" class="btn btn--secondary" (click)="closed.emit()">Cerrar</button>
+</section>

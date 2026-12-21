@@ -1,0 +1,23 @@
+.trip-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 40rem;
+  margin-bottom: var(--space-6);
+  align-items: flex-start;
+}
+
+.trip-import__file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.trip-import__result ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
