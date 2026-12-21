@@ -1,0 +1,103 @@
+<app-page-header title="Bitácora de cambios" />
+
+<form
+  class="filters"
+  aria-label="Filtros de la bitácora"
+  (submit)="$event.preventDefault(); onUserApply(userInput.value)"
+>
+  <div class="filters__field">
+    <label for="filter-company">Empresa</label>
+    <select
+      #companySelect
+      id="filter-company"
+      [disabled]="companiesFailed()"
+      [value]="companyId()"
+      (change)="onCompanyChange(companySelect.value)"
+    >
+      <option value="">Todas</option>
+      @for (company of companyOptions(); track company.id) {
+        <option [value]="company.id" [selected]="company.id === companyId()">
+          {{ company.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="filters__field">
+    <label for="filter-entity">Tipo</label>
+    <select
+      #entitySelect
+      id="filter-entity"
+      [value]="entityType()"
+      (change)="onEntityTypeChange(entitySelect.value)"
+    >
+      <option value="">Todos</option>
+      @for (type of entityTypes; track type.value) {
+        <option [value]="type.value" [selected]="type.value === entityType()">
+          {{ type.label }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="filters__field">
+    <label for="filter-user">Usuario</label>
+    <div class="filters__inline">
+      <input
+        #userInput
+        id="filter-user"
+        type="text"
+        autocomplete="off"
+        [value]="userName()"
+        (change)="onUserApply(userInput.value)"
+      />
+      <button type="submit" class="btn btn--secondary">Buscar</button>
+    </div>
+  </div>
+  <div class="filters__field">
+    <label for="filter-from">Desde</label>
+    <input
+      #fromInput
+      id="filter-from"
+      type="date"
+      [value]="from()"
+      (change)="onFromChange(fromInput.value)"
+    />
+  </div>
+  <div class="filters__field">
+    <label for="filter-to">Hasta</label>
+    <input
+      #toInput
+      id="filter-to"
+      type="date"
+      [value]="to()"
+      (change)="onToChange(toInput.value)"
+    />
+  </div>
+</form>
+
+@if (companiesFailed()) {
+  <app-api-error-notice message="No se pudo cargar la lista de empresas." />
+}
+
+@if (errorMessage(); as message) {
+  <app-api-error-notice [message]="message" />
+} @else {
+  <app-data-table
+    caption="Bitácora de cambios"
+    [columns]="columns"
+    [actions]="actions"
+    [rows]="items()"
+    [loading]="entries.isLoading()"
+    [trackBy]="trackById"
+    emptyText="No hay cambios registrados con estos filtros."
+    (action)="onAction($event)"
+  />
+  <app-pagination
+    [page]="page()"
+    [pageSize]="query().pageSize"
+    [total]="total()"
+    [disabled]="entries.isLoading()"
+    (pageChange)="page.set($event)"
+  />
+}
+
+<app-audit-detail-dialog [entry]="selected()" (closed)="selected.set(null)" />

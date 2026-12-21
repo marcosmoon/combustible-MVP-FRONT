@@ -1,3 +1,4 @@
+import { superadminGuard } from './core/auth/superadmin.guard';
 import { companyRequiredGuard } from './core/guards/company-required.guard';
 import { panelGuard } from './core/guards/panel.guard';
 import { routes } from './app.routes';
@@ -31,6 +32,13 @@ describe('app routes', () => {
 
   it('lazy loads the alerts', async () => {
     const route = routes.find((r) => r.path === 'alerts');
+    const children = await (route?.loadChildren as () => Promise<unknown[]>)();
+    expect(children.length).toBe(1);
+  });
+
+  it('serves the change log to superadmins only, without needing a company', async () => {
+    const route = routes.find((r) => r.path === 'audit-log');
+    expect(route?.canActivate).toEqual([superadminGuard]);
     const children = await (route?.loadChildren as () => Promise<unknown[]>)();
     expect(children.length).toBe(1);
   });
