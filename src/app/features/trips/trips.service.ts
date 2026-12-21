@@ -19,7 +19,7 @@ export class TripsService {
 
   list(query: TripQuery): Observable<PagedResponse<Trip>> {
     let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
-    for (const key of ['from', 'to', 'driverId'] as const) {
+    for (const key of ['from', 'to', 'driverId', 'vehicleId'] as const) {
       const value = query[key];
       if (value) {
         params = params.set(key, value);

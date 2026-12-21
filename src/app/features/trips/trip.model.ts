@@ -29,6 +29,7 @@ export interface TripQuery {
   from?: string;
   to?: string;
   driverId?: string;
+  vehicleId?: string;
   page: number;
   pageSize: number;
 }
