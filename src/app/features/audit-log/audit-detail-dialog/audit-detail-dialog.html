@@ -1,0 +1,65 @@
+<dialog
+  #dialog
+  class="audit-dialog"
+  aria-labelledby="audit-dialog-title"
+  (cancel)="onCancel($event)"
+>
+  <h2 id="audit-dialog-title" class="audit-dialog__title">Detalle del cambio</h2>
+  @if (entry(); as entry) {
+    <dl class="audit-dialog__meta">
+      <dt>Fecha y hora</dt>
+      <dd>{{ entry.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      <dt>Empresa</dt>
+      <dd>{{ entry.companyName ?? '—' }}</dd>
+      <dt>Usuario</dt>
+      <dd>{{ entry.userName }}</dd>
+      <dt>Acción</dt>
+      <dd>{{ actionLabel(entry.action) }}</dd>
+      <dt>Entidad</dt>
+      <dd>{{ entityTypeLabel(entry.entityType) }}</dd>
+      <dt>Resumen</dt>
+      <dd>{{ entry.summary }}</dd>
+    </dl>
+
+    @if (changes(); as changes) {
+      @if (changes.rows.length > 0) {
+        <div class="audit-dialog__scroll">
+          <table>
+            <caption class="audit-dialog__caption">
+              Campos modificados
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Campo</th>
+                <th scope="col">Antes</th>
+                <th scope="col">Después</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of changes.rows; track row.field) {
+                <tr>
+                  <th scope="row">{{ row.field }}</th>
+                  <td>{{ row.before }}</td>
+                  <td>{{ row.after }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (changes.rawBefore !== null || changes.rawAfter !== null) {
+        <p class="hint">No se pudo interpretar el detalle; se muestra el texto original.</p>
+        <h3 class="audit-dialog__raw-title">Antes</h3>
+        <pre class="audit-dialog__raw">{{ changes.rawBefore ?? '—' }}</pre>
+        <h3 class="audit-dialog__raw-title">Después</h3>
+        <pre class="audit-dialog__raw">{{ changes.rawAfter ?? '—' }}</pre>
+      } @else {
+        <p class="hint">Este registro no tiene detalle de campos.</p>
+      }
+    }
+  }
+  <div class="audit-dialog__actions">
+    <button type="button" class="btn btn--secondary" data-initial-focus (click)="closed.emit()">
+      Cerrar
+    </button>
+  </div>
+</dialog>

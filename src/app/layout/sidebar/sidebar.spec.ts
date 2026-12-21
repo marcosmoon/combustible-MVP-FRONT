@@ -55,6 +55,7 @@ describe('Sidebar', () => {
       'Fuentes externas',
       'Clientes',
       'Periodos de reportes',
+      'Bitácora de cambios',
     ]);
   });
 
@@ -63,6 +64,7 @@ describe('Sidebar', () => {
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).not.toContain('Clientes');
     expect(links).not.toContain('Periodos de reportes');
+    expect(links).not.toContain('Bitácora de cambios');
     for (const label of [
       'Estaciones',
       'Precios de referencia',
@@ -89,6 +91,7 @@ describe('Sidebar', () => {
     expect(links).not.toContain('Reglas');
     expect(links).toContain('Estaciones');
     expect(links).toContain('Clientes');
+    expect(links).toContain('Bitácora de cambios');
   });
 
   it('keeps client links for a dispatcher without a selected company', async () => {

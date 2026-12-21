@@ -10,6 +10,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/clients/clients.routes').then((m) => m.CLIENTS_ROUTES),
   },
   {
+    path: 'audit-log',
+    canActivate: [superadminGuard],
+    loadChildren: () =>
+      import('./features/audit-log/audit-log.routes').then((m) => m.AUDIT_LOG_ROUTES),
+  },
+  {
     path: 'stations-and-prices',
     canActivate: [superadminGuard],
     loadChildren: () =>

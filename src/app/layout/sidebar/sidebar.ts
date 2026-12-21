@@ -102,6 +102,12 @@ export const NAV_SECTIONS: NavSection[] = [
         superadminOnly: true,
         scope: 'company',
       },
+      {
+        label: 'Bitácora de cambios',
+        route: '/audit-log',
+        superadminOnly: true,
+        scope: 'global',
+      },
     ],
   },
 ];
