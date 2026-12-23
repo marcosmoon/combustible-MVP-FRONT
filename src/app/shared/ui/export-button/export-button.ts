@@ -14,7 +14,7 @@ const DEFAULT_ERROR = 'No se pudo exportar. Intenta de nuevo.';
   selector: 'app-export-button',
   template: `
     <button type="button" class="btn btn--secondary" [disabled]="busy()" (click)="download()">
-      {{ busy() ? 'Exportando…' : 'Exportar CSV' }}
+      {{ busy() ? 'Exportando…' : label() }}
     </button>
     @if (error(); as message) {
       <app-api-error-notice [message]="message" />
@@ -24,6 +24,7 @@ const DEFAULT_ERROR = 'No se pudo exportar. Intenta de nuevo.';
 export class ExportButton {
   readonly source = input.required<() => Observable<Blob>>();
   readonly fileName = input.required<string>();
+  readonly label = input('Exportar CSV');
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

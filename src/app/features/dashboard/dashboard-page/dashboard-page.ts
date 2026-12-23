@@ -2,8 +2,10 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
+import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { DailySpendChart } from '../daily-spend-chart/daily-spend-chart';
 import { DashboardService } from '../dashboard.service';
@@ -17,6 +19,7 @@ import { VehicleRiskList } from '../vehicle-risk-list/vehicle-risk-list';
     CurrencyPipe,
     DailySpendChart,
     DecimalPipe,
+    ExportButton,
     PageHeader,
     RouterLink,
     VehicleRiskList,
@@ -64,6 +67,8 @@ export class DashboardPage {
   protected readonly failed = computed(
     () => this.periodsFailed() || this.dashboard.error() !== undefined,
   );
+
+  protected readonly exportLoss = (): Observable<Blob> => this.service.exportLoss(this.days() ?? 0);
 
   protected onDaysChange(value: string): void {
     const days = Number(value);

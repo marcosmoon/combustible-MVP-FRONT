@@ -12,4 +12,11 @@ export class DashboardService {
       params: new HttpParams().set('days', days),
     });
   }
+
+  exportLoss(days: number): Observable<Blob> {
+    return this.http.get('/api/dashboard/loss/export', {
+      params: new HttpParams().set('days', days),
+      responseType: 'blob',
+    });
+  }
 }
