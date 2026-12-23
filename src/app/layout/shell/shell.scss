@@ -5,10 +5,10 @@
 
 .shell {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: var(--sidebar-width) 1fr;
   grid-template-rows: auto 1fr;
   grid-template-areas:
-    'header header'
+    'sidebar header'
     'sidebar main';
   height: 100%;
 }
@@ -48,7 +48,7 @@
     top: var(--header-height);
     bottom: 0;
     left: 0;
-    width: 240px;
+    width: var(--sidebar-width);
     z-index: 20;
     visibility: hidden;
     transform: translateX(-100%);

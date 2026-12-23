@@ -10,7 +10,7 @@
 }
 
 .header__brand {
-  display: flex;
+  display: none;
   align-items: baseline;
   gap: var(--space-3);
 }
@@ -51,6 +51,10 @@
 
   .header__menu {
     display: inline-block;
+  }
+
+  .header__brand {
+    display: flex;
   }
 
   .header__subtitle,
