@@ -126,6 +126,60 @@ describe('ClientUsers', () => {
     await expect(answer).resolves.toBe(true);
   });
 
+  it('asks before replacing a temporary password that was not shared', async () => {
+    const { fixture, el, service } = setup();
+    await fixture.whenStable();
+    const send = async () => {
+      fill(el, 'user-email', 'beto@empresa-a.mx');
+      fill(el, 'user-first-name', 'Beto');
+      fill(el, 'user-last-name', 'Ruiz');
+      el.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+    };
+
+    await send();
+    await send();
+    expect(el.textContent).toContain('La contraseña temporal de Beto Ruiz');
+    const dialog = button(el, 'Dar de alta de todos modos')!.closest('dialog')!;
+    Array.from(dialog.querySelectorAll('button'))
+      .find((item) => item.textContent?.trim() === 'Cancelar')!
+      .click();
+    await fixture.whenStable();
+
+    expect(service.createUser).toHaveBeenCalledTimes(1);
+    expect(el.textContent).toContain('Tmp-Pass#2345abc');
+    expect((el.querySelector('#user-email') as HTMLInputElement).value).toBe('beto@empresa-a.mx');
+
+    await send();
+    button(el, 'Dar de alta de todos modos')!.click();
+    await fixture.whenStable();
+
+    expect(service.createUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the previous password when the replacing user cannot be created', async () => {
+    let calls = 0;
+    const { fixture, el } = setup({
+      createUser: () => (calls++ === 0 ? of(created) : throwError(() => new Error('boom'))),
+    });
+    await fixture.whenStable();
+    const send = async () => {
+      fill(el, 'user-email', 'beto@empresa-a.mx');
+      fill(el, 'user-first-name', 'Beto');
+      fill(el, 'user-last-name', 'Ruiz');
+      el.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+    };
+
+    await send();
+    await send();
+    button(el, 'Dar de alta de todos modos')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudo dar de alta');
+    expect(el.textContent).toContain('Tmp-Pass#2345abc');
+  });
+
   it('does not call the API when the form is invalid', async () => {
     const { fixture, el, service } = setup();
     await fixture.whenStable();

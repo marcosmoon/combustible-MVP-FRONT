@@ -36,6 +36,19 @@ describe('ConfirmDialog', () => {
     expect(dialog.open).toBe(false);
   });
 
+  it('does not share ids with another dialog', async () => {
+    const { dialog } = await setup();
+    const other = TestBed.createComponent(ConfirmDialog);
+    other.componentRef.setInput('title', 'Salir');
+    other.componentRef.setInput('message', '¿Salir?');
+    await other.whenStable();
+    const otherDialog = (other.nativeElement as HTMLElement).querySelector('dialog')!;
+
+    for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+      expect(otherDialog.getAttribute(attribute)).not.toBe(dialog.getAttribute(attribute));
+    }
+  });
+
   it('is labelled by its title and emits the chosen action', async () => {
     const { fixture, el, dialog } = await setup();
     let confirmed = 0;
@@ -43,7 +56,8 @@ describe('ConfirmDialog', () => {
     fixture.componentInstance.confirmed.subscribe(() => confirmed++);
     fixture.componentInstance.cancelled.subscribe(() => cancelled++);
 
-    expect(dialog.getAttribute('aria-labelledby')).toBe('confirm-dialog-title');
+    const titleId = dialog.getAttribute('aria-labelledby');
+    expect(el.querySelector(`#${titleId}`)?.textContent).toContain('Quitar acceso');
     const [cancel, confirm] = Array.from(el.querySelectorAll('button'));
     confirm.click();
     cancel.click();

@@ -75,6 +75,9 @@ export class ClientUsers {
   protected readonly leaving = signal(false);
   private answerLeave: ((leave: boolean) => void) | null = null;
 
+  protected readonly replacing = signal(false);
+  private answerReplace: ((replace: boolean) => void) | null = null;
+
   private readonly value = signal<CreateCompanyUserRequest>({ ...EMPTY_VALUE });
   protected readonly form = form(this.value, (path) => {
     required(path.email, { message: 'Captura el correo.' });
@@ -98,6 +101,9 @@ export class ClientUsers {
     this.createError.set(null);
     this.serverErrors.set({});
     await submit(this.form, async () => {
+      if (this.created() !== null && !(await this.confirmReplace())) {
+        return undefined;
+      }
       try {
         const user = await firstValueFrom(
           this.service.createUser(this.clientId, { ...this.value() }),
@@ -136,6 +142,18 @@ export class ClientUsers {
     this.leaving.set(false);
     this.answerLeave?.(leave);
     this.answerLeave = null;
+  }
+
+  protected resolveReplace(replace: boolean): void {
+    this.replacing.set(false);
+    this.answerReplace?.(replace);
+    this.answerReplace = null;
+  }
+
+  /** A new user replaces the password on screen, so losing it must be on purpose. */
+  private confirmReplace(): Promise<boolean> {
+    this.replacing.set(true);
+    return new Promise((resolve) => (this.answerReplace = resolve));
   }
 
   protected onBeforeUnload(event: BeforeUnloadEvent): void {
