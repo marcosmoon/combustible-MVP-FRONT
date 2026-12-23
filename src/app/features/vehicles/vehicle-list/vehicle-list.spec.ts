@@ -75,7 +75,7 @@ describe('VehicleList', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement, service };
   }
 
-  it('renders the vehicles with the source of each adjusted value', async () => {
+  it('renders the vehicles with their consumption data', async () => {
     const { fixture, el } = setup(() => of(page([vehicle()])));
     await fixture.whenStable();
 
@@ -85,12 +85,8 @@ describe('VehicleList', () => {
     expect(row?.textContent).toContain('17.50');
     expect(row?.textContent).toContain('120.00');
     expect(row?.textContent).toContain('41.00 L');
-    expect(row?.textContent).toContain('Empresa');
-    expect(row?.textContent).toContain('Catálogo');
-    expect(row?.textContent).toContain('Ajustado');
     expect(row?.textContent).toContain('Activo');
     expect(el.querySelector('a[href="/vehicles/new"]')?.textContent).toContain('Nuevo vehículo');
-    expect(el.querySelector('thead')?.textContent).toContain('Origen km/día');
   });
 
   it('navigates to the edit page', async () => {

@@ -60,7 +60,11 @@ export class StationPicker {
     { id: 'name', header: 'Estación', value: (station) => station.name },
     { id: 'zone', header: 'Zona', value: (station) => station.zoneName ?? 'Sin zona' },
     { id: 'state', header: 'Entidad', value: (station) => station.stateName },
-    { id: 'origin', header: 'Origen', value: (station) => STATION_ORIGIN_LABELS[station.origin] },
+    {
+      id: 'origin',
+      header: 'Origen del dato',
+      value: (station) => STATION_ORIGIN_LABELS[station.origin],
+    },
   ];
   protected readonly actions: TableAction<FuelStation>[] = [
     { id: 'pick', label: 'Elegir', ariaLabel: (station) => `Elegir ${station.name}` },

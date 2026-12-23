@@ -320,7 +320,7 @@ describe('FuelLoadCapture', () => {
       '1. Quién y dónde',
       '2. Cuánto',
       '3. Comprobante (opcional)',
-      '4. Validación previa',
+      '4. Datos de la app del conductor (simulados)',
     ]);
     el.querySelectorAll('form.fuel-load-form section.step').forEach((section) => {
       const labelledBy = section.getAttribute('aria-labelledby') ?? '';
@@ -328,18 +328,12 @@ describe('FuelLoadCapture', () => {
     });
   });
 
-  it('keeps the test validations collapsed by default but checked', async () => {
+  it('shows the simulated app data already checked', async () => {
     const { fixture, el } = setup();
     await pickStation(fixture, el);
 
-    const details = el.querySelector('form.fuel-load-form details');
-    expect(details).not.toBeNull();
-    expect(details?.hasAttribute('open')).toBe(false);
-    expect(details?.querySelector('summary')?.textContent?.trim()).toBe(
-      'Validación previa (casillas de prueba)',
-    );
     const boxes = Array.from(
-      details?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? [],
+      el.querySelectorAll<HTMLInputElement>('form.fuel-load-form input[type="checkbox"]'),
     );
     expect(boxes).toHaveLength(3);
     expect(boxes.every((box) => box.checked)).toBe(true);

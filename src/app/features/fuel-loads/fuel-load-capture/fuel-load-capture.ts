@@ -1,5 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   FormField,
@@ -24,6 +34,7 @@ import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { CaptureFuelLoadRequest, FuelLoad } from '../fuel-load.model';
 import { FuelLoadResult } from '../fuel-load-result/fuel-load-result';
 import { FuelLoadsService } from '../fuel-loads.service';
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
 import { StationPicker } from '../station-picker/station-picker';
 
 export type CaptureBy = 'vehicle' | 'card';
@@ -122,6 +133,7 @@ function emptyValue(): FuelLoadFormValue {
     FormField,
     FormFieldWrapper,
     FuelLoadResult,
+    OptionsNotice,
     PageHeader,
     StationPicker,
   ],
@@ -134,6 +146,8 @@ export class FuelLoadCapture {
   private readonly vehiclesService = inject(VehiclesService);
   private readonly tripsService = inject(TripsService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly today = mexicoParts().date;
   protected readonly pickedStation = signal<FuelStation | null>(null);
@@ -328,6 +342,15 @@ export class FuelLoadCapture {
       }
       return undefined;
     });
+    this.focusFirstError();
+  }
+
+  /** The field with the problem can be far above the button that was pressed. */
+  private focusFirstError(): void {
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      { injector: this.injector },
+    );
   }
 
   protected onTicketAttached(updated: FuelLoad): void {

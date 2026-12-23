@@ -11,9 +11,9 @@
       [value]="status()"
       (change)="onStatusChange(statusSelect.value)"
     >
-      <option value="Open">Abiertas</option>
-      <option value="Reviewed">Revisadas</option>
-      <option value="">Todas</option>
+      <option value="Open" [selected]="status() === 'Open'">Abiertas</option>
+      <option value="Reviewed" [selected]="status() === 'Reviewed'">Revisadas</option>
+      <option value="" [selected]="status() === ''">Todas</option>
     </select>
   </div>
   <div class="filters__field">
@@ -25,9 +25,9 @@
       (change)="onSeverityChange(severitySelect.value)"
     >
       <option value="">Todas</option>
-      <option value="Critical">Crítica</option>
-      <option value="Medium">Media</option>
-      <option value="Low">Baja</option>
+      <option value="Critical" [selected]="severity() === 'Critical'">Crítica</option>
+      <option value="Medium" [selected]="severity() === 'Medium'">Media</option>
+      <option value="Low" [selected]="severity() === 'Low'">Baja</option>
     </select>
   </div>
   <div class="filters__field">
@@ -68,6 +68,7 @@
     />
   </div>
 </form>
+<app-options-notice [page]="vehicles.hasValue() ? vehicles.value() : undefined" noun="vehículos" />
 
 @if (failed()) {
   <app-api-error-notice />

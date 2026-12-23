@@ -13,6 +13,7 @@ import {
   LoadCheck,
   LoadCheckValue,
 } from '../fuel-load.model';
+import { EVALUATION_TONES, checkBadgeTone } from '../check-display';
 
 @Component({
   imports: [CurrencyPipe, DatePipe, DecimalPipe, StatusBadge],
@@ -38,10 +39,7 @@ export class FuelLoadResult {
       : result;
   }
 
-  /** Low severity alerts use the neutral tone; the text still carries the severity. */
-  protected badgeTone(check: LoadCheck): StatusBadgeTone {
-    return check.result === 'Alert' && check.severity === 'Low' ? 'info' : 'alert';
-  }
+  protected readonly badgeTone = checkBadgeTone;
 
   /** Prices per liter keep the three decimals the ticket carries, day counts are whole numbers; every other value shows two. */
   protected valueFormat(item: LoadCheckValue): string {
@@ -54,9 +52,11 @@ export class FuelLoadResult {
   protected readonly authorizationLabel = computed(
     () => FUEL_LOAD_AUTHORIZATION_LABELS[this.load().authorization],
   );
-  /** An unauthorized load uses the error tone; an authorized one the neutral tone. */
   protected readonly authorizationTone = computed<StatusBadgeTone>(() =>
-    this.load().authorization === 'Unauthorized' ? 'alert' : 'info',
+    this.load().authorization === 'Unauthorized' ? 'alert' : 'success',
+  );
+  protected readonly evaluationTone = computed<StatusBadgeTone>(
+    () => EVALUATION_TONES[this.load().evaluation],
   );
   protected readonly evaluationLabel = computed(
     () => FUEL_LOAD_EVALUATION_LABELS[this.load().evaluation],

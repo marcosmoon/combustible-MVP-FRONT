@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { toSaveError } from '../../../shared/api-error-notice/save-error';
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { FuelLoad } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
@@ -11,6 +12,7 @@ const VEHICLE_OPTIONS_LIMIT = 100;
 
 /** Moves a load to another vehicle; emits the load returned by the API, with its checks re-evaluated. */
 @Component({
+  imports: [OptionsNotice],
   selector: 'app-correct-vehicle',
   template: `
     @if (open()) {
@@ -22,6 +24,10 @@ const VEHICLE_OPTIONS_LIMIT = 100;
             <option [value]="vehicle.id">{{ vehicle.plate }}</option>
           }
         </select>
+        <app-options-notice
+          [page]="vehicles.hasValue() ? vehicles.value() : undefined"
+          noun="vehículos"
+        />
         <button class="btn" type="submit" [disabled]="busy() || !vehicleId()">
           {{ busy() ? 'Guardando…' : 'Guardar' }}
         </button>

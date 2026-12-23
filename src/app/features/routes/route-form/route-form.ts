@@ -87,8 +87,11 @@ function ignoreOvernight(key: string, value: unknown): unknown {
   return key === 'overnight' ? undefined : value;
 }
 
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
+
 @Component({
   imports: [
+    OptionsNotice,
     ApiErrorNotice,
     CurrencyPipe,
     DecimalPipe,

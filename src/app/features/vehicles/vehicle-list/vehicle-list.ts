@@ -15,7 +15,7 @@ import {
 } from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
-import { Vehicle, VehicleQuery, kmPerDaySourceLabel, sourceLabel } from '../vehicle.model';
+import { Vehicle, VehicleQuery } from '../vehicle.model';
 import { VehicleImport } from '../vehicle-import/vehicle-import';
 import { VehiclesService } from '../vehicles.service';
 
@@ -102,17 +102,6 @@ export class VehicleList {
       value: (v) => v.effectiveKmPerDay,
       format: 'number',
       align: 'end',
-    },
-    {
-      id: 'kmPerDaySource',
-      header: 'Origen km/día',
-      value: (v) => kmPerDaySourceLabel(v.kmPerDaySource),
-    },
-    { id: 'tankSource', header: 'Origen tanque', value: (v) => sourceLabel(v.tankSource) },
-    {
-      id: 'performanceSource',
-      header: 'Origen rendimiento',
-      value: (v) => sourceLabel(v.performanceSource),
     },
   ];
   protected readonly actions: TableAction<Vehicle>[] = [

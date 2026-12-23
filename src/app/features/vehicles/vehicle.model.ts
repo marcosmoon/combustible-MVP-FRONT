@@ -46,10 +46,6 @@ export function sourceLabel(source: VehicleValueSource): string {
   return source === 'Adjusted' ? 'Ajustado' : 'Catálogo';
 }
 
-export function kmPerDaySourceLabel(source: VehicleKmPerDaySource): string {
-  return source === 'Vehicle' ? 'Vehículo' : 'Empresa';
-}
-
 export interface VehiclePerformanceItem {
   vehicleId: string;
   plate: string;

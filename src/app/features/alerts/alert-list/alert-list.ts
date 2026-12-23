@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -45,8 +45,18 @@ function asSeverity(value: string): LoadCheckSeverity | '' {
   return value === 'Critical' || value === 'Medium' || value === 'Low' ? value : '';
 }
 
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
+
 @Component({
-  imports: [ExportButton, AlertReview, ApiErrorNotice, DataTable, PageHeader, Pagination],
+  imports: [
+    OptionsNotice,
+    ExportButton,
+    AlertReview,
+    ApiErrorNotice,
+    DataTable,
+    PageHeader,
+    Pagination,
+  ],
   selector: 'app-alert-list',
   styleUrl: './alert-list.scss',
   templateUrl: './alert-list.html',
@@ -56,7 +66,9 @@ export class AlertList {
   private readonly vehiclesService = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
   private readonly router = inject(Router);
-  private readonly queryParams = toSignal(inject(ActivatedRoute).queryParamMap);
+  private readonly route = inject(ActivatedRoute);
+  private readonly initial = this.route.snapshot.queryParamMap;
+  private readonly queryParams = toSignal(this.route.queryParamMap);
 
   protected readonly title = computed(() => {
     const name = this.selectedCompany.companyName();
@@ -66,11 +78,14 @@ export class AlertList {
   // Filters belong to one company: switching company clears them (the vehicle may come from the link).
   protected readonly status = linkedSignal<string | null, AlertReviewStatus | ''>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => 'Open',
+    computation: (_, previous) => {
+      const status = previous ? null : this.initial.get('status');
+      return status === null ? 'Open' : asStatus(status);
+    },
   });
   protected readonly severity = linkedSignal<string | null, LoadCheckSeverity | ''>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => '',
+    computation: (_, previous) => (previous ? '' : asSeverity(this.initial.get('severity') ?? '')),
   });
   protected readonly vehicleId = linkedSignal<
     { companyId: string | null; vehicleId: string },
@@ -85,13 +100,31 @@ export class AlertList {
   });
   protected readonly from = linkedSignal<string | null, string>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => '',
+    computation: (_, previous) => (previous ? '' : (this.initial.get('from') ?? '')),
   });
   protected readonly to = linkedSignal<string | null, string>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => '',
+    computation: (_, previous) => (previous ? '' : (this.initial.get('to') ?? '')),
   });
-  protected readonly page = signal(1);
+  protected readonly page = signal(Number(this.initial.get('page')) || 1);
+
+  // The URL keeps the filters, so coming back from a load shows the list as it was.
+  private readonly keepInUrl = effect(() => {
+    const status = this.status();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        // «Abiertas» is the default; «Todas» is an empty value that must survive.
+        status: status === 'Open' ? null : status,
+        severity: this.severity() || null,
+        vehicleId: this.vehicleId() || null,
+        from: this.from() || null,
+        to: this.to() || null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+      replaceUrl: true,
+    });
+  });
 
   protected readonly query = computed<AlertQuery>(() => ({
     status: this.status() || undefined,
@@ -158,7 +191,7 @@ export class AlertList {
       format: 'badge',
       tone: (a) => SEVERITY_TONES[a.severity],
     },
-    { id: 'formula', header: 'Motivo', value: (a) => a.formula },
+    { id: 'formula', header: 'Detalle del cálculo', value: (a) => a.formula },
     {
       id: 'status',
       header: 'Estado',

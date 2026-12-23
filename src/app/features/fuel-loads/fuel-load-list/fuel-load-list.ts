@@ -1,7 +1,7 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { PagedResponse } from '../../../shared/models/paged-response';
@@ -14,6 +14,7 @@ import {
 import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
+import { EVALUATION_TONES } from '../check-display';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { FuelLoadImport } from '../fuel-load-import/fuel-load-import';
 import { VehiclesService } from '../../vehicles/vehicles.service';
@@ -30,8 +31,15 @@ import { FuelLoadsService } from '../fuel-loads.service';
 const PAGE_SIZE = 20;
 const VEHICLE_OPTIONS_LIMIT = 100;
 
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
+
+function asAuthorization(value: string): FuelLoadAuthorization | '' {
+  return value === 'Authorized' || value === 'Unauthorized' ? value : '';
+}
+
 @Component({
   imports: [
+    OptionsNotice,
     ExportButton,
     ApiErrorNotice,
     AttachTicket,
@@ -50,6 +58,8 @@ export class FuelLoadList {
   private readonly vehiclesService = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly initial = this.route.snapshot.queryParamMap;
 
   protected readonly title = computed(() => {
     const name = this.selectedCompany.companyName();
@@ -59,17 +69,32 @@ export class FuelLoadList {
   // The filter belongs to one company: switching company clears it.
   protected readonly vehicleId = linkedSignal<string | null, string>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => '',
+    computation: (_, previous) => (previous ? '' : (this.initial.get('vehicleId') ?? '')),
   });
   protected readonly onlyAlerts = linkedSignal<string | null, boolean>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => false,
+    computation: (_, previous) => !previous && this.initial.get('onlyAlerts') === 'true',
   });
   protected readonly authorization = linkedSignal<string | null, FuelLoadAuthorization | ''>({
     source: () => this.selectedCompany.companyId(),
-    computation: () => '',
+    computation: (_, previous) =>
+      previous ? '' : asAuthorization(this.initial.get('authorization') ?? ''),
   });
-  protected readonly page = signal(1);
+  protected readonly page = signal(Number(this.initial.get('page')) || 1);
+
+  // The URL keeps the filters, so coming back from a load shows the list as it was.
+  private readonly keepInUrl = effect(() => {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        vehicleId: this.vehicleId() || null,
+        authorization: this.authorization() || null,
+        onlyAlerts: this.onlyAlerts() || null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+      replaceUrl: true,
+    });
+  });
 
   protected readonly query = computed<FuelLoadQuery>(() => ({
     vehicleId: this.vehicleId() || undefined,
@@ -114,7 +139,6 @@ export class FuelLoadList {
     { id: 'date', header: 'Fecha', value: (l) => l.loadDate, format: 'date' },
     { id: 'time', header: 'Hora', value: (l) => l.loadTime },
     { id: 'station', header: 'Estación', value: (l) => l.fuelStationName },
-    { id: 'card', header: 'Tarjeta', value: (l) => l.cardNumber },
     { id: 'driver', header: 'Conductor', value: (l) => l.driverName },
     { id: 'vehicle', header: 'Vehículo', value: (l) => l.vehiclePlate },
     {
@@ -122,18 +146,21 @@ export class FuelLoadList {
       header: 'Estado',
       value: (l) => FUEL_LOAD_LINK_LABELS[l.loadLink],
       format: 'badge',
+      tone: () => 'warning',
     },
     {
       id: 'evaluation',
       header: 'Resultado',
       value: (l) => FUEL_LOAD_EVALUATION_LABELS[l.evaluation],
       format: 'badge',
+      tone: (l) => EVALUATION_TONES[l.evaluation],
     },
     {
       id: 'authorization',
       header: 'Autorización',
       value: (l) => FUEL_LOAD_AUTHORIZATION_LABELS[l.authorization],
       format: 'badge',
+      tone: (l) => (l.authorization === 'Unauthorized' ? 'alert' : 'success'),
     },
     {
       id: 'amount',
@@ -142,26 +169,13 @@ export class FuelLoadList {
       format: 'currency',
       align: 'end',
     },
-    {
-      id: 'pricePerLiter',
-      header: 'Precio por litro',
-      value: (l) => l.pricePerLiter,
-      format: 'currency',
-      align: 'end',
-    },
     { id: 'liters', header: 'Litros', value: (l) => l.liters, format: 'liters', align: 'end' },
-    {
-      id: 'odometer',
-      header: 'Odómetro',
-      value: (l) => l.odometer,
-      format: 'integer',
-      align: 'end',
-    },
     {
       id: 'ticket',
       header: 'Ticket',
       value: (l) => (l.hasTicket ? 'Comprobado' : 'Pendiente'),
       format: 'badge',
+      tone: (l) => (l.hasTicket ? 'success' : 'warning'),
     },
   ];
   protected readonly actions: TableAction<FuelLoad>[] = [
@@ -201,7 +215,7 @@ export class FuelLoadList {
   }
 
   protected onAuthorizationChange(value: string): void {
-    this.authorization.set(value === 'Authorized' || value === 'Unauthorized' ? value : '');
+    this.authorization.set(asAuthorization(value));
     this.page.set(1);
   }
 

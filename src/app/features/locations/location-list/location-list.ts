@@ -76,6 +76,7 @@ export class LocationList {
       header: 'Situación',
       value: (l) => (l.active ? 'Activa' : 'Baja'),
       format: 'badge',
+      tone: (l) => (l.active ? 'success' : 'info'),
     },
   ];
   protected readonly actions: TableAction<Location>[] = [
