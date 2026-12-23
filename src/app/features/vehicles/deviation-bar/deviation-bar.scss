@@ -10,18 +10,18 @@
   flex: 1 1 auto;
   height: 0.75rem;
   border-radius: var(--radius);
-  background: var(--color-surface-alt);
+  background: var(--bg-subtle);
 }
 
 .deviation__fill {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: var(--color-success);
+  background: var(--status-success);
 }
 
 .deviation__fill--negative {
-  background: var(--color-warning);
+  background: var(--status-warning);
 }
 
 .deviation__center {
@@ -30,7 +30,7 @@
   bottom: -2px;
   left: 50%;
   width: 1px;
-  background: var(--color-text-muted);
+  background: var(--text-muted);
 }
 
 .deviation__mark {
@@ -38,7 +38,7 @@
   top: -3px;
   bottom: -3px;
   width: 2px;
-  background: var(--color-text);
+  background: var(--text-primary);
 }
 
 .deviation__value {
@@ -48,5 +48,5 @@
 }
 
 .deviation__empty {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }

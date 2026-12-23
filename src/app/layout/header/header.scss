@@ -5,8 +5,8 @@
   height: var(--header-height);
   min-height: var(--header-height);
   padding: 0 var(--space-6);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .header__brand {
@@ -22,7 +22,7 @@
 
 .header__subtitle {
   font-size: 0.875rem;
-  opacity: 0.9;
+  color: var(--text-muted);
 }
 
 .header__actions {
@@ -34,6 +34,10 @@
 
 .header__user {
   font-size: 0.875rem;
+}
+
+.header__theme {
+  display: inline-flex;
 }
 
 .header__menu {

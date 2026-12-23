@@ -16,6 +16,14 @@
     @if (session.isSuperadmin()) {
       <app-company-selector />
     }
+    <button
+      type="button"
+      class="btn btn--secondary header__theme"
+      [attr.aria-label]="themes.theme() === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'"
+      (click)="themes.toggle()"
+    >
+      <app-icon [name]="themes.theme() === 'dark' ? 'sun' : 'moon'" />
+    </button>
     <span class="header__user">{{ session.displayName() }}</span>
     <button type="button" class="btn btn--secondary" (click)="logout()">Cerrar sesión</button>
   </div>

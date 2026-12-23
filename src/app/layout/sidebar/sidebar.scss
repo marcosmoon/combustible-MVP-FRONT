@@ -1,7 +1,7 @@
 :host {
   display: block;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
 }
 
 .sidebar {
@@ -14,7 +14,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
 .sidebar__list {
@@ -26,23 +26,23 @@
 .sidebar__link {
   display: block;
   padding: var(--space-2) var(--space-4);
-  color: var(--color-text);
+  color: var(--text-primary);
   text-decoration: none;
   border-left: 3px solid transparent;
 
   &:hover {
-    background: var(--color-surface-alt);
+    background: var(--bg-subtle);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--accent-primary);
     outline-offset: -2px;
   }
 
   &.active {
-    border-left-color: var(--color-primary);
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
+    border-left-color: var(--accent-primary);
+    background: var(--accent-soft);
+    color: var(--accent-primary);
     font-weight: 600;
   }
 }

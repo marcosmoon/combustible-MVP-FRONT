@@ -1,29 +1,29 @@
 :host {
   display: inline-block;
   padding: 0.125rem var(--space-2);
-  border: 1px solid var(--color-error);
+  border: 1px solid var(--status-error);
   border-radius: 999px;
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: var(--status-error-bg);
+  color: var(--status-error);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 :host(.status-badge--info) {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
 }
 
 :host(.status-badge--warning) {
-  border-color: var(--color-warning);
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  border-color: var(--status-warning);
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
 }
 
 :host(.status-badge--success) {
-  border-color: var(--color-success);
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  border-color: var(--status-success);
+  background: var(--status-success-bg);
+  color: var(--status-success);
 }

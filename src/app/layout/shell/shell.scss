@@ -15,9 +15,9 @@
 
 /* Client mode: re-tint the shared tokens (header, buttons, links, banner). */
 .shell--client {
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-soft: #d9f2ee;
+  --accent-primary: var(--accent-client);
+  --accent-hover: var(--accent-client-hover);
+  --accent-soft: var(--accent-client-soft);
 }
 
 .shell__header {
@@ -70,7 +70,7 @@
     z-index: 10;
     border: 0;
     padding: 0;
-    background: var(--color-backdrop);
+    background: var(--backdrop);
     cursor: pointer;
   }
 
