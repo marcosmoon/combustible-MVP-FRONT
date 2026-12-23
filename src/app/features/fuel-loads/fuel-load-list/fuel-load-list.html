@@ -3,7 +3,7 @@
     Importar cargas
   </button>
   <app-export-button actions [source]="exportLoads" fileName="cargas.csv" />
-  <a actions class="btn" routerLink="/fuel-loads/new">Capturar carga</a>
+  <a actions class="btn" routerLink="/fuel-loads/new">Registrar carga</a>
 </app-page-header>
 
 <form class="filters" (submit)="$event.preventDefault()">
@@ -18,7 +18,9 @@
     >
       <option value="">Todos</option>
       @for (vehicle of vehicleOptions(); track vehicle.id) {
-        <option [value]="vehicle.id">{{ vehicle.plate }}</option>
+        <option [value]="vehicle.id" [selected]="vehicle.id === vehicleId()">
+          {{ vehicle.plate }}
+        </option>
       }
     </select>
   </div>
@@ -31,8 +33,10 @@
       (change)="onAuthorizationChange(authorizationSelect.value)"
     >
       <option value="">Todas</option>
-      <option value="Authorized">Autorizadas</option>
-      <option value="Unauthorized">No autorizadas</option>
+      <option value="Authorized" [selected]="authorization() === 'Authorized'">Autorizadas</option>
+      <option value="Unauthorized" [selected]="authorization() === 'Unauthorized'">
+        No autorizadas
+      </option>
     </select>
   </div>
   <label class="filters__check">
@@ -45,6 +49,7 @@
     Solo con alertas
   </label>
 </form>
+<app-options-notice [page]="vehicles.hasValue() ? vehicles.value() : undefined" noun="vehículos" />
 
 @if (failed()) {
   <app-api-error-notice />

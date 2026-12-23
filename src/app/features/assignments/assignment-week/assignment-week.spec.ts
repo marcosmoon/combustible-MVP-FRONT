@@ -55,6 +55,16 @@ function week(): Week {
 }
 
 describe('AssignmentWeek', () => {
+  beforeEach(() => {
+    // jsdom has no dialog methods.
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.open = false;
+    };
+  });
+
   function setup() {
     const trips = {
       week: vi.fn(() => of(week())),
@@ -149,6 +159,9 @@ describe('AssignmentWeek', () => {
     )!.click();
     await fixture.whenStable();
     button(el, 'Dejar libre').click();
+    await fixture.whenStable();
+    expect(trips.remove).not.toHaveBeenCalled();
+    el.querySelector<HTMLButtonElement>('app-confirm-dialog .btn--danger')!.click();
     await fixture.whenStable();
 
     expect(trips.remove).toHaveBeenCalledWith('a1');

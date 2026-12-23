@@ -2,6 +2,11 @@
   <a actions class="btn" routerLink="/locations/new">Nueva ubicación</a>
 </app-page-header>
 
+<p class="hint">
+  Al armar una ruta no hace falta darlas de alta antes: se crean al buscar el lugar. Aquí puedes
+  corregirlas o darlas de baja.
+</p>
+
 <form class="filters" (submit)="$event.preventDefault()">
   <div class="filters__field">
     <label for="filter-search">Buscar</label>

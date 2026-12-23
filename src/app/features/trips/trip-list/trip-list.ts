@@ -13,6 +13,8 @@ import {
 } from '../../../shared/ui/data-table/data-table.model';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
+import { Reveal } from '../../../shared/ui/reveal/reveal';
 import { DriversService } from '../../drivers/drivers.service';
 import { RoutesService } from '../../routes/routes.service';
 import { VehiclesService } from '../../vehicles/vehicles.service';
@@ -34,7 +36,7 @@ type Editor =
 
 const PAGE_SIZE = 20;
 const OPTIONS_SIZE = 100;
-const DEFAULT_ERROR = 'No se pudo guardar el viaje. Intenta de nuevo.';
+const DEFAULT_ERROR = 'No se pudo guardar la asignación. Intenta de nuevo.';
 const FIELDS = [
   'date',
   'driverId',
@@ -46,7 +48,17 @@ const FIELDS = [
 ];
 
 @Component({
-  imports: [ApiErrorNotice, DataTable, OdometerForm, PageHeader, Pagination, TripForm, TripImport],
+  imports: [
+    ApiErrorNotice,
+    DataTable,
+    OdometerForm,
+    OptionsNotice,
+    PageHeader,
+    Pagination,
+    Reveal,
+    TripForm,
+    TripImport,
+  ],
   selector: 'app-trip-list',
   styleUrl: './trip-list.scss',
   templateUrl: './trip-list.html',
@@ -108,11 +120,11 @@ export class TripList {
     params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.driversService.list(),
   });
-  private readonly vehicles = rxResource({
+  protected readonly vehicles = rxResource({
     params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.vehiclesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });
-  private readonly routes = rxResource({
+  protected readonly routes = rxResource({
     params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.routesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });

@@ -1,5 +1,5 @@
-<form class="trip-form" aria-label="Viaje" novalidate (submit)="onSubmit($event)">
-  <h2>{{ trip() ? 'Editar viaje' : 'Nuevo viaje' }}</h2>
+<form class="trip-form" aria-label="Asignación" novalidate (submit)="onSubmit($event)">
+  <h2>{{ trip() ? 'Editar asignación' : 'Nueva asignación' }}</h2>
 
   <app-form-field
     label="Fecha"
@@ -53,7 +53,7 @@
   </app-form-field>
 
   <div class="trip-form__actions">
-    <button type="submit" class="btn" [disabled]="busy()">Guardar viaje</button>
+    <button type="submit" class="btn" [disabled]="busy()">Guardar asignación</button>
     <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
   </div>
 </form>

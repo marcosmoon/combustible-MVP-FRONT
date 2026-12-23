@@ -80,7 +80,7 @@ describe('DashboardPage', () => {
     expect(tile(el, 'Alertas abiertas')).toBe('7 3 críticas');
     expect(tile(el, 'Tickets pendientes')).toBe('4');
     expect(tile(el, 'Pérdida estimada')).toBe('$310.00 Litros $250.00 · Precio $60.00');
-    expect(tile(el, 'Alertas confirmadas')).toBe('3 de 4 revisadas');
+    expect(tile(el, 'Alertas confirmadas')).toBe('3 de 4 revisadas fueron desvío real');
   });
 
   it('highlights the critical alerts only when there are some', async () => {

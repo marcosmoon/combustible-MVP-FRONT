@@ -80,7 +80,7 @@
         <dd>
           {{ panel.confirmedAlertsCount | number: '1.0-0' }} de
           {{ panel.reviewedAlertsCount | number: '1.0-0' }}
-          <span class="kpi__detail">revisadas</span>
+          <span class="kpi__detail">revisadas fueron desvío real</span>
         </dd>
       </div>
     </dl>
@@ -98,6 +98,9 @@
 
     <section class="panel-section" aria-labelledby="risk-title">
       <h2 id="risk-title">Riesgo por vehículo</h2>
+      <p class="hint">
+        El score suma las alertas abiertas de cada vehículo: entre más alto, más riesgo.
+      </p>
       <app-vehicle-risk-list [items]="panel.vehicleRisk" (viewAlerts)="openVehicleAlerts($event)" />
     </section>
   </div>

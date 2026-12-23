@@ -50,12 +50,12 @@
     @if (linkLabel(); as label) {
       <div>
         <dt>Estado</dt>
-        <dd><app-status-badge [label]="label" /></dd>
+        <dd><app-status-badge [label]="label" tone="warning" /></dd>
       </div>
     }
     <div>
       <dt>Resultado</dt>
-      <dd><app-status-badge [label]="evaluationLabel()" /></dd>
+      <dd><app-status-badge [label]="evaluationLabel()" [tone]="evaluationTone()" /></dd>
     </div>
     <div>
       <dt>Importe</dt>
@@ -93,7 +93,10 @@
     <div>
       <dt>Ticket</dt>
       <dd>
-        <app-status-badge [label]="load().hasTicket ? 'Comprobado' : 'Pendiente'" />
+        <app-status-badge
+          [label]="load().hasTicket ? 'Comprobado' : 'Pendiente'"
+          [tone]="load().hasTicket ? 'success' : 'warning'"
+        />
         @if (!preview() && !load().hasTicket) {
           <button class="btn btn--secondary" type="button" (click)="attachTicket.emit()">
             Adjuntar ticket

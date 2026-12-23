@@ -3,7 +3,7 @@
     Importar CSV
   </button>
   <button actions type="button" class="btn" (click)="open({ kind: 'trip', trip: null })">
-    Nuevo viaje
+    Nueva asignación
   </button>
 </app-page-header>
 
@@ -32,28 +32,35 @@
 }
 
 @if (editor(); as current) {
-  @if (current.kind === 'import') {
-    <app-trip-import (imported)="refresh()" (closed)="open(null)" />
-  } @else if (current.kind === 'odometer') {
-    <app-odometer-form
-      [trip]="current.trip"
-      [busy]="saving()"
-      [serverErrors]="fieldErrors()"
-      (saved)="saveOdometer(current.trip, $event)"
-      (cancelled)="open(null)"
-    />
-  } @else {
-    <app-trip-form
-      [trip]="current.trip"
-      [drivers]="driverOptions()"
-      [vehicles]="vehicleOptions()"
-      [routes]="routeOptions()"
-      [busy]="saving()"
-      [serverErrors]="fieldErrors()"
-      (saved)="saveTrip($event)"
-      (cancelled)="open(null)"
-    />
-  }
+  <div [appReveal]="current">
+    @if (current.kind === 'import') {
+      <app-trip-import (imported)="refresh()" (closed)="open(null)" />
+    } @else if (current.kind === 'odometer') {
+      <app-odometer-form
+        [trip]="current.trip"
+        [busy]="saving()"
+        [serverErrors]="fieldErrors()"
+        (saved)="saveOdometer(current.trip, $event)"
+        (cancelled)="open(null)"
+      />
+    } @else {
+      <app-trip-form
+        [trip]="current.trip"
+        [drivers]="driverOptions()"
+        [vehicles]="vehicleOptions()"
+        [routes]="routeOptions()"
+        [busy]="saving()"
+        [serverErrors]="fieldErrors()"
+        (saved)="saveTrip($event)"
+        (cancelled)="open(null)"
+      />
+      <app-options-notice
+        [page]="vehicles.hasValue() ? vehicles.value() : undefined"
+        noun="vehículos"
+      />
+      <app-options-notice [page]="routes.hasValue() ? routes.value() : undefined" noun="rutas" />
+    }
+  </div>
 }
 
 @if (failed()) {
@@ -66,7 +73,7 @@
     [rows]="items()"
     [loading]="trips.isLoading()"
     [trackBy]="trackById"
-    emptyText="Aún no hay viajes registrados."
+    emptyText="Aún no hay asignaciones registradas."
     (action)="onAction($event)"
   />
   <app-pagination

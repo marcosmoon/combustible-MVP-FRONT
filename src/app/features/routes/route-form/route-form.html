@@ -120,6 +120,11 @@
         </button>
       </div>
 
+      <label>
+        <input id="rt-calculate" type="checkbox" [formField]="form.calculate" />
+        Calcular km y casetas automáticamente
+      </label>
+
       @if (form.calculate().value()) {
         <label for="rt-vehicle">Vehículo (para estimar combustible)</label>
         <select #vehicle id="rt-vehicle" (change)="vehicleId.set(vehicle.value)">
@@ -130,6 +135,10 @@
             </option>
           }
         </select>
+        <app-options-notice
+          [page]="vehicles.hasValue() ? vehicles.value() : undefined"
+          noun="vehículos"
+        />
 
         @if (preview.isLoading()) {
           <p class="loading" role="status">Calculando…</p>
@@ -240,11 +249,6 @@
           </details>
         }
       }
-
-      <label>
-        <input id="rt-calculate" type="checkbox" [formField]="form.calculate" />
-        Calcular km y casetas automáticamente
-      </label>
 
       @if (!form.calculate().value()) {
         <app-form-field

@@ -47,6 +47,10 @@
                 }
               </select>
             </app-form-field>
+            <app-options-notice
+              [page]="vehicles.hasValue() ? vehicles.value() : undefined"
+              noun="vehículos"
+            />
           } @else {
             <app-form-field
               label="Tarjeta"
@@ -203,29 +207,25 @@
       </section>
 
       <section class="step" aria-labelledby="step-checks-title">
-        <h2 id="step-checks-title">4. Validación previa</h2>
-        <details>
-          <summary>Validación previa (casillas de prueba)</summary>
-          <fieldset class="choice choice--checks">
-            <legend>Casillas de prueba</legend>
-            <label>
-              <input type="checkbox" [formField]="form.faceMatch" />
-              La selfie coincide
-            </label>
-            <label>
-              <input type="checkbox" [formField]="form.gpsOnStation" />
-              Ubicación en la gasolinera
-            </label>
-            <label>
-              <input type="checkbox" [formField]="form.odometerPhoto" />
-              Foto del odómetro con cámara
-            </label>
-            <p class="hint">
-              Estas tres validaciones las envía la app del conductor en producción; aquí son
-              casillas de prueba.
-            </p>
-          </fieldset>
-        </details>
+        <h2 id="step-checks-title">4. Datos de la app del conductor (simulados)</h2>
+        <fieldset class="choice choice--checks" aria-describedby="fl-simulated-help">
+          <legend class="visually-hidden">Datos simulados</legend>
+          <label>
+            <input type="checkbox" [formField]="form.faceMatch" />
+            La selfie coincide
+          </label>
+          <label>
+            <input type="checkbox" [formField]="form.gpsOnStation" />
+            Ubicación en la gasolinera
+          </label>
+          <label>
+            <input type="checkbox" [formField]="form.odometerPhoto" />
+            Foto del odómetro con cámara
+          </label>
+        </fieldset>
+        <p class="hint" id="fl-simulated-help">
+          En producción los envía la app del conductor; aquí se marcan a mano.
+        </p>
       </section>
 
       <div class="fuel-load-form__actions">

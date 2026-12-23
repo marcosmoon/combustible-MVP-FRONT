@@ -5,6 +5,9 @@ import { SelectedCompanyService } from '../../../core/selected-company/selected-
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog';
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
+import { Reveal } from '../../../shared/ui/reveal/reveal';
 import { RoutesService } from '../../routes/routes.service';
 import { TripForm } from '../../trips/trip-form/trip-form';
 import { SaveTripRequest, TripOption, WeekCell, WeekDriver } from '../../trips/trip.model';
@@ -48,7 +51,7 @@ function rangeLabel(from: string, to: string): string {
 
 /** Table of the week: one row per driver, one cell per day with the vehicle and route; a click edits the cell. */
 @Component({
-  imports: [ApiErrorNotice, PageHeader, TripForm],
+  imports: [ApiErrorNotice, ConfirmDialog, OptionsNotice, PageHeader, Reveal, TripForm],
   selector: 'app-assignment-week',
   styleUrl: './assignment-week.scss',
   templateUrl: './assignment-week.html',
@@ -95,11 +98,11 @@ export class AssignmentWeek {
       : [];
   });
 
-  private readonly vehicles = rxResource({
+  protected readonly vehicles = rxResource({
     params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.vehiclesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });
-  private readonly routes = rxResource({
+  protected readonly routes = rxResource({
     params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.routesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });
@@ -167,7 +170,14 @@ export class AssignmentWeek {
     this.run(id ? this.service.update(id, request) : this.service.create(request));
   }
 
+  /** Freeing deletes the assignment, so it asks first. */
+  protected readonly confirmingFree = linkedSignal<Editing | null, boolean>({
+    source: this.editing,
+    computation: () => false,
+  });
+
   protected free(): void {
+    this.confirmingFree.set(false);
     const id = this.editing()?.cell.assignmentId;
     if (id) {
       this.run(this.service.remove(id));

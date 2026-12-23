@@ -39,7 +39,13 @@ describe('AlertList', () => {
         provideRouter([]),
         { provide: AlertsService, useValue: service },
         { provide: VehiclesService, useValue: { list: vi.fn(() => of(page(vehicles))) } },
-        { provide: ActivatedRoute, useValue: { queryParamMap: params.asObservable() } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: params.asObservable(),
+            snapshot: { queryParamMap: convertToParamMap({}) },
+          },
+        },
       ],
     });
     const fixture = TestBed.createComponent(AlertList);

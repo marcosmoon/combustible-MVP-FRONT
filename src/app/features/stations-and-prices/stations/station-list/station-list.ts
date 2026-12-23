@@ -85,7 +85,7 @@ export class StationList {
     },
     {
       id: 'origin',
-      header: 'Origen',
+      header: 'Origen del dato',
       value: (station) => STATION_ORIGIN_LABELS[station.origin],
     },
   ];

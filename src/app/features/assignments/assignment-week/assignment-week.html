@@ -12,7 +12,7 @@
 }
 
 @if (editing(); as current) {
-  <section class="week-editor" aria-label="Editar asignación">
+  <section class="week-editor" aria-label="Editar asignación" [appReveal]="current">
     @if (current.cell.note; as note) {
       <p class="hint">{{ note }}</p>
     }
@@ -27,12 +27,32 @@
       (cancelled)="close()"
     />
     @if (current.cell.assignmentId) {
-      <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="free()">
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="saving()"
+        (click)="confirmingFree.set(true)"
+      >
         Dejar libre
       </button>
     }
+    <app-options-notice
+      [page]="vehicles.hasValue() ? vehicles.value() : undefined"
+      noun="vehículos"
+    />
+    <app-options-notice [page]="routes.hasValue() ? routes.value() : undefined" noun="rutas" />
   </section>
 }
+
+<app-confirm-dialog
+  [open]="confirmingFree()"
+  title="Dejar libre"
+  message="Se borrará la asignación de este conductor para ese día."
+  confirmLabel="Dejar libre"
+  [busy]="saving()"
+  (confirmed)="free()"
+  (cancelled)="confirmingFree.set(false)"
+/>
 
 @if (failed()) {
   <app-api-error-notice />

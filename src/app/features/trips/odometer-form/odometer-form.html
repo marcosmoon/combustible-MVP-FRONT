@@ -24,6 +24,7 @@
     label="Explicación de la desviación"
     fieldId="odo-explanation"
     [field]="form.explanation"
+    hint="Solo es obligatoria si los km reales se desvían de lo previsto más del margen de tu empresa."
     [serverErrors]="errorsFor('explanation')"
   >
     <textarea id="odo-explanation" rows="3" [formField]="form.explanation"></textarea>

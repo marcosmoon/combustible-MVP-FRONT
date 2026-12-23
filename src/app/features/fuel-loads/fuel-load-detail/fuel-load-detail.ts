@@ -1,8 +1,8 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
@@ -54,6 +54,10 @@ interface GroupView {
 export class FuelLoadDetail {
   private readonly service = inject(FuelLoadsService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly cameFromTheApp =
+    this.router.lastSuccessfulNavigation()?.previousNavigation != null;
   private readonly id = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id'))),
     { initialValue: null },
@@ -102,6 +106,14 @@ export class FuelLoadDetail {
   protected readonly reviewId = signal<string | null>(null);
   protected readonly reopenId = signal<string | null>(null);
   protected readonly ticketTarget = signal<FuelLoad | null>(null);
+
+  /** Returns to the list or alerts it was opened from; opened directly, the link goes to the loads. */
+  protected back(event: Event): void {
+    if (this.cameFromTheApp) {
+      event.preventDefault();
+      this.location.back();
+    }
+  }
 
   protected onAlertUpdated(): void {
     this.closeDialogs();

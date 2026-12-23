@@ -1,5 +1,5 @@
 <app-page-header title="Detalle de la carga">
-  <a actions class="btn btn--secondary" routerLink="/fuel-loads">Volver a cargas</a>
+  <a actions class="btn btn--secondary" routerLink="/fuel-loads" (click)="back($event)">Volver</a>
 </app-page-header>
 
 @if (notFound()) {

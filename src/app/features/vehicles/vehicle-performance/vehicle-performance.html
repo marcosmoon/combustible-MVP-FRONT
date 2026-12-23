@@ -26,7 +26,8 @@
 } @else if (data(); as report) {
   <p class="hint">
     El rendimiento real son los km entre litros de las cargas autorizadas. La marca de la barra es
-    la tolerancia de la empresa ({{ report.toleranceMarkPercent | number: '1.0-1' }} %).
+    la tolerancia de la empresa ({{ report.toleranceMarkPercent | number: '1.0-1' }} %). El score
+    suma las alertas abiertas del vehículo: entre más alto, más riesgo.
   </p>
   @if (report.items.length === 0) {
     <p class="hint">No hay vehículos registrados.</p>

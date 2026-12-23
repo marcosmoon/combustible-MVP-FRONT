@@ -95,28 +95,38 @@ describe('FuelLoadList', () => {
     const row = el.querySelector('tbody tr');
     expect(row?.textContent).toContain('09/12/2026');
     expect(row?.textContent).toContain('Estación Centro');
-    expect(row?.textContent).toContain('T-123');
     expect(row?.textContent).toContain('Ana');
     expect(row?.textContent).toContain('ABC-123');
     expect(row?.textContent).toContain('$1,234.50');
     expect(row?.textContent).toContain('49.38 L');
-    expect(el.querySelector('a[href="/fuel-loads/new"]')?.textContent).toContain('Capturar carga');
+    expect(el.querySelector('a[href="/fuel-loads/new"]')?.textContent).toContain('Registrar carga');
   });
 
-  it('shows time, odometer and the ticket state', async () => {
+  it('shows the time and the ticket state', async () => {
     const { fixture, el } = setup(() =>
       of(page([load({ odometer: 45230 }), load({ id: 'l2', odometer: null, hasTicket: true })])),
     );
     await fixture.whenStable();
 
     const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
-    expect(headers).toEqual(expect.arrayContaining(['Hora', 'Odómetro', 'Ticket']));
+    expect(headers).toEqual(expect.arrayContaining(['Hora', 'Ticket']));
     const rows = el.querySelectorAll('tbody tr');
     expect(rows[0].textContent).toContain('14:30');
-    expect(rows[0].textContent).toContain('45,230');
     expect(rows[0].textContent).toContain('Pendiente');
     expect(rows[1].textContent).toContain('Comprobado');
     expect(rows[1].textContent).toContain('—');
+  });
+
+  it('colors each state by what it means', async () => {
+    const { fixture, el } = setup(() => of(page([load({ hasTicket: true })])));
+    await fixture.whenStable();
+
+    const tone = (label: string) =>
+      Array.from(el.querySelectorAll('tbody app-status-badge')).find(
+        (badge) => badge.textContent?.trim() === label,
+      )?.className;
+    expect(tone('Autorizada')).toContain('status-badge--success');
+    expect(tone('Comprobado')).toContain('status-badge--success');
   });
 
   it('labels loads without driver', async () => {

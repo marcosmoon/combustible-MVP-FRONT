@@ -2,6 +2,7 @@ import { StatusBadgeTone } from '../../shared/ui/status-badge/status-badge';
 import {
   LOAD_CHECK_RESULT_LABELS,
   LOAD_CHECK_SEVERITY_LABELS,
+  FuelLoadEvaluation,
   LoadCheck,
   LoadControl,
 } from './fuel-load.model';
@@ -35,6 +36,12 @@ export const CHECK_GROUPS: readonly CheckGroup[] = [
     controls: ['TicketDuplicate', 'TicketAmount', 'TicketDeadline'],
   },
 ];
+
+export const EVALUATION_TONES: Readonly<Record<FuelLoadEvaluation, StatusBadgeTone>> = {
+  Passed: 'success',
+  Alert: 'alert',
+  NotEvaluated: 'info',
+};
 
 /** The symbol and the text carry the result; the color is only a reinforcement. */
 export function checkBadgeLabel(check: LoadCheck): string {
