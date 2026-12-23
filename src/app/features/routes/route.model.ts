@@ -14,6 +14,8 @@ export interface RouteLeg {
   /** Null when there is a toll of unknown price. */
   tollAmount: number | null;
   tollSource: RouteDataSource;
+  /** Encoded line of the leg, only in previews. */
+  polyline?: string | null;
 }
 
 export interface FleetRoute {
@@ -31,6 +33,10 @@ export interface FleetRoute {
   calculatedAt: string | null;
   stops: RouteStop[];
   legs: RouteLeg[];
+}
+
+export interface MapConfig {
+  browserKey: string | null;
 }
 
 export interface RouteQuery {
@@ -53,6 +59,8 @@ export interface SaveRouteRequest {
   stops?: RouteStopRequest[];
   calculate?: boolean;
   legTolls?: (number | null)[];
+  /** Length of the way chosen for each leg; null is the default one. */
+  legDistancesKm?: (number | null)[];
 }
 
 export interface SetRouteStatusRequest {
@@ -64,6 +72,7 @@ export interface RoutePreviewRequest {
   destinationId: string;
   stops: RouteStopRequest[];
   vehicleId: string | null;
+  legDistancesKm?: (number | null)[];
 }
 
 export interface FuelEstimate {
@@ -80,4 +89,15 @@ export interface RoutePreview {
   tollAmount: number | null;
   legs: RouteLeg[];
   fuel: FuelEstimate | null;
+  stations: RouteStation[];
+}
+
+/** Gas station next to the route; `km` is measured from its start. */
+export interface RouteStation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  km: number;
+  price: number | null;
 }

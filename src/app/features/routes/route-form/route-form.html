@@ -6,130 +6,122 @@
   <p class="loading" role="status">Cargando…</p>
 } @else {
   <form class="route-form" novalidate (submit)="onSubmit($event)">
-    @if (saveError(); as message) {
-      <app-api-error-notice [message]="message" />
-    }
-
-    <app-form-field
-      label="Nombre"
-      fieldId="rt-name"
-      hint="Si lo dejas vacío se llamará «Origen → Destino»"
-      [field]="form.name"
-      [serverErrors]="errorsFor('name')"
-    >
-      <input id="rt-name" type="text" [formField]="form.name" />
-    </app-form-field>
-
-    <div class="route-form__location">
-      <app-form-field
-        label="Origen"
-        fieldId="rt-origin"
-        [field]="form.originId"
-        [serverErrors]="errorsFor('originId')"
-      >
-        <select id="rt-origin" [formField]="form.originId">
-          <option value="">Selecciona…</option>
-          @for (option of options(); track option.id) {
-            <option [value]="option.id">{{ option.name }}</option>
-          }
-        </select>
-      </app-form-field>
-      <button type="button" class="btn btn--secondary" (click)="openLocationDialog('originId')">
-        Nueva ubicación
-        <span class="visually-hidden"> de origen</span>
-      </button>
-    </div>
-
-    <fieldset class="route-form__stops">
-      <legend>Paradas</legend>
-      @for (stop of stops(); track stop.key; let i = $index, first = $first, last = $last) {
-        <div class="route-form__stop">
-          <label [for]="'rt-stop-' + i">Parada {{ i + 1 }}</label>
-          <select
-            #stopSelect
-            [id]="'rt-stop-' + i"
-            (change)="updateStop(stop.key, { locationId: stopSelect.value })"
-          >
-            <option value="" [selected]="stop.locationId === ''">Selecciona…</option>
-            @for (option of options(); track option.id) {
-              <option [value]="option.id" [selected]="option.id === stop.locationId">
-                {{ option.name }}
-              </option>
-            }
-          </select>
-          <label>
-            <input
-              #overnight
-              type="checkbox"
-              [checked]="stop.overnight"
-              (change)="updateStop(stop.key, { overnight: overnight.checked })"
-            />
-            Pernocta
-          </label>
-          <button
-            type="button"
-            class="btn btn--secondary"
-            [disabled]="first"
-            [attr.aria-label]="'Subir parada ' + (i + 1)"
-            (click)="moveStop(i, -1)"
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            class="btn btn--secondary"
-            [disabled]="last"
-            [attr.aria-label]="'Bajar parada ' + (i + 1)"
-            (click)="moveStop(i, 1)"
-          >
-            ↓
-          </button>
-          <button
-            type="button"
-            class="btn btn--secondary"
-            [attr.aria-label]="'Quitar parada ' + (i + 1)"
-            (click)="removeStop(stop.key)"
-          >
-            Quitar
-          </button>
-        </div>
+    <div class="route-form__panel">
+      @if (saveError(); as message) {
+        <app-api-error-notice [message]="message" />
       }
-      <button type="button" class="btn btn--secondary" (click)="addStop()">Añadir parada</button>
-    </fieldset>
 
-    <div class="route-form__location">
       <app-form-field
-        label="Destino"
-        fieldId="rt-destination"
-        [field]="form.destinationId"
-        [serverErrors]="errorsFor('destinationId')"
+        label="Nombre"
+        fieldId="rt-name"
+        hint="Si lo dejas vacío se llamará «Origen → Destino»"
+        [field]="form.name"
+        [serverErrors]="errorsFor('name')"
       >
-        <select id="rt-destination" [formField]="form.destinationId">
-          <option value="">Selecciona…</option>
-          @for (option of options(); track option.id) {
-            <option [value]="option.id">{{ option.name }}</option>
-          }
-        </select>
+        <input id="rt-name" type="text" [formField]="form.name" />
       </app-form-field>
-      <button
-        type="button"
-        class="btn btn--secondary"
-        (click)="openLocationDialog('destinationId')"
-      >
-        Nueva ubicación
-        <span class="visually-hidden"> de destino</span>
-      </button>
-    </div>
 
-    <label>
-      <input id="rt-calculate" type="checkbox" [formField]="form.calculate" />
-      Calcular km y casetas con el proveedor de rutas
-    </label>
+      <div class="route-form__ends">
+        @for (end of [0, points().length - 1]; track points()[end].key) {
+          <app-place-picker
+            [showLabel]="true"
+            [inputId]="'rt-point-' + end"
+            [label]="end === 0 ? 'Sale de (A)' : 'Termina en (B)'"
+            [selectedName]="nameOf(points()[end].locationId)"
+            [saved]="options()"
+            [busy]="search()?.key === points()[end].key && !!search()?.busy"
+            [results]="search()?.key === points()[end].key ? (search()?.results ?? null) : null"
+            (searched)="searchPlaces(points()[end].key, $event)"
+            (savedChosen)="updatePoint(points()[end].key, { locationId: $event })"
+            (placeChosen)="choosePlace(points()[end].key, $event)"
+          />
+        }
+      </div>
 
-    @if (form.calculate().value()) {
-      <fieldset class="route-form__estimate">
-        <legend>Estimación</legend>
-        <label for="rt-vehicle">Vehículo (opcional)</label>
+      <span id="rt-stops-title">Paradas en orden</span>
+      <ol class="route-form__points" aria-labelledby="rt-stops-title">
+        @for (point of points(); track point.key; let i = $index, first = $first, last = $last) {
+          @if (!first && !last) {
+            <li
+              class="route-form__point"
+              (dragover)="$event.preventDefault()"
+              (drop)="drop($event, i)"
+            >
+              <span
+                class="route-form__handle"
+                draggable="true"
+                title="Arrastra para ordenar"
+                aria-hidden="true"
+                (dragstart)="dragged.set(i)"
+                (dragend)="dragged.set(null)"
+                >⠿ {{ mark(i) }}</span
+              >
+              <app-place-picker
+                [inputId]="'rt-point-' + i"
+                [label]="pointLabel(i)"
+                [selectedName]="nameOf(point.locationId)"
+                [saved]="options()"
+                [busy]="search()?.key === point.key && !!search()?.busy"
+                [results]="search()?.key === point.key ? (search()?.results ?? null) : null"
+                (searched)="searchPlaces(point.key, $event)"
+                (savedChosen)="updatePoint(point.key, { locationId: $event })"
+                (placeChosen)="choosePlace(point.key, $event)"
+              />
+              <div class="route-form__tools">
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  [disabled]="i === 1"
+                  [attr.aria-label]="'Subir ' + pointLabel(i)"
+                  (click)="movePoint(i, i - 1)"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  [disabled]="i === points().length - 2"
+                  [attr.aria-label]="'Bajar ' + pointLabel(i)"
+                  (click)="movePoint(i, i + 1)"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  [attr.aria-label]="'Quitar ' + pointLabel(i)"
+                  (click)="removePoint(point.key)"
+                >
+                  Quitar
+                </button>
+              </div>
+              <label class="route-form__overnight">
+                <input
+                  #overnight
+                  type="checkbox"
+                  [checked]="point.overnight"
+                  (change)="updatePoint(point.key, { overnight: overnight.checked })"
+                />
+                Pernocta
+              </label>
+            </li>
+          }
+        }
+      </ol>
+      <div class="route-form__actions">
+        <button type="button" class="btn btn--secondary" (click)="addStop()">Añadir parada</button>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="!canSort() || sorting()"
+          (click)="sortStops()"
+        >
+          Ordenar por cercanía
+        </button>
+      </div>
+
+      @if (form.calculate().value()) {
+        <label for="rt-vehicle">Vehículo (para estimar combustible)</label>
         <select #vehicle id="rt-vehicle" (change)="vehicleId.set(vehicle.value)">
           <option value="">Sin vehículo</option>
           @for (option of vehicleOptions(); track option.id) {
@@ -138,100 +130,156 @@
             </option>
           }
         </select>
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [disabled]="previewing()"
-          (click)="calculate()"
-        >
-          Calcular
-        </button>
 
-        @if (preview(); as result) {
-          <table aria-label="Tramos de la ruta">
-            <thead>
-              <tr>
-                <th scope="col">Tramo</th>
-                <th scope="col" class="num">Km</th>
-                <th scope="col" class="num">Casetas</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (leg of result.legs; track $index; let i = $index) {
-                <tr>
-                  <td>{{ leg.fromName }} → {{ leg.toName }}</td>
-                  <td class="num">{{ leg.distanceKm | number: '1.0-2' }}</td>
-                  <td class="num">
-                    @if (leg.tollAmount === null) {
-                      <label [for]="'rt-toll-' + i">Importe desconocido</label>
-                      <input
-                        #toll
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        [id]="'rt-toll-' + i"
-                        [attr.value]="legTolls()[i] ?? null"
-                        (input)="setLegToll(i, toll.value)"
-                      />
-                    } @else {
-                      {{ leg.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          <p role="status">
-            Total: {{ result.distanceKm | number: '1.0-2' }} km · casetas
-            @if (result.tollAmount === null) {
-              con importe desconocido
-            } @else {
-              {{ result.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-            }
-            @if (result.fuel; as fuel) {
-              · {{ fuel.liters | number: '1.2-2' }} L
-              @if (fuel.fuelCost === null) {
-                (sin precio de referencia)
-              } @else {
-                · gasolina
-                {{ fuel.fuelCost | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-              }
-            }
-          </p>
+        @if (preview.isLoading()) {
+          <p class="loading" role="status">Calculando…</p>
+        } @else if (previewError(); as message) {
+          <app-api-error-notice [message]="message" />
+          <button type="button" class="btn btn--secondary" (click)="preview.reload()">
+            Reintentar
+          </button>
         }
-      </fieldset>
-    } @else {
-      <app-form-field
-        label="Distancia (km)"
-        fieldId="rt-distance"
-        [field]="form.distanceKm"
-        [serverErrors]="errorsFor('distanceKm')"
-      >
-        <input id="rt-distance" type="number" step="any" [formField]="form.distanceKm" />
-      </app-form-field>
 
-      <app-form-field
-        label="Duración estimada (min)"
-        fieldId="rt-minutes"
-        [field]="form.estimatedMinutes"
-        [serverErrors]="errorsFor('estimatedMinutes')"
-      >
-        <input id="rt-minutes" type="number" step="1" [formField]="form.estimatedMinutes" />
-      </app-form-field>
-    }
+        @if (result(); as result) {
+          <ul class="route-form__legs" aria-label="Tramos de la ruta">
+            @for (leg of result.legs; track $index; let i = $index) {
+              <li>
+                <button
+                  type="button"
+                  class="btn btn--secondary route-form__ways-button"
+                  (click)="showAlternatives(i)"
+                >
+                  Rutas alternas
+                </button>
+                {{ leg.fromName }} → {{ leg.toName }}: {{ leg.distanceKm | number: '1.0-2' }} km
+                @if (leg.tollAmount === null) {
+                  <label [for]="'rt-toll-' + i">Casetas (importe desconocido)</label>
+                  <input
+                    #toll
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    [id]="'rt-toll-' + i"
+                    [attr.value]="legTolls()[i] ?? null"
+                    (input)="setLegToll(i, toll.value)"
+                  />
+                } @else {
+                  · casetas {{ leg.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                }
+                @if (alternatives(); as open) {
+                  @if (open.leg === i) {
+                    @if (open.busy) {
+                      <p class="loading" role="status">Buscando rutas…</p>
+                    } @else {
+                      <ul class="route-form__ways" aria-label="Rutas alternas">
+                        @for (way of open.options; track $index; let n = $index) {
+                          <li>
+                            <button
+                              type="button"
+                              class="btn btn--secondary"
+                              [attr.aria-pressed]="way.distanceKm === leg.distanceKm"
+                              (click)="chooseAlternative(n)"
+                            >
+                              {{ way.distanceKm | number: '1.0-2' }} km · {{ way.minutes }} min ·
+                              casetas
+                              @if (way.tollAmount === null) {
+                                desconocidas
+                              } @else {
+                                {{ way.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                              }
+                            </button>
+                          </li>
+                        }
+                      </ul>
+                      @if (open.options.length < 2) {
+                        <p class="hint">Google no encontró otro camino para este tramo.</p>
+                      }
+                    }
+                  }
+                }
+              </li>
+            }
+          </ul>
 
-    <div class="route-form__actions">
-      <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
-      <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+          <section class="route-form__summary" aria-label="Resumen" aria-live="polite">
+            <strong>{{ result.distanceKm | number: '1.0-2' }} km · {{ result.minutes }} min</strong>
+            <span>
+              Casetas:
+              @if (result.tollAmount === null) {
+                importe desconocido
+              } @else {
+                {{ result.tollAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+              }
+            </span>
+            @if (result.fuel; as fuel) {
+              <span>
+                Combustible: {{ fuel.liters | number: '1.2-2' }} L
+                @if (fuel.fuelCost === null) {
+                  (sin precio de referencia)
+                } @else {
+                  · {{ fuel.fuelCost | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                }
+              </span>
+            }
+          </section>
+
+          <details class="route-form__stations">
+            <summary>Gasolineras en el camino ({{ result.stations.length }})</summary>
+            <ul>
+              @for (station of result.stations; track station.id) {
+                <li>
+                  km {{ station.km | number: '1.0-1' }} · {{ station.name }}
+                  @if (station.price !== null) {
+                    · {{ station.price | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}/L
+                  }
+                </li>
+              } @empty {
+                <li>No encontramos gasolineras pegadas a la ruta.</li>
+              }
+            </ul>
+          </details>
+        }
+      }
+
+      <label>
+        <input id="rt-calculate" type="checkbox" [formField]="form.calculate" />
+        Calcular km y casetas automáticamente
+      </label>
+
+      @if (!form.calculate().value()) {
+        <app-form-field
+          label="Distancia (km)"
+          fieldId="rt-distance"
+          [field]="form.distanceKm"
+          [serverErrors]="errorsFor('distanceKm')"
+        >
+          <input id="rt-distance" type="number" step="any" [formField]="form.distanceKm" />
+        </app-form-field>
+
+        <app-form-field
+          label="Duración estimada (min)"
+          fieldId="rt-minutes"
+          [field]="form.estimatedMinutes"
+          [serverErrors]="errorsFor('estimatedMinutes')"
+        >
+          <input id="rt-minutes" type="number" step="1" [formField]="form.estimatedMinutes" />
+        </app-form-field>
+      }
+
+      <div class="route-form__actions">
+        <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
+        <a class="btn btn--secondary" [routerLink]="listUrl">Cancelar</a>
+      </div>
     </div>
-  </form>
 
-  <app-location-dialog
-    [open]="dialogTarget() !== null"
-    [busy]="savingLocation()"
-    [errorMessage]="locationError()"
-    [serverErrors]="locationFieldErrors()"
-    (submitted)="createLocation($event)"
-    (cancelled)="closeLocationDialog()"
-  />
+    <app-route-map
+      class="route-form__map"
+      [browserKey]="browserKey()"
+      [points]="mapPoints()"
+      [stations]="mapStations()"
+      [lines]="mapLines()"
+      [alternatives]="otherLines()"
+      (alternativeChosen)="chooseAlternative($event)"
+    />
+  </form>
 }

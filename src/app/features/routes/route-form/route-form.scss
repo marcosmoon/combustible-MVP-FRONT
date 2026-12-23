@@ -1,49 +1,101 @@
 .route-form {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(20rem, 26rem) 1fr;
   gap: var(--space-4);
-  max-width: 40rem;
+  align-items: start;
 }
 
+.route-form__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.route-form__map {
+  position: sticky;
+  top: var(--space-4);
+  height: calc(100vh - var(--header-height) - 7rem);
+  min-height: 24rem;
+}
+
+.route-form__points,
+.route-form__legs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route-form__point {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.route-form__handle {
+  min-width: 2.5rem;
+  font-weight: 700;
+  cursor: grab;
+}
+
+.route-form__tools,
 .route-form__actions {
   display: flex;
+  gap: var(--space-1);
+}
+
+.route-form__ends {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
+}
+
+.route-form__stations ul {
+  max-height: 14rem;
+  overflow-y: auto;
+  padding-left: var(--space-4);
+}
+
+.route-form__ways-button {
+  display: block;
+}
+
+.route-form__ways [aria-pressed='true'] {
+  font-weight: 700;
+  background: var(--color-primary-soft);
+}
+
+.route-form__ways {
+  list-style: none;
+  padding: 0;
+}
+
+.route-form__overnight {
+  grid-column: 2;
+}
+
+.route-form__summary {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
 }
 
 .loading {
   margin: 0;
 }
 
-.route-form__location {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-
-  app-form-field {
-    flex: 1 1 12rem;
+@media (max-width: 900px) {
+  .route-form {
+    grid-template-columns: 1fr;
   }
-}
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.route-form__stops,
-.route-form__estimate {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.route-form__stop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  .route-form__map {
+    position: static;
+    height: 20rem;
+  }
 }

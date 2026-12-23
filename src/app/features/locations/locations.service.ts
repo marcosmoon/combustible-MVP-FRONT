@@ -45,6 +45,11 @@ export class LocationsService {
     return this.http.post<Location>(BASE_URL, request);
   }
 
+  /** Reuses the location of a searched place or creates it. */
+  fromPlace(request: SaveLocationRequest): Observable<Location> {
+    return this.http.post<Location>(`${BASE_URL}/from-place`, request);
+  }
+
   update(id: string, request: SaveLocationRequest): Observable<Location> {
     return this.http.put<Location>(`${BASE_URL}/${id}`, request);
   }

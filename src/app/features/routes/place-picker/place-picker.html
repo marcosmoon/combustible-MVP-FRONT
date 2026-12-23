@@ -1,0 +1,41 @@
+<div class="place-picker" (focusout)="focusLeft($event)" (keydown.escape)="close()">
+  <label [class.place-picker__label]="!showLabel()" [for]="inputId()">{{ label() }}</label>
+  <input
+    #box
+    type="search"
+    autocomplete="off"
+    placeholder="Busca una dirección o lugar"
+    [id]="inputId()"
+    [value]="text()"
+    [attr.aria-busy]="busy()"
+    (focus)="show(); box.select()"
+    (input)="type(box.value)"
+    (keydown.enter)="$event.preventDefault(); search()"
+  />
+  @if (open()) {
+    <ul class="place-picker__list" [attr.aria-label]="'Sugerencias de ' + label()">
+      @for (option of matches(); track option.id) {
+        <li>
+          <button type="button" data-saved (click)="chooseSaved(option)">
+            ★ {{ option.name }}
+          </button>
+        </li>
+      }
+      @for (candidate of results() ?? []; track candidate.placeId) {
+        <li>
+          <button type="button" data-result (click)="choosePlace(candidate)">
+            {{ candidate.name }}
+            @if (candidate.address) {
+              <small>{{ candidate.address }}</small>
+            }
+          </button>
+        </li>
+      }
+      @if (busy()) {
+        <li class="hint">Buscando…</li>
+      } @else if (results()?.length === 0) {
+        <li class="hint">Sin resultados.</li>
+      }
+    </ul>
+  }
+</div>
