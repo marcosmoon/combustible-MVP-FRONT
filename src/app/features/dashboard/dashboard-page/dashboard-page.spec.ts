@@ -45,7 +45,7 @@ describe('DashboardPage', () => {
     get: (days: number) => Observable<Dashboard>,
     periods: () => Observable<ReportPeriod[]> = () => of(periodsOf('Dashboard', 30, [7, 30, 90])),
   ) {
-    const service = { get: vi.fn(get) };
+    const service = { get: vi.fn(get), exportLoss: vi.fn(() => of(new Blob())) };
     const periodsService = { list: vi.fn(periods) };
     TestBed.configureTestingModule({
       imports: [DashboardPage],
@@ -105,6 +105,22 @@ describe('DashboardPage', () => {
     expect(el.querySelector('app-daily-spend-chart .chart__bar')).not.toBeNull();
     expect(el.querySelector('app-vehicle-risk-list')?.textContent).toContain('ABC-123');
     expect(el.querySelector('a[href="/alerts"]')?.textContent).toContain('Ver alertas');
+  });
+
+  it('exports the loss of the chosen period', async () => {
+    const { fixture, service, el } = setup(() => of(dashboard));
+    await fixture.whenStable();
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    const button = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Exportar pérdida',
+    );
+    button?.click();
+
+    expect(service.exportLoss).toHaveBeenCalledWith(30);
+    vi.restoreAllMocks();
   });
 
   it('reloads with the chosen period', async () => {
