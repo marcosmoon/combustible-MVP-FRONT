@@ -1,12 +1,12 @@
 <dialog
   #dialog
   class="confirm-dialog"
-  aria-labelledby="confirm-dialog-title"
-  aria-describedby="confirm-dialog-message"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="messageId"
   (cancel)="onCancel($event)"
 >
-  <h2 id="confirm-dialog-title" class="confirm-dialog__title">{{ title() }}</h2>
-  <p id="confirm-dialog-message">{{ message() }}</p>
+  <h2 [id]="titleId" class="confirm-dialog__title">{{ title() }}</h2>
+  <p [id]="messageId">{{ message() }}</p>
   <div class="confirm-dialog__actions">
     <button type="button" class="btn btn--secondary" autofocus (click)="cancelled.emit()">
       Cancelar

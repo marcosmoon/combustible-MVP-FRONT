@@ -105,6 +105,19 @@
 />
 
 <app-confirm-dialog
+  title="Reemplazar la contraseña"
+  [message]="
+    'La contraseña temporal de ' +
+    (created()?.name ?? '') +
+    ' no se volverá a mostrar. Compártela antes de dar de alta a otro usuario.'
+  "
+  confirmLabel="Dar de alta de todos modos"
+  [open]="replacing()"
+  (confirmed)="resolveReplace(true)"
+  (cancelled)="resolveReplace(false)"
+/>
+
+<app-confirm-dialog
   title="Salir sin la contraseña"
   message="La contraseña temporal no se volverá a mostrar. Compártela antes de salir."
   confirmLabel="Salir de todos modos"
