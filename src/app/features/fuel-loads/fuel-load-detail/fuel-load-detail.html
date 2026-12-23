@@ -55,7 +55,15 @@
         </div>
         <div>
           <dt>Autorización</dt>
-          <dd><app-status-badge [label]="authorizationLabel()" [tone]="authorizationTone()" /></dd>
+          <dd>
+            <app-status-badge [label]="authorizationLabel()" [tone]="authorizationTone()" />
+            @if (load.releasedAt) {
+              <span class="summary__released">
+                Liberada por {{ load.releasedBy }} el {{ load.releasedAt | date: 'dd/MM/yyyy' }}:
+                {{ load.releaseReason }}
+              </span>
+            }
+          </dd>
         </div>
         <div>
           <dt>Ticket</dt>
@@ -89,6 +97,7 @@
       <p class="notice" role="status">
         Esta carga no fue autorizada: no hubo reconciliación ni se toma como carga anterior.
       </p>
+      <app-release-load [load]="load" (released)="loadResource.reload()" />
     }
 
     @for (group of groups(); track group.id) {

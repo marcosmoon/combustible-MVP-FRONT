@@ -64,6 +64,11 @@ export class FuelLoadsService {
     return this.http.put<FuelLoad>(`${BASE_URL}/${id}/vehicle`, { vehicleId });
   }
 
+  /** Authorizes an unauthorized load by hand; returns it already reconciled. */
+  release(id: string, reason: string): Observable<FuelLoad> {
+    return this.http.put<FuelLoad>(`${BASE_URL}/${id}/release`, { reason });
+  }
+
   /** Imports up to 500 loads in one request; the API reports rejected rows and skipped duplicates. */
   importLoads(rows: ImportFuelLoadRow[]): Observable<ImportFuelLoadsResponse> {
     return this.http.post<ImportFuelLoadsResponse>(`${BASE_URL}/batch`, { rows });

@@ -32,6 +32,9 @@ const load: FuelLoad = {
   evaluation: 'NotEvaluated',
   authorization: 'Authorized',
   vehicleCorrected: false,
+  releasedAt: null,
+  releasedBy: null,
+  releaseReason: null,
   amountCap: null,
   alertCount: 0,
   checks: [

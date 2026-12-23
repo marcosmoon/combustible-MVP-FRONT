@@ -57,6 +57,7 @@ describe('FuelLoadDetail', () => {
       get: vi.fn(get),
       attachTicket: vi.fn(() => of(makeLoad({ hasTicket: true }))),
       correctVehicle: vi.fn(() => of(makeLoad({ vehicleCorrected: true }))),
+      release: vi.fn(() => of(makeLoad())),
     };
     const alerts = {
       review: vi.fn(() => of(makeAlert({ status: 'Reviewed' }))),
@@ -231,6 +232,51 @@ describe('FuelLoadDetail', () => {
     await fixture.whenStable();
 
     expect(service.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('releases an unauthorized load with a reason and reloads it', async () => {
+    const { fixture, service, el } = setup(() =>
+      of(makeLoad({ authorization: 'Unauthorized', checks: [checks[0]] })),
+    );
+    await fixture.whenStable();
+    (el.querySelector('app-release-load button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    const submitRelease = async () => {
+      el.querySelector('app-release-load form')!.dispatchEvent(
+        new Event('submit', { cancelable: true }),
+      );
+      await fixture.whenStable();
+      await fixture.whenStable();
+    };
+
+    await submitRelease();
+    expect(service.release).not.toHaveBeenCalled();
+
+    const reason = el.querySelector<HTMLTextAreaElement>('#rl-reason')!;
+    reason.value = ' Urgencia en carretera ';
+    reason.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await submitRelease();
+
+    expect(service.release).toHaveBeenCalledWith('l1', 'Urgencia en carretera');
+    expect(service.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows who released a load and why, without offering to release it again', async () => {
+    const { fixture, el } = setup(() =>
+      of(
+        makeLoad({
+          releasedAt: '2026-12-10T15:00:00Z',
+          releasedBy: 'ana',
+          releaseReason: 'Urgencia',
+        }),
+      ),
+    );
+    await fixture.whenStable();
+
+    const summary = el.querySelector('.summary')!.textContent!.replace(/\s+/g, ' ');
+    expect(summary).toContain('Liberada por ana el 10/12/2026: Urgencia');
+    expect(el.querySelector('app-release-load')).toBeNull();
   });
 
   it('says there was no reconciliation for an unauthorized load', async () => {
