@@ -48,6 +48,9 @@ export function makeLoad(overrides: Partial<FuelLoad> = {}): FuelLoad {
     alertCount: 1,
     checks: [],
     vehicleCorrected: false,
+    releasedAt: null,
+    releasedBy: null,
+    releaseReason: null,
     ...overrides,
   };
 }

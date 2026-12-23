@@ -86,6 +86,8 @@ export type LoadControl =
 export type LoadCheckResult = 'Passed' | 'Alert' | 'NotEvaluated';
 export type LoadCheckSeverity = 'Critical' | 'Medium' | 'Low';
 
+export const MAX_RELEASE_REASON_LENGTH = 140;
+
 export type FuelLoadAuthorization = 'Authorized' | 'Unauthorized';
 
 export const FUEL_LOAD_AUTHORIZATION_LABELS: Readonly<Record<FuelLoadAuthorization, string>> = {
@@ -226,6 +228,10 @@ export interface FuelLoad {
   alertCount: number;
   checks: LoadCheck[];
   vehicleCorrected: boolean;
+  /** Set when an unauthorized load was released by hand. */
+  releasedAt: string | null;
+  releasedBy: string | null;
+  releaseReason: string | null;
 }
 
 export interface FuelLoadQuery {

@@ -23,6 +23,7 @@ import {
   LoadCheck,
 } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
+import { ReleaseLoad } from '../release-load/release-load';
 
 interface GroupView {
   id: string;
@@ -42,6 +43,7 @@ interface GroupView {
     DatePipe,
     DecimalPipe,
     PageHeader,
+    ReleaseLoad,
     RouterLink,
     StatusBadge,
   ],

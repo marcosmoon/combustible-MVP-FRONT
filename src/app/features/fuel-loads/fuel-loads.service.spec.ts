@@ -148,4 +148,20 @@ describe('FuelLoadsService', () => {
     request.flush({ imported: 1, duplicates: 0, errors: [] });
     expect(result).toEqual({ imported: 1, duplicates: 0, errors: [] });
   });
+
+  it('releases a load with its reason', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(FuelLoadsService).release('l1', 'Urgencia').subscribe();
+    const request = http.expectOne('/api/fuel-loads/l1/release');
+
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ reason: 'Urgencia' });
+    request.flush({});
+    http.verify();
+  });
 });

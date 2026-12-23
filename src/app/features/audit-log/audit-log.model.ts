@@ -1,5 +1,12 @@
 export type AuditAction =
-  'Created' | 'Updated' | 'Removed' | 'StatusChanged' | 'Reviewed' | 'Reopened' | 'Corrected';
+  | 'Created'
+  | 'Updated'
+  | 'Removed'
+  | 'StatusChanged'
+  | 'Reviewed'
+  | 'Reopened'
+  | 'Corrected'
+  | 'Released';
 
 /** One row of the change log, exactly as the API returns it. `before` / `after` are JSON text. */
 export interface AuditEntry {
@@ -36,6 +43,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   Reviewed: 'Revisión',
   Reopened: 'Reapertura',
   Corrected: 'Corrección',
+  Released: 'Liberación',
 };
 
 export const AUDIT_ENTITY_TYPES: readonly { value: string; label: string }[] = [
