@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
 import {
   FleetRoute,
+  MapConfig,
+  RouteLeg,
   RoutePreview,
   RoutePreviewRequest,
   RouteQuery,
@@ -27,6 +29,18 @@ export class RoutesService {
 
   get(id: string): Observable<FleetRoute> {
     return this.http.get<FleetRoute>(`${BASE_URL}/${id}`);
+  }
+
+  mapConfig(): Observable<MapConfig> {
+    return this.http.get<MapConfig>(`${BASE_URL}/map-config`);
+  }
+
+  sortStops(originId: string, stopIds: string[]): Observable<{ stopIds: string[] }> {
+    return this.http.post<{ stopIds: string[] }>(`${BASE_URL}/sort-stops`, { originId, stopIds });
+  }
+
+  alternatives(originId: string, destinationId: string): Observable<RouteLeg[]> {
+    return this.http.post<RouteLeg[]>(`${BASE_URL}/alternatives`, { originId, destinationId });
   }
 
   preview(request: RoutePreviewRequest): Observable<RoutePreview> {

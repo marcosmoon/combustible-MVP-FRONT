@@ -1,0 +1,12 @@
+@if (browserKey() === null) {
+  <p class="route-map__notice" role="status">
+    El mapa no está configurado: falta la llave de navegador de Google Maps.
+  </p>
+} @else if (failed()) {
+  <p class="route-map__notice" role="alert">No se pudo cargar el mapa. Revisa tu conexión.</p>
+} @else {
+  <div #canvas class="route-map__canvas" role="region" aria-label="Mapa de la ruta"></div>
+  @if (canDrive()) {
+    <button type="button" class="btn route-map__drive" (click)="drive()">🚗 Recorrer ruta</button>
+  }
+}

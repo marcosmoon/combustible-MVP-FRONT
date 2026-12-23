@@ -17,6 +17,7 @@ export interface PlaceCandidate {
   address: string | null;
   latitude: number;
   longitude: number;
+  state?: string | null;
 }
 
 export interface LocationQuery {
