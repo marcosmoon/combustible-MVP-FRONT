@@ -247,7 +247,7 @@ export class FuelLoadCapture {
     stream: () => this.vehiclesService.list({ page: 1, pageSize: VEHICLE_OPTIONS_LIMIT }),
   });
   protected readonly vehicleOptions = computed(() =>
-    this.vehicles.hasValue() ? this.vehicles.value().items : [],
+    this.vehicles.hasValue() ? this.vehicles.value().items.filter((v) => v.active) : [],
   );
   protected readonly vehiclesFailed = computed(() => this.vehicles.error() !== undefined);
 

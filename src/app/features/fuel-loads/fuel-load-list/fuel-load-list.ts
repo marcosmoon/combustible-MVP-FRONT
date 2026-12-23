@@ -129,9 +129,12 @@ export class FuelLoadList {
   });
   protected readonly items = computed(() => this.lastPage()?.items ?? []);
   protected readonly total = computed(() => this.lastPage()?.total ?? 0);
-  protected readonly emptyText = computed(() =>
-    this.onlyAlerts() ? 'No hay cargas con alertas.' : 'Aún no hay cargas',
-  );
+  protected readonly emptyText = computed(() => {
+    if (this.vehicleId() || this.authorization()) {
+      return 'No hay cargas con estos filtros.';
+    }
+    return this.onlyAlerts() ? 'No hay cargas con alertas.' : 'Aún no hay cargas';
+  });
   protected readonly failed = computed(() => this.loads.error() !== undefined);
   protected readonly vehiclesFailed = computed(() => this.vehicles.error() !== undefined);
 

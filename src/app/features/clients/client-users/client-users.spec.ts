@@ -107,6 +107,25 @@ describe('ClientUsers', () => {
     expect(el.textContent).not.toContain('Tmp-Pass#2345abc');
   });
 
+  it('asks before leaving while the temporary password is on screen', async () => {
+    const { fixture, el } = setup();
+    await fixture.whenStable();
+    const component = fixture.componentInstance;
+    expect(component.canLeave()).toBe(true);
+
+    fill(el, 'user-email', 'ana@demo.mx');
+    fill(el, 'user-first-name', 'Ana');
+    fill(el, 'user-last-name', 'López');
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    const answer = component.canLeave();
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Salir sin la contraseña');
+    button(el, 'Salir de todos modos')?.click();
+    await expect(answer).resolves.toBe(true);
+  });
+
   it('does not call the API when the form is invalid', async () => {
     const { fixture, el, service } = setup();
     await fixture.whenStable();

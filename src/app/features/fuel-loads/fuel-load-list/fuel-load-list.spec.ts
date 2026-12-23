@@ -184,6 +184,18 @@ describe('FuelLoadList', () => {
     expect(el.textContent).toContain('Aún no hay cargas');
   });
 
+  it('says the filters found nothing instead of claiming there are no loads', async () => {
+    const { fixture, el } = setup(() => of(page<FuelLoad>([])));
+    await fixture.whenStable();
+
+    const select = el.querySelector<HTMLSelectElement>('#filter-vehicle')!;
+    select.value = 'v2';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('No hay cargas con estos filtros.');
+  });
+
   it('shows the error notice when the list fails', async () => {
     const { fixture, el } = setup(() => throwError(() => new HttpErrorResponse({ status: 500 })));
     await fixture.whenStable();

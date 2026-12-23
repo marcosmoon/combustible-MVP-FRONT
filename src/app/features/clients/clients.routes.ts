@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { ClientUsers } from './client-users/client-users';
 
 export const CLIENTS_ROUTES: Routes = [
   {
@@ -15,6 +16,7 @@ export const CLIENTS_ROUTES: Routes = [
     path: ':id/users',
     title: 'Usuarios del cliente · Combustibles',
     loadComponent: () => import('./client-users/client-users').then((m) => m.ClientUsers),
+    canDeactivate: [(component: ClientUsers) => component.canLeave()],
   },
   {
     path: ':id/settings',

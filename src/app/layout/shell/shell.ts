@@ -17,6 +17,21 @@ import { CompanyBanner } from '../company-banner/company-banner';
 import { Header } from '../header/header';
 import { Sidebar } from '../sidebar/sidebar';
 
+/** Sections that show one company's data, with the list each one goes back to. */
+const COMPANY_SECTIONS: Readonly<Record<string, string>> = {
+  alerts: '/alerts',
+  assignments: '/assignments',
+  drivers: '/drivers',
+  'fuel-loads': '/fuel-loads',
+  locations: '/locations',
+  'report-periods': '/report-periods',
+  reports: '/reports/spend',
+  routes: '/routes',
+  rules: '/rules',
+  trips: '/trips',
+  vehicles: '/vehicles',
+};
+
 @Component({
   imports: [CompanyBanner, RouterOutlet, Header, Sidebar],
   selector: 'app-shell',
@@ -62,10 +77,11 @@ export class Shell {
     this.lastCompanyId = companyId;
     untracked(() => {
       const section = this.router.url.split(/[/?#]/)[1];
-      if (!['vehicles', 'drivers', 'rules', 'trips', 'assignments'].includes(section)) {
+      const list = COMPANY_SECTIONS[section];
+      if (list === undefined) {
         return;
       }
-      void this.router.navigateByUrl(companyId === null ? '/company-required' : `/${section}`);
+      void this.router.navigateByUrl(companyId === null ? '/company-required' : list);
     });
   }
 

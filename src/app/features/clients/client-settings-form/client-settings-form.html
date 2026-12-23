@@ -6,9 +6,6 @@
   <p class="loading" role="status">Cargando…</p>
 } @else {
   <form class="client-settings" novalidate (submit)="onSubmit($event)">
-    @if (savedVisible()) {
-      <p class="notice" role="status">Parámetros guardados.</p>
-    }
     @if (saveError(); as message) {
       <app-api-error-notice [message]="message" />
     }
@@ -272,6 +269,9 @@
       }
     }
 
+    @if (savedVisible()) {
+      <p class="notice" role="status">Parámetros guardados.</p>
+    }
     <div class="client-settings__actions">
       <button type="submit" class="btn" [disabled]="form().submitting()">Guardar</button>
       @if (periodsLinkVisible()) {
