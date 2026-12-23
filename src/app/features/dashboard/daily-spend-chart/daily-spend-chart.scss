@@ -2,13 +2,15 @@
   margin: 0;
   padding: var(--space-4);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-surface);
+  box-shadow: var(--shadow);
 }
 
 .chart__title {
   margin-bottom: var(--space-3);
-  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 
 .chart__scroll {

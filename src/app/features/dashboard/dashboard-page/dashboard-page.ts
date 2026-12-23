@@ -6,6 +6,10 @@ import { Observable } from 'rxjs';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { ExportButton } from '../../../shared/ui/export-button/export-button';
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
+import { StatCard } from '../../../shared/ui/stat-card/stat-card';
+import { FuelLoadsService } from '../../fuel-loads/fuel-loads.service';
+import { RecentLoads } from '../recent-loads/recent-loads';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { DailySpendChart } from '../daily-spend-chart/daily-spend-chart';
 import { DashboardService } from '../dashboard.service';
@@ -21,7 +25,10 @@ import { VehicleRiskList } from '../vehicle-risk-list/vehicle-risk-list';
     DecimalPipe,
     ExportButton,
     PageHeader,
+    RecentLoads,
     RouterLink,
+    Skeleton,
+    StatCard,
     VehicleRiskList,
   ],
   selector: 'app-dashboard-page',
@@ -33,6 +40,17 @@ export class DashboardPage {
   private readonly selectedCompany = inject(SelectedCompanyService);
   private readonly router = inject(Router);
   private readonly periodsService = inject(ReportPeriodsService);
+
+  private readonly loadsService = inject(FuelLoadsService);
+
+  private readonly recentResource = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
+    stream: () => this.loadsService.list({ page: 1, pageSize: 5 }),
+  });
+  protected readonly recentLoads = computed(() =>
+    this.recentResource.hasValue() ? this.recentResource.value().items : undefined,
+  );
+  protected readonly recentFailed = computed(() => this.recentResource.error() !== undefined);
 
   protected readonly periodsResource = rxResource({
     params: () => this.selectedCompany.companyId(),

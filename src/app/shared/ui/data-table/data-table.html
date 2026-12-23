@@ -1,5 +1,9 @@
 @if (loading()) {
-  <p class="loading" role="status">Cargando…</p>
+  @if (rows().length > 0) {
+    <p class="loading" role="status">Cargando…</p>
+  } @else {
+    <app-skeleton />
+  }
 }
 
 @if (rows().length > 0) {
@@ -89,5 +93,5 @@
     </table>
   </div>
 } @else if (!loading()) {
-  <p class="hint">{{ emptyText() }}</p>
+  <p class="data-table__empty">{{ emptyText() }}</p>
 }
