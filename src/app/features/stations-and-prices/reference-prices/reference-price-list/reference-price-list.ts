@@ -15,7 +15,6 @@ const PAGE_SIZE = 20;
 @Component({
   imports: [ApiErrorNotice, DataTable, PageHeader, Pagination],
   selector: 'app-reference-price-list',
-  styleUrl: './reference-price-list.scss',
   templateUrl: './reference-price-list.html',
 })
 export class ReferencePriceList {

@@ -1,12 +1,12 @@
 <dialog
   #dialog
-  class="audit-dialog"
+  class="audit-dialog dialog dialog--lg"
   aria-labelledby="audit-dialog-title"
   (cancel)="onCancel($event)"
 >
-  <h2 id="audit-dialog-title" class="audit-dialog__title">Detalle del cambio</h2>
+  <h2 id="audit-dialog-title" class="audit-dialog__title section-title">Detalle del cambio</h2>
   @if (entry(); as entry) {
-    <dl class="audit-dialog__meta">
+    <dl class="audit-dialog__meta data-list">
       <dt>Fecha y hora</dt>
       <dd>{{ entry.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
       <dt>Empresa</dt>
@@ -57,7 +57,7 @@
       }
     }
   }
-  <div class="audit-dialog__actions">
+  <div class="audit-dialog__actions dialog__actions">
     <button type="button" class="btn btn--secondary" data-initial-focus (click)="closed.emit()">
       Cerrar
     </button>

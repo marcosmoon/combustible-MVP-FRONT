@@ -14,7 +14,6 @@ interface OdometerValue {
 @Component({
   imports: [DecimalPipe, FormField, FormFieldWrapper],
   selector: 'app-odometer-form',
-  styleUrl: '../trip-form/trip-form.scss',
   templateUrl: './odometer-form.html',
 })
 export class OdometerForm {

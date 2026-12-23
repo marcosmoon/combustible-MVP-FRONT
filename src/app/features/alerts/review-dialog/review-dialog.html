@@ -1,11 +1,11 @@
 <dialog
   #dialog
-  class="review-dialog"
+  class="review-dialog dialog"
   aria-labelledby="review-dialog-title"
   (cancel)="onCancel($event)"
 >
-  <h2 id="review-dialog-title" class="review-dialog__title">Revisar alerta</h2>
-  <form class="review-dialog__form" novalidate (submit)="onSubmit($event)">
+  <h2 id="review-dialog-title" class="review-dialog__title section-title">Revisar alerta</h2>
+  <form class="review-dialog__form dialog__form" novalidate (submit)="onSubmit($event)">
     @if (errorMessage(); as message) {
       <app-api-error-notice [message]="message" />
     }
@@ -34,7 +34,7 @@
       <textarea id="rv-note" rows="3" [formField]="form.note"></textarea>
     </app-form-field>
 
-    <div class="review-dialog__actions">
+    <div class="review-dialog__actions dialog__actions">
       <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
       <button type="submit" class="btn" [disabled]="busy()">Marcar como revisada</button>
     </div>

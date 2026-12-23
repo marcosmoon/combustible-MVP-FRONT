@@ -20,7 +20,6 @@ const EMPTY_VALUE: ReviewDialogValue = { reason: '', note: '' };
 @Component({
   imports: [ApiErrorNotice, FormField, FormFieldWrapper],
   selector: 'app-review-dialog',
-  styleUrl: './review-dialog.scss',
   templateUrl: './review-dialog.html',
 })
 export class ReviewDialog {

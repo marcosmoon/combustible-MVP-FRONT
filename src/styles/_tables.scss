@@ -1,0 +1,33 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--text-muted);
+    background: var(--bg-row-alt);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+  }
+}

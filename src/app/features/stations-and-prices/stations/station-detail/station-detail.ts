@@ -15,7 +15,6 @@ const PAGE_SIZE = 20;
 @Component({
   imports: [ApiErrorNotice, CurrencyPipe, DataTable, DatePipe, PageHeader, Pagination, RouterLink],
   selector: 'app-station-detail',
-  styleUrl: './station-detail.scss',
   templateUrl: './station-detail.html',
 })
 export class StationDetail {

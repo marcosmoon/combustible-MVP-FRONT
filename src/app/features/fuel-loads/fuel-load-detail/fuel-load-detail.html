@@ -11,7 +11,7 @@
 } @else if (data(); as load) {
   <div class="detail" [attr.aria-busy]="loadResource.isLoading() ? 'true' : null">
     <section aria-labelledby="summary-title">
-      <h2 id="summary-title" class="detail__title">Resumen</h2>
+      <h2 id="summary-title" class="detail__title section-title">Resumen</h2>
       <dl class="summary">
         <div>
           <dt>Fecha y hora</dt>
@@ -103,7 +103,7 @@
     @for (group of groups(); track group.id) {
       @if (group.checks.length > 0) {
         <section [attr.aria-labelledby]="'group-' + group.id">
-          <h2 [id]="'group-' + group.id" class="detail__title">{{ group.title }}</h2>
+          <h2 [id]="'group-' + group.id" class="detail__title section-title">{{ group.title }}</h2>
           <ul class="checks">
             @for (check of group.checks; track check.id) {
               <li class="checks__item" [attr.data-control]="check.control">
@@ -193,7 +193,7 @@
         </section>
       } @else if (group.id === 'reconciliation' && load.authorization === 'Unauthorized') {
         <section aria-labelledby="group-reconciliation">
-          <h2 id="group-reconciliation" class="detail__title">{{ group.title }}</h2>
+          <h2 id="group-reconciliation" class="detail__title section-title">{{ group.title }}</h2>
           <p class="hint">No hubo reconciliación porque la carga no fue autorizada.</p>
         </section>
       }

@@ -1,6 +1,6 @@
 <dialog
   #dialog
-  class="fuel-load-import"
+  class="fuel-load-import dialog dialog--lg"
   aria-labelledby="fuel-load-import-title"
   aria-describedby="fuel-load-import-help"
   (cancel)="onCancel($event)"
@@ -18,7 +18,7 @@
     </button>
   </div>
 
-  <div class="fuel-load-import__file">
+  <div class="fuel-load-import__file field">
     <label for="fuel-load-import-file">Archivo CSV</label>
     <input
       id="fuel-load-import-file"
@@ -72,7 +72,7 @@
     </div>
   }
 
-  <div class="fuel-load-import__actions">
+  <div class="fuel-load-import__actions dialog__actions">
     <button type="button" class="btn btn--secondary" [disabled]="busy()" (click)="close()">
       Cerrar
     </button>

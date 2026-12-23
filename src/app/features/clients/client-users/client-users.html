@@ -28,7 +28,7 @@
     </div>
   }
 
-  <form class="client-users__form" novalidate (submit)="onSubmit($event)">
+  <form class="client-users__form form" novalidate (submit)="onSubmit($event)">
     @if (createError(); as message) {
       <app-api-error-notice [message]="message" />
     }

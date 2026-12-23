@@ -60,7 +60,6 @@ const FIELDS = [
     TripImport,
   ],
   selector: 'app-trip-list',
-  styleUrl: './trip-list.scss',
   templateUrl: './trip-list.html',
 })
 export class TripList {

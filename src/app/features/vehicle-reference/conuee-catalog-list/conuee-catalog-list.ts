@@ -36,7 +36,6 @@ function applicableLabel(item: CatalogItem): string {
 @Component({
   imports: [ApiErrorNotice, DataTable, DatePipe, PageHeader, Pagination],
   selector: 'app-conuee-catalog-list',
-  styleUrl: './conuee-catalog-list.scss',
   templateUrl: './conuee-catalog-list.html',
 })
 export class ConueeCatalogList {

@@ -1,4 +1,4 @@
-<section class="vehicle-import" aria-labelledby="vehicle-import-title">
+<section class="vehicle-import form form--wide" aria-labelledby="vehicle-import-title">
   <h2 id="vehicle-import-title">Importar vehículos</h2>
   <p class="hint">
     CSV con el encabezado <code>{{ header }}</code>. Las últimas cuatro columnas son opcionales: sin
@@ -9,7 +9,7 @@
     Descargar plantilla
   </button>
 
-  <div class="vehicle-import__file">
+  <div class="vehicle-import__file field">
     <label for="vehicle-import-file">Archivo CSV</label>
     <input
       id="vehicle-import-file"
@@ -56,7 +56,7 @@
     </div>
   }
 
-  <div class="vehicle-import__actions">
+  <div class="vehicle-import__actions form__actions">
     @if (canApply()) {
       <button type="button" class="btn" [disabled]="busy()" (click)="apply()">
         Aplicar importación

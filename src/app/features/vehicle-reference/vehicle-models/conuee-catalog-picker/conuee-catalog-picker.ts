@@ -19,7 +19,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 @Component({
   imports: [ApiErrorNotice, DataTable, Pagination],
   selector: 'app-conuee-catalog-picker',
-  styleUrl: './conuee-catalog-picker.scss',
   templateUrl: './conuee-catalog-picker.html',
 })
 export class ConueeCatalogPicker {

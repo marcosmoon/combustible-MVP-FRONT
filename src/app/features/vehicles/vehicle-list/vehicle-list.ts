@@ -33,7 +33,6 @@ const SEARCH_DEBOUNCE_MS = 300;
     VehicleImport,
   ],
   selector: 'app-vehicle-list',
-  styleUrl: './vehicle-list.scss',
   templateUrl: './vehicle-list.html',
 })
 export class VehicleList {

@@ -77,3 +77,10 @@
     font-weight: 600;
   }
 }
+
+/* On mobile the header already shows the brand. */
+@media (max-width: 767px) {
+  .sidebar__brand {
+    display: none;
+  }
+}

@@ -35,7 +35,6 @@ function formatDuration(minutes: number | null): string | null {
 @Component({
   imports: [ApiErrorNotice, ConfirmDialog, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-route-list',
-  styleUrl: './route-list.scss',
   templateUrl: './route-list.html',
 })
 export class RouteList {

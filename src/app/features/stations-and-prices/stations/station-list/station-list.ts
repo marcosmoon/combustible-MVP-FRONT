@@ -20,7 +20,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 @Component({
   imports: [ApiErrorNotice, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-station-list',
-  styleUrl: './station-list.scss',
   templateUrl: './station-list.html',
 })
 export class StationList {

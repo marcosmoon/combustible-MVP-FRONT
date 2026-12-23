@@ -24,7 +24,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 @Component({
   imports: [ApiErrorNotice, ConfirmDialog, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-location-list',
-  styleUrl: './location-list.scss',
   templateUrl: './location-list.html',
 })
 export class LocationList {
