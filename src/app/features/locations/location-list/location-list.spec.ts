@@ -67,13 +67,7 @@ describe('LocationList', () => {
     expect(el.querySelector('tbody app-status-badge')?.textContent).toContain('Activa');
     expect(el.querySelector('a[href="/locations/new"]')?.textContent).toContain('Nueva ubicación');
     const headers = [...el.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
-    expect(headers.slice(0, 5)).toEqual([
-      'Nombre',
-      'Estado',
-      'Municipio',
-      'Dirección',
-      'Situación',
-    ]);
+    expect(headers.slice(0, 5)).toEqual(['Nombre', 'Entidad', 'Municipio', 'Dirección', 'Estado']);
   });
 
   it('searches after the debounce, going back to the first page', async () => {

@@ -67,8 +67,9 @@ const load: FuelLoad = {
 };
 
 const vehicles = [
-  { id: 'v1', plate: 'UFR-482-A' },
-  { id: 'v2', plate: 'UFR-517-B' },
+  { id: 'v1', plate: 'UFR-482-A', active: true },
+  { id: 'v2', plate: 'UFR-517-B', active: true },
+  { id: 'v3', plate: 'BAJ-000-C', active: false },
 ] as Vehicle[];
 
 function futureDate(days = 1): string {

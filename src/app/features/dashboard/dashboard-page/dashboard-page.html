@@ -69,9 +69,10 @@
         <dd>
           {{ panel.estimatedLossTotal | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
           <span class="kpi__detail">
-            Litros
+            Por litros excedentes
             {{ panel.estimatedLossExcessLiters | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} ·
-            Precio {{ panel.estimatedLossOverprice | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            Por sobreprecio
+            {{ panel.estimatedLossOverprice | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
           </span>
         </dd>
       </div>

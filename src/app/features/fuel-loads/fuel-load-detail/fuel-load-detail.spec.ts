@@ -36,6 +36,7 @@ const checks: LoadCheck[] = [
     result: 'Alert',
     severity: 'Medium',
     reviewStatus: 'Reviewed',
+    reviewReason: 'Justified',
     reviewNote: 'Precio de caseta',
     reviewedBy: 'ana',
     reviewedAt: '2026-12-10T15:00:00Z',
@@ -140,7 +141,9 @@ describe('FuelLoadDetail', () => {
     expect(open.textContent).toContain('pendiente de revisión');
     expect(open.querySelector('button')?.textContent?.trim()).toBe('Revisar');
     const reviewed = el.querySelector('[data-control="FuelPrice"] .checks__review')!;
-    expect(reviewed.textContent).toContain('Revisada: Precio de caseta');
+    expect(reviewed.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Revisada: Justificada. Precio de caseta',
+    );
     expect(reviewed.textContent).toContain('ana');
     expect(reviewed.querySelector('button')?.textContent?.trim()).toBe('Reabrir');
     expect(el.querySelector('[data-control="TankCapacity"] .checks__review')).toBeNull();

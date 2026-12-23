@@ -72,7 +72,7 @@ describe('TicketDialog', () => {
     expect(el.querySelector('dialog')?.open).toBe(true);
     expect(document.activeElement?.id).toBe('tk-uuid');
     expect(el.textContent).toContain('UUID del CFDI');
-    expect(el.textContent).toContain('Monto del ticket');
+    expect(el.textContent).toContain('Monto del CFDI');
     expect(el.textContent).toContain('Si lo dejas vacío se usa el importe de la carga');
   });
 

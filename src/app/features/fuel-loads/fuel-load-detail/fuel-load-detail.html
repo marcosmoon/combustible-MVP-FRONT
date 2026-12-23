@@ -149,7 +149,11 @@
                   <div class="checks__review">
                     @if (check.reviewStatus === 'Reviewed') {
                       <p class="checks__text">
-                        <strong>{{ reviewLabels.Reviewed }}:</strong> {{ check.reviewNote }}
+                        <strong>{{ reviewLabels.Reviewed }}:</strong>
+                        @if (check.reviewReason) {
+                          {{ reasonLabels[check.reviewReason] }}.
+                        }
+                        {{ check.reviewNote }}
                         @if (check.reviewedAt) {
                           <span class="checks__meta">
                             · {{ check.reviewedBy ?? 'Usuario' }},

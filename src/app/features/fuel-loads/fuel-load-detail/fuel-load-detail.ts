@@ -15,6 +15,7 @@ import { CHECK_GROUPS, checkBadgeLabel, checkBadgeTone } from '../check-display'
 import { CheckValue } from '../check-value/check-value';
 import { CorrectVehicle } from '../correct-vehicle/correct-vehicle';
 import {
+  ALERT_REVIEW_REASON_LABELS,
   ALERT_REVIEW_STATUS_LABELS,
   FUEL_LOAD_AUTHORIZATION_LABELS,
   FuelLoad,
@@ -81,6 +82,7 @@ export class FuelLoadDetail {
   protected readonly controlLabels = LOAD_CONTROL_LABELS;
   protected readonly originLabels = LOAD_CHECK_ORIGIN_LABELS;
   protected readonly reviewLabels = ALERT_REVIEW_STATUS_LABELS;
+  protected readonly reasonLabels = ALERT_REVIEW_REASON_LABELS;
   protected readonly badgeLabel = checkBadgeLabel;
   protected readonly badgeTone = checkBadgeTone;
 

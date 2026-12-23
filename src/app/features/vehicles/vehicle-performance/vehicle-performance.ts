@@ -15,7 +15,7 @@ import { ReportPeriodsService } from '../../report-periods/report-periods.servic
 import { VehiclesService } from '../vehicles.service';
 
 /**
- * «Vehículos · rendimiento real vs esperado». It draws its own table because the deviation cell
+ * «Rendimiento de vehículos». It draws its own table because the deviation cell
  * holds a bar; the shared table only formats plain values.
  */
 @Component({

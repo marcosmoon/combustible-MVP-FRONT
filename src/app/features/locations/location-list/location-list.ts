@@ -68,12 +68,12 @@ export class LocationList {
 
   protected readonly columns: TableColumn<Location>[] = [
     { id: 'name', header: 'Nombre', value: (l) => l.name },
-    { id: 'state', header: 'Estado', value: (l) => l.state },
+    { id: 'state', header: 'Entidad', value: (l) => l.state },
     { id: 'municipality', header: 'Municipio', value: (l) => l.municipality },
     { id: 'address', header: 'Dirección', value: (l) => l.address },
     {
       id: 'status',
-      header: 'Situación',
+      header: 'Estado',
       value: (l) => (l.active ? 'Activa' : 'Baja'),
       format: 'badge',
       tone: (l) => (l.active ? 'success' : 'info'),

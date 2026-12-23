@@ -103,3 +103,12 @@
   (confirmed)="confirmRemove()"
   (cancelled)="toRemove.set(null)"
 />
+
+<app-confirm-dialog
+  title="Salir sin la contraseña"
+  message="La contraseña temporal no se volverá a mostrar. Compártela antes de salir."
+  confirmLabel="Salir de todos modos"
+  [open]="leaving()"
+  (confirmed)="resolveLeave(true)"
+  (cancelled)="resolveLeave(false)"
+/>

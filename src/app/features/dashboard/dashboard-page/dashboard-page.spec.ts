@@ -79,7 +79,9 @@ describe('DashboardPage', () => {
     expect(tile(el, 'No autorizadas')).toBe('2');
     expect(tile(el, 'Alertas abiertas')).toBe('7 3 críticas');
     expect(tile(el, 'Tickets pendientes')).toBe('4');
-    expect(tile(el, 'Pérdida estimada')).toBe('$310.00 Litros $250.00 · Precio $60.00');
+    expect(tile(el, 'Pérdida estimada')).toBe(
+      '$310.00 Por litros excedentes $250.00 · Por sobreprecio $60.00',
+    );
     expect(tile(el, 'Alertas confirmadas')).toBe('3 de 4 revisadas fueron desvío real');
   });
 

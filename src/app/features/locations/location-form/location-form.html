@@ -22,13 +22,13 @@
     </app-form-field>
 
     <app-form-field
-      label="Estado"
+      label="Entidad"
       fieldId="loc-state"
       [field]="form.state"
       [serverErrors]="errorsFor('state')"
     >
       <select id="loc-state" [formField]="form.state">
-        <option value="">Sin estado</option>
+        <option value="">Sin entidad</option>
         @for (state of stateOptions(); track state) {
           <option [value]="state">{{ state }}</option>
         }

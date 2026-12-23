@@ -193,6 +193,7 @@ export interface LoadCheck {
   values: LoadCheckValue[];
   /** Only meaningful for an `Alert` result; the review never changes the saved result. */
   reviewStatus: AlertReviewStatus;
+  reviewReason: AlertReviewReason | null;
   reviewNote: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;

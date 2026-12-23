@@ -105,6 +105,9 @@ describe('Shell', () => {
             { path: 'drivers', component: Dummy },
             { path: 'drivers/:id', component: Dummy },
             { path: 'company-required', component: Dummy },
+            { path: 'fuel-loads', component: Dummy },
+            { path: 'fuel-loads/new', component: Dummy },
+            { path: 'reports/spend', component: Dummy },
             { path: 'external-sources', component: Dummy },
           ]),
           { provide: ClientsService, useValue: { list: () => of([]) } },
@@ -132,6 +135,20 @@ describe('Shell', () => {
       company.select('c2', 'OXXO');
       await fixture.whenStable();
       expect(router.url).toBe('/drivers');
+    });
+
+    it('drops a half captured load when switching company', async () => {
+      const { fixture, company, router } = await setupRoutes('/fuel-loads/new');
+      company.select('c2', 'OXXO');
+      await fixture.whenStable();
+      expect(router.url).toBe('/fuel-loads');
+    });
+
+    it('keeps the spend report when switching company', async () => {
+      const { fixture, company, router } = await setupRoutes('/reports/spend');
+      company.select('c2', 'OXXO');
+      await fixture.whenStable();
+      expect(router.url).toBe('/reports/spend');
     });
 
     it('tints the shell while operating as a client', async () => {

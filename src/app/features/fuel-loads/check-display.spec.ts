@@ -11,6 +11,7 @@ function check(overrides: Partial<LoadCheck>): LoadCheck {
     formula: null,
     values: [],
     reviewStatus: 'Open',
+    reviewReason: null,
     reviewNote: null,
     reviewedAt: null,
     reviewedBy: null,

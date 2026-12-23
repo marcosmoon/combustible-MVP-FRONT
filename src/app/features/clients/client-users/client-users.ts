@@ -34,6 +34,7 @@ const MAX_NAME_LENGTH = 100;
     RouterLink,
   ],
   selector: 'app-client-users',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   styleUrl: './client-users.scss',
   templateUrl: './client-users.html',
 })
@@ -70,6 +71,9 @@ export class ClientUsers {
   protected readonly toRemove = signal<CompanyUser | null>(null);
   protected readonly removing = signal(false);
   protected readonly removeError = signal<string | null>(null);
+
+  protected readonly leaving = signal(false);
+  private answerLeave: ((leave: boolean) => void) | null = null;
 
   private readonly value = signal<CreateCompanyUserRequest>({ ...EMPTY_VALUE });
   protected readonly form = form(this.value, (path) => {
@@ -116,6 +120,28 @@ export class ClientUsers {
 
   protected dismissCreated(): void {
     this.created.set(null);
+  }
+
+  /** The temporary password cannot be shown again: leaving before sharing it must be on purpose. */
+  canLeave(): boolean | Promise<boolean> {
+    if (this.created() === null) {
+      return true;
+    }
+    this.answerLeave?.(false);
+    this.leaving.set(true);
+    return new Promise((resolve) => (this.answerLeave = resolve));
+  }
+
+  protected resolveLeave(leave: boolean): void {
+    this.leaving.set(false);
+    this.answerLeave?.(leave);
+    this.answerLeave = null;
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.created() !== null) {
+      event.preventDefault();
+    }
   }
 
   protected onAction(event: TableActionEvent<CompanyUser>): void {
