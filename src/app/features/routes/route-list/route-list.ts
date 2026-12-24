@@ -93,7 +93,13 @@ export class RouteList {
       value: (r) => formatDuration(r.estimatedMinutes),
       align: 'end',
     },
-    { id: 'status', header: 'Estado', value: (r) => (r.active ? 'Activa' : 'Baja') },
+    {
+      id: 'status',
+      header: 'Estado',
+      value: (r) => (r.active ? 'Activa' : 'Baja'),
+      format: 'badge',
+      tone: (r) => (r.active ? 'success' : 'warning'),
+    },
     {
       id: 'stops',
       header: 'Paradas',

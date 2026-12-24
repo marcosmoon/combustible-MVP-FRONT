@@ -4,49 +4,69 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--control-height);
-  text-decoration: none;
-  padding: var(--space-2) var(--space-4);
+  padding: 0 var(--space-4);
   font: inherit;
+  font-size: var(--font-size-sm);
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
   border: 1px solid var(--accent-primary);
   border-radius: var(--radius);
   background: var(--accent-primary);
   color: var(--text-on-accent);
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 
   &:hover:not(:disabled) {
     background: var(--accent-hover);
+    border-color: var(--accent-hover);
   }
 
   &:focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
+}
 
-  &:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+.btn--secondary {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+
+  &:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--bg-subtle);
   }
+}
 
-  &--secondary {
-    background: var(--bg-surface);
-    color: var(--accent-primary);
+.btn--danger,
+.btn--danger:hover:not(:disabled) {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--status-error);
+}
 
-    &:hover:not(:disabled) {
-      background: var(--accent-soft);
-    }
-  }
+.btn--danger:hover:not(:disabled) {
+  border-color: var(--status-error);
+  background: var(--status-error-bg);
+}
 
-  &--danger,
-  &--danger:hover:not(:disabled) {
-    color: var(--status-error);
-    border-color: var(--status-error);
-    background: var(--bg-surface);
-  }
+.btn:disabled {
+  border-color: transparent;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-  &--danger:hover:not(:disabled) {
-    background: var(--status-error-bg);
-  }
+.btn--icon {
+  width: var(--control-height);
+  padding: 0;
 }
 
 .btn--sm,
@@ -54,8 +74,4 @@ td .btn {
   min-height: var(--control-height-sm);
   padding: var(--space-1) var(--space-3);
   font-size: var(--font-size-sm);
-}
-
-td .btn + .btn {
-  margin-left: var(--space-2);
 }

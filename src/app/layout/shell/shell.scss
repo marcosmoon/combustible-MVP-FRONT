@@ -5,7 +5,7 @@
 
 .shell {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   grid-template-areas:
     'sidebar header'
@@ -31,13 +31,14 @@
 
 .shell__main {
   grid-area: main;
+  min-width: 0;
   overflow: auto;
   padding: var(--space-6);
 }
 
 @media (max-width: 767px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'header'
       'main';

@@ -77,7 +77,13 @@ export class VehicleList {
 
   protected readonly columns: TableColumn<Vehicle>[] = [
     { id: 'plate', header: 'Placa', value: (v) => v.plate },
-    { id: 'status', header: 'Estado', value: (v) => (v.active ? 'Activo' : 'Baja') },
+    {
+      id: 'status',
+      header: 'Estado',
+      value: (v) => (v.active ? 'Activo' : 'Baja'),
+      format: 'badge',
+      tone: (v) => (v.active ? 'success' : 'warning'),
+    },
     { id: 'vehicle', header: 'Vehículo', value: (v) => `${v.brand} ${v.model}` },
     { id: 'year', header: 'Año', value: (v) => v.year },
     { id: 'fuel', header: 'Combustible', value: (v) => v.fuelTypeName },

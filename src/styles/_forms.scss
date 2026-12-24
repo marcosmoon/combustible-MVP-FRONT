@@ -71,6 +71,11 @@ input:not([type='checkbox'], [type='radio'], [type='file']) {
   min-width: 12rem;
 }
 
+.filters__field input[type='search'] {
+  width: 22rem;
+  max-width: 100%;
+}
+
 .filters__check {
   display: flex;
   align-items: center;
@@ -80,7 +85,8 @@ input:not([type='checkbox'], [type='radio'], [type='file']) {
 
 @media (max-width: 767px) {
   .filters__field,
-  .filters .field--narrow {
+  .filters .field--narrow,
+  .filters__field input[type='search'] {
     flex: 1 1 100%;
     width: 100%;
   }
