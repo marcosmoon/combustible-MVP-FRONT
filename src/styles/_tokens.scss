@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light;
+
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f6;
+  --bg-row-alt: #f8fafc;
+  --text-primary: #0f172a;
+  --text-muted: #475569;
+  --border-subtle: #e2e8f0;
+  --border-strong: #7c8aa0;
+  --accent-primary: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: #e3f5ee;
+  --text-on-accent: #ffffff;
+  --accent-client: #1d4ed8;
+  --accent-client-hover: #1e40af;
+  --accent-client-soft: #e5edff;
+  --status-error: #9b1c1c;
+  --status-error-bg: #fdecec;
+  --status-warning: #7a4b00;
+  --status-warning-bg: #fff4d6;
+  --status-success: #14532d;
+  --status-success-bg: #e6f4ea;
+  --focus-ring: #b45309;
+  --backdrop: rgb(15 23 42 / 0.5);
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+
+  --sidebar-bg: #111a2e;
+  --sidebar-text: #e2e8f0;
+  --sidebar-muted: #94a3b8;
+  --sidebar-hover: #1b2740;
+  --sidebar-accent: #34d399;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --control-height: 2.5rem;
+  --control-height-sm: 2rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+
+  --radius: 8px;
+  --radius-lg: 12px;
+  --header-height: 64px;
+  --sidebar-width: 248px;
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-subtle: #273449;
+  --bg-row-alt: #223046;
+  --text-primary: #e2e8f0;
+  --text-muted: #a3b1c6;
+  --border-subtle: #334155;
+  --border-strong: #7c8aa0;
+  --accent-primary: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-soft: #173f3a;
+  --text-on-accent: #0f172a;
+  --accent-client: #93c5fd;
+  --accent-client-hover: #bfdbfe;
+  --accent-client-soft: #1e3358;
+  --status-error: #fca5a5;
+  --status-error-bg: #3f1d24;
+  --status-warning: #fcd34d;
+  --status-warning-bg: #3a2e12;
+  --status-success: #86efac;
+  --status-success-bg: #143524;
+  --focus-ring: #fbbf24;
+  --backdrop: rgb(2 6 23 / 0.7);
+  --shadow: 0 1px 2px rgb(2 6 23 / 0.4);
+}

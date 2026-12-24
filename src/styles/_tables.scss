@@ -1,0 +1,36 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+
+  th,
+  td {
+    font-size: var(--font-size-sm);
+    padding: var(--space-3);
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  th {
+    white-space: nowrap;
+    color: var(--text-muted);
+    background: var(--bg-row-alt);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    white-space: nowrap;
+    text-align: right;
+  }
+}

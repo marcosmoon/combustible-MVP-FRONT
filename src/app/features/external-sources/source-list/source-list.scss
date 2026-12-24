@@ -12,14 +12,10 @@
   .btn {
     white-space: nowrap;
   }
-
-  .btn + .btn {
-    margin-left: var(--space-2);
-  }
 }
 
 .errors-cell {
-  background: var(--color-surface-alt);
+  background: var(--bg-subtle);
 }
 
 .errors-table {
@@ -29,6 +25,6 @@
     padding-bottom: var(--space-2);
     text-align: left;
     font-weight: 600;
-    color: var(--color-text-muted);
+    color: var(--text-muted);
   }
 }

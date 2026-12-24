@@ -20,7 +20,6 @@ const DEFAULT_ERROR = 'No se pudo marcar al conductor. Intenta de nuevo.';
 @Component({
   imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
   selector: 'app-driver-form',
-  styleUrl: './driver-form.scss',
   templateUrl: './driver-form.html',
 })
 export class DriverForm {

@@ -1,5 +1,9 @@
 @if (loading()) {
-  <p class="loading" role="status">Cargando…</p>
+  @if (rows().length > 0) {
+    <p class="loading" role="status">Cargando…</p>
+  } @else {
+    <app-skeleton />
+  }
 }
 
 @if (rows().length > 0) {
@@ -20,7 +24,7 @@
             <th scope="col" [class.num]="column.align === 'end'">{{ column.header }}</th>
           }
           @if (actions().length > 0) {
-            <th scope="col">Acciones</th>
+            <th scope="col" class="data-table__actions">Acciones</th>
           }
         </tr>
       </thead>
@@ -29,7 +33,7 @@
           <tr [class]="rowClass()(row)">
             @for (column of columns(); track column.id) {
               @let value = column.value(row);
-              <td [class.num]="column.align === 'end'">
+              <td [class.num]="column.align === 'end'" [class.data-table__short]="isShort(value)">
                 @if (value === null) {
                   —
                 } @else {
@@ -66,21 +70,27 @@
               </td>
             }
             @if (actions().length > 0) {
-              <td>
-                @for (item of actions(); track item.id) {
-                  @if (isVisible(item, row)) {
-                    <button
-                      type="button"
-                      class="btn btn--secondary"
-                      [class.btn--danger]="item.variant === 'danger'"
-                      [disabled]="isDisabled(item, row)"
-                      [attr.aria-label]="item.ariaLabel?.(row) ?? null"
-                      (click)="action.emit({ actionId: item.id, row })"
-                    >
-                      {{ item.label }}
-                    </button>
+              <td class="data-table__actions">
+                <div class="data-table__buttons">
+                  @for (item of actions(); track item.id) {
+                    @if (isVisible(item, row)) {
+                      <button
+                        type="button"
+                        class="btn btn--secondary"
+                        [class.btn--danger]="item.variant === 'danger'"
+                        [disabled]="isDisabled(item, row)"
+                        [attr.aria-label]="item.ariaLabel?.(row) ?? item.label"
+                        [title]="item.label"
+                        (click)="action.emit({ actionId: item.id, row })"
+                      >
+                        @if (iconFor(item); as icon) {
+                          <app-icon [name]="icon" />
+                        }
+                        <span class="data-table__label">{{ item.label }}</span>
+                      </button>
+                    }
                   }
-                }
+                </div>
               </td>
             }
           </tr>
@@ -89,5 +99,5 @@
     </table>
   </div>
 } @else if (!loading()) {
-  <p class="hint">{{ emptyText() }}</p>
+  <p class="data-table__empty">{{ emptyText() }}</p>
 }

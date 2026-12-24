@@ -35,7 +35,6 @@ function formatDuration(minutes: number | null): string | null {
 @Component({
   imports: [ApiErrorNotice, ConfirmDialog, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-route-list',
-  styleUrl: './route-list.scss',
   templateUrl: './route-list.html',
 })
 export class RouteList {
@@ -94,7 +93,13 @@ export class RouteList {
       value: (r) => formatDuration(r.estimatedMinutes),
       align: 'end',
     },
-    { id: 'status', header: 'Estado', value: (r) => (r.active ? 'Activa' : 'Baja') },
+    {
+      id: 'status',
+      header: 'Estado',
+      value: (r) => (r.active ? 'Activa' : 'Baja'),
+      format: 'badge',
+      tone: (r) => (r.active ? 'success' : 'warning'),
+    },
     {
       id: 'stops',
       header: 'Paradas',

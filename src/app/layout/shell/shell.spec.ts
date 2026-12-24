@@ -71,7 +71,7 @@ describe('Shell', () => {
   it('closes with Escape and returns focus to the menu button', async () => {
     const { fixture, menu, sidebar } = await setup(true);
     // The test DOM does not evaluate the media query that shows the button on mobile.
-    menu.style.display = 'inline-block';
+    menu.style.display = 'inline-flex';
     menu.click();
     await fixture.whenStable();
 

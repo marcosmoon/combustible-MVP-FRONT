@@ -5,7 +5,6 @@ let nextId = 0;
 
 @Component({
   selector: 'app-confirm-dialog',
-  styleUrl: './confirm-dialog.scss',
   templateUrl: './confirm-dialog.html',
 })
 export class ConfirmDialog {

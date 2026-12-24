@@ -5,15 +5,15 @@
 } @else if (driverResource.isLoading() || vehiclesResource.isLoading()) {
   <p class="loading" role="status">Cargando…</p>
 } @else if (driver(); as current) {
-  <section class="summary" aria-labelledby="summary-title">
-    <h2 id="summary-title" class="summary__title">Conductor</h2>
-    <dl class="summary__list">
+  <section class="summary card" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="summary__title section-title">Conductor</h2>
+    <dl class="summary__list data-list">
       <dt>Nombre</dt>
       <dd>{{ current.name }}</dd>
     </dl>
   </section>
 
-  <form class="vehicle-form" novalidate (submit)="onSubmit($event)">
+  <form class="vehicle-form form" novalidate (submit)="onSubmit($event)">
     @if (saveError(); as message) {
       <app-api-error-notice [message]="message" />
     }
@@ -48,7 +48,7 @@
       </select>
     </app-form-field>
 
-    <div class="vehicle-form__actions">
+    <div class="vehicle-form__actions form__actions">
       <button type="submit" class="btn" [disabled]="form().submitting() || saveBlocked()">
         Guardar
       </button>

@@ -228,16 +228,16 @@
         </p>
       </section>
 
-      <div class="fuel-load-form__actions">
+      <div class="fuel-load-form__actions form__actions">
         <button type="submit" class="btn" [disabled]="form().submitting()">Registrar carga</button>
       </div>
     </form>
 
-    <aside class="preview" aria-live="polite" aria-labelledby="preview-title">
+    <aside class="preview card" aria-live="polite" aria-labelledby="preview-title">
       @if (previewLoad(); as load) {
         <app-fuel-load-result [load]="load" [preview]="true" />
       } @else {
-        <h2 id="preview-title" class="preview__title">Resultado</h2>
+        <h2 id="preview-title" class="preview__title section-title">Resultado</h2>
         @if (previewMessage(); as message) {
           <app-api-error-notice [message]="message" />
         } @else if (preview.isLoading()) {

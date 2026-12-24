@@ -1,3 +1,10 @@
+<div class="sidebar__brand">
+  <span class="sidebar__logo"><app-icon name="fuel" /></span>
+  <span>
+    <span class="sidebar__name">Combustibles</span>
+    <span class="sidebar__subtitle">Control de cargas</span>
+  </span>
+</div>
 <nav id="sidebar-nav" class="sidebar" [class.sidebar--open]="open()" aria-label="Principal">
   @for (section of sections(); track section.title) {
     <h2 class="sidebar__title">{{ section.title }}</h2>
@@ -12,9 +19,7 @@
             ariaCurrentWhenActive="page"
             (click)="navigated.emit()"
           >
-            @if (item.icon) {
-              <span aria-hidden="true">{{ item.icon }}</span>
-            }
+            <app-icon [name]="item.icon" />
             {{ item.label }}
           </a>
         </li>

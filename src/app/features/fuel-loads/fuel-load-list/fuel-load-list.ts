@@ -50,7 +50,6 @@ function asAuthorization(value: string): FuelLoadAuthorization | '' {
     RouterLink,
   ],
   selector: 'app-fuel-load-list',
-  styleUrl: './fuel-load-list.scss',
   templateUrl: './fuel-load-list.html',
 })
 export class FuelLoadList {

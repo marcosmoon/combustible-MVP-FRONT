@@ -1,4 +1,4 @@
-<form class="trip-form" aria-label="Odómetro" novalidate (submit)="onSubmit($event)">
+<form class="trip-form form" aria-label="Odómetro" novalidate (submit)="onSubmit($event)">
   <h2>Odómetro · {{ trip().driverName }} · {{ trip().routeName }}</h2>
   <p class="hint">Km previstos: {{ trip().plannedKm | number: '1.0-2' }}</p>
 
@@ -30,7 +30,7 @@
     <textarea id="odo-explanation" rows="3" [formField]="form.explanation"></textarea>
   </app-form-field>
 
-  <div class="trip-form__actions">
+  <div class="trip-form__actions form__actions">
     <button type="submit" class="btn" [disabled]="busy()">Guardar odómetro</button>
     <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
   </div>

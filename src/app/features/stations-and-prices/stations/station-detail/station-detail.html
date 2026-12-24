@@ -7,7 +7,7 @@
 } @else {
   @if (station.hasValue()) {
     @let current = station.value();
-    <dl class="station-data">
+    <dl class="station-data data-list">
       <dt>Permiso</dt>
       <dd>{{ current.creId ?? '—' }}</dd>
       <dt>place_id</dt>
@@ -33,7 +33,7 @@
 
   <section aria-labelledby="price-at-title">
     <h2 id="price-at-title">Precio vigente en una fecha</h2>
-    <div class="field">
+    <div class="field field--narrow">
       <label for="price-date">Fecha</label>
       <input #dateBox id="price-date" type="date" (change)="date.set(dateBox.value)" />
     </div>
@@ -58,7 +58,7 @@
 
   <section aria-labelledby="history-title">
     <h2 id="history-title">Historial de precios</h2>
-    <div class="field">
+    <div class="field field--narrow">
       <label for="history-fuel">Combustible</label>
       <select #fuelSelect id="history-fuel" (change)="onFuelChange(fuelSelect.value)">
         <option value="">Todos</option>

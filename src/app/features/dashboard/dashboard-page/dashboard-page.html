@@ -1,8 +1,9 @@
 <app-page-header [title]="title()">
-  <a actions class="btn" routerLink="/alerts">Ver alertas</a>
+  <a actions class="btn btn--secondary" routerLink="/alerts">Ver alertas</a>
+  <a actions class="btn" routerLink="/fuel-loads/new">Registrar carga</a>
 </app-page-header>
 
-<div class="period">
+<div class="period field field--narrow">
   <label for="period-days">Periodo</label>
   <select
     #daysSelect
@@ -24,65 +25,55 @@
 } @else if (data(); as panel) {
   <div [attr.aria-busy]="dashboard.isLoading() ? 'true' : null">
     <dl class="kpis" aria-label="Indicadores del periodo">
-      <div class="kpi">
-        <dt>Gasto</dt>
-        <dd>{{ panel.totalAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</dd>
+      <div app-stat-card label="Gasto" icon="money">
+        {{ panel.totalAmount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
       </div>
-      <div class="kpi">
-        <dt>Litros</dt>
-        <dd>{{ panel.totalLiters | number: '1.2-2' }} L</dd>
+      <div app-stat-card label="Litros" icon="fuel">
+        {{ panel.totalLiters | number: '1.2-2' }} L
       </div>
-      <div class="kpi">
-        <dt>Precio promedio</dt>
-        <dd>
-          @if (panel.averagePricePerLiter === null) {
-            Sin datos
-          } @else {
-            {{ panel.averagePricePerLiter | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} /L
-          }
-        </dd>
+      <div app-stat-card label="Precio promedio" icon="gauge">
+        @if (panel.averagePricePerLiter === null) {
+          Sin datos
+        } @else {
+          {{ panel.averagePricePerLiter | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} /L
+        }
       </div>
-      <div class="kpi">
-        <dt>Cargas</dt>
-        <dd>{{ panel.loadsCount | number: '1.0-0' }}</dd>
+      <div
+        app-stat-card
+        label="Alertas abiertas"
+        icon="alert"
+        [critical]="panel.openCriticalAlertsCount > 0"
+      >
+        {{ panel.openAlertsCount | number: '1.0-0' }}
+        <span class="kpi__detail">
+          {{ panel.openCriticalAlertsCount | number: '1.0-0' }}
+          {{ panel.openCriticalAlertsCount === 1 ? 'crítica' : 'críticas' }}
+        </span>
       </div>
-      <div class="kpi">
-        <dt>No autorizadas</dt>
-        <dd>{{ panel.unauthorizedCount | number: '1.0-0' }}</dd>
+    </dl>
+    <dl class="kpis kpis--secondary" aria-label="Otros indicadores del periodo">
+      <div app-stat-card label="Cargas" icon="report">
+        {{ panel.loadsCount | number: '1.0-0' }}
       </div>
-      <div class="kpi" [class.kpi--critical]="panel.openCriticalAlertsCount > 0">
-        <dt>Alertas abiertas</dt>
-        <dd>
-          {{ panel.openAlertsCount | number: '1.0-0' }}
-          <span class="kpi__detail">
-            {{ panel.openCriticalAlertsCount | number: '1.0-0' }}
-            {{ panel.openCriticalAlertsCount === 1 ? 'crítica' : 'críticas' }}
-          </span>
-        </dd>
+      <div app-stat-card label="No autorizadas" icon="alert">
+        {{ panel.unauthorizedCount | number: '1.0-0' }}
       </div>
-      <div class="kpi">
-        <dt>Tickets pendientes</dt>
-        <dd>{{ panel.pendingTicketCount | number: '1.0-0' }}</dd>
+      <div app-stat-card label="Tickets pendientes" icon="report">
+        {{ panel.pendingTicketCount | number: '1.0-0' }}
       </div>
-      <div class="kpi">
-        <dt>Pérdida estimada</dt>
-        <dd>
-          {{ panel.estimatedLossTotal | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-          <span class="kpi__detail">
-            Por litros excedentes
-            {{ panel.estimatedLossExcessLiters | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} ·
-            Por sobreprecio
-            {{ panel.estimatedLossOverprice | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-          </span>
-        </dd>
+      <div app-stat-card label="Pérdida estimada" icon="money">
+        {{ panel.estimatedLossTotal | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+        <span class="kpi__detail">
+          Por litros excedentes
+          {{ panel.estimatedLossExcessLiters | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} · Por
+          sobreprecio
+          {{ panel.estimatedLossOverprice | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+        </span>
       </div>
-      <div class="kpi">
-        <dt>Alertas confirmadas</dt>
-        <dd>
-          {{ panel.confirmedAlertsCount | number: '1.0-0' }} de
-          {{ panel.reviewedAlertsCount | number: '1.0-0' }}
-          <span class="kpi__detail">revisadas fueron desvío real</span>
-        </dd>
+      <div app-stat-card label="Alertas confirmadas" icon="alert">
+        {{ panel.confirmedAlertsCount | number: '1.0-0' }} de
+        {{ panel.reviewedAlertsCount | number: '1.0-0' }}
+        <span class="kpi__detail">revisadas fueron desvío real</span>
       </div>
     </dl>
     <p class="hint">
@@ -92,10 +83,23 @@
     </p>
     <app-export-button [source]="exportLoss" fileName="perdida.csv" label="Exportar pérdida" />
 
-    <section class="panel-section" aria-labelledby="daily-title">
-      <h2 id="daily-title">Gasto diario</h2>
-      <app-daily-spend-chart [days]="panel.daily" />
-    </section>
+    <div class="panel-grid">
+      <section class="panel-section" aria-labelledby="daily-title">
+        <h2 id="daily-title">Gasto diario</h2>
+        <app-daily-spend-chart [days]="panel.daily" />
+      </section>
+
+      <section class="panel-section card" aria-labelledby="recent-title">
+        <h2 id="recent-title">Últimas cargas</h2>
+        @if (recentFailed()) {
+          <app-api-error-notice message="No se pudieron cargar las últimas cargas." />
+        } @else if (recentLoads(); as loads) {
+          <app-recent-loads [loads]="loads" />
+        } @else {
+          <app-skeleton />
+        }
+      </section>
+    </div>
 
     <section class="panel-section" aria-labelledby="risk-title">
       <h2 id="risk-title">Riesgo por vehículo</h2>
@@ -106,5 +110,5 @@
     </section>
   </div>
 } @else {
-  <p class="loading" role="status">Cargando…</p>
+  <app-skeleton [lines]="4" />
 }

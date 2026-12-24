@@ -42,7 +42,6 @@ const LIST_URL = '/stations-and-prices/stations';
 @Component({
   imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
   selector: 'app-station-form',
-  styleUrl: './station-form.scss',
   templateUrl: './station-form.html',
 })
 export class StationForm {

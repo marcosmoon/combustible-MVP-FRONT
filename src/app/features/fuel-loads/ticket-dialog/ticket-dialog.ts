@@ -21,7 +21,6 @@ const MAX_AMOUNT = 9_999_999_999.99;
 @Component({
   imports: [ApiErrorNotice, FormField, FormFieldWrapper],
   selector: 'app-ticket-dialog',
-  styleUrl: './ticket-dialog.scss',
   templateUrl: './ticket-dialog.html',
 })
 export class TicketDialog {

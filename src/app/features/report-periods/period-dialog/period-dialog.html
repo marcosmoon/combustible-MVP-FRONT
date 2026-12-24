@@ -1,16 +1,16 @@
 <dialog
   #dialog
-  class="period-dialog"
+  class="period-dialog dialog"
   aria-labelledby="period-dialog-title"
   (cancel)="onCancel($event)"
 >
-  <h2 id="period-dialog-title" class="period-dialog__title">
+  <h2 id="period-dialog-title" class="period-dialog__title section-title">
     {{ period() ? 'Editar periodo' : 'Agregar periodo' }}
     @if (scopeLabel()) {
       · {{ scopeLabel() }}
     }
   </h2>
-  <form class="period-dialog__form" novalidate (submit)="onSubmit($event)">
+  <form class="period-dialog__form dialog__form" novalidate (submit)="onSubmit($event)">
     @if (errorMessage(); as message) {
       <app-api-error-notice [message]="message" />
     }
@@ -33,7 +33,7 @@
       <p class="period-dialog__error" role="alert">{{ message }}</p>
     }
 
-    <div class="period-dialog__actions">
+    <div class="period-dialog__actions dialog__actions">
       <button type="button" class="btn btn--secondary" (click)="cancelled.emit()">Cancelar</button>
       <button type="submit" class="btn" [disabled]="busy()">Guardar periodo</button>
     </div>

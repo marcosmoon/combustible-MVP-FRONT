@@ -58,7 +58,6 @@ import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice'
     Pagination,
   ],
   selector: 'app-alert-list',
-  styleUrl: './alert-list.scss',
   templateUrl: './alert-list.html',
 })
 export class AlertList {

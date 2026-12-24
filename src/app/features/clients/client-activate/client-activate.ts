@@ -21,7 +21,6 @@ const DEFAULT_ERROR = 'No se pudo activar la empresa. Intenta de nuevo.';
 @Component({
   imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
   selector: 'app-client-activate',
-  styleUrl: './client-activate.scss',
   templateUrl: './client-activate.html',
 })
 export class ClientActivate {

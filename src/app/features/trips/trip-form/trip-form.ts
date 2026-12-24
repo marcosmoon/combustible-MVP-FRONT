@@ -7,7 +7,6 @@ import { SaveTripRequest, Trip, TripOption } from '../trip.model';
 @Component({
   imports: [FormField, FormFieldWrapper],
   selector: 'app-trip-form',
-  styleUrl: './trip-form.scss',
   templateUrl: './trip-form.html',
 })
 export class TripForm {

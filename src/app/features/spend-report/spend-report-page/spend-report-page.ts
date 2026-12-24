@@ -8,6 +8,7 @@ import { riskLabel, riskTone } from '../../../shared/models/risk-score';
 import { DataTable } from '../../../shared/ui/data-table/data-table';
 import { TableColumn } from '../../../shared/ui/data-table/data-table.model';
 import { ExportButton } from '../../../shared/ui/export-button/export-button';
+import { StatCard } from '../../../shared/ui/stat-card/stat-card';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { ReportPeriod, defaultDays, periodLabel } from '../../report-periods/report-period.model';
 import { ReportPeriodsService } from '../../report-periods/report-periods.service';
@@ -16,9 +17,16 @@ import { SpendReportService } from '../spend-report.service';
 
 /** «Reporte de gasto»: spend and liters per vehicle or driver, ranked by open-alert risk. All figures come from the API. */
 @Component({
-  imports: [ApiErrorNotice, CurrencyPipe, DataTable, DecimalPipe, ExportButton, PageHeader],
+  imports: [
+    ApiErrorNotice,
+    CurrencyPipe,
+    DataTable,
+    DecimalPipe,
+    ExportButton,
+    PageHeader,
+    StatCard,
+  ],
   selector: 'app-spend-report-page',
-  styleUrl: './spend-report-page.scss',
   templateUrl: './spend-report-page.html',
 })
 export class SpendReportPage {

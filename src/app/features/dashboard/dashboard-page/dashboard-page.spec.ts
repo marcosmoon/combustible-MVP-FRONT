@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
+import { FuelLoadsService } from '../../fuel-loads/fuel-loads.service';
 import { ReportPeriod } from '../../report-periods/report-period.model';
 import { ReportPeriodsService } from '../../report-periods/report-periods.service';
 import { periodsOf } from '../../report-periods/report-periods.testing';
@@ -53,6 +54,10 @@ describe('DashboardPage', () => {
         provideRouter([]),
         { provide: DashboardService, useValue: service },
         { provide: ReportPeriodsService, useValue: periodsService },
+        {
+          provide: FuelLoadsService,
+          useValue: { list: () => of({ items: [], total: 0, page: 1, pageSize: 5 }) },
+        },
       ],
     });
     const fixture = TestBed.createComponent(DashboardPage);

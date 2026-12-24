@@ -1,0 +1,38 @@
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+a {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  text-decoration: none;
+
+  span {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+
+  &:hover strong {
+    text-decoration: underline;
+  }
+}
+
+.amount {
+  margin-left: auto;
+  font-weight: 600;
+}

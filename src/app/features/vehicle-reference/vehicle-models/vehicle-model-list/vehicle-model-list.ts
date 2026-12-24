@@ -21,7 +21,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 @Component({
   imports: [ApiErrorNotice, DataTable, PageHeader, Pagination, RouterLink],
   selector: 'app-vehicle-model-list',
-  styleUrl: './vehicle-model-list.scss',
   templateUrl: './vehicle-model-list.html',
 })
 export class VehicleModelList {
