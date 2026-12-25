@@ -298,7 +298,7 @@ describe('FuelLoadCapture', () => {
     );
   });
 
-  it('shows the three validation checkboxes checked and the app note', async () => {
+  it('shows the three validation checkboxes checked inside a collapsed summary', async () => {
     const { fixture, el } = setup();
     await pickStation(fixture, el);
 
@@ -307,7 +307,8 @@ describe('FuelLoadCapture', () => {
     );
     expect(boxes).toHaveLength(3);
     expect(boxes.every((box) => box.checked)).toBe(true);
-    expect(el.textContent).toContain('app del conductor');
+    expect(el.querySelector('details')?.open).toBe(false);
+    expect(el.querySelector('summary')?.textContent).toContain('Selfie: coincide');
   });
 
   it('groups the form in four numbered steps in order', async () => {
@@ -321,7 +322,7 @@ describe('FuelLoadCapture', () => {
       '1. Quién y dónde',
       '2. Cuánto',
       '3. Comprobante (opcional)',
-      '4. Datos de la app del conductor (simulados)',
+      '4. Validaciones de la carga',
     ]);
     el.querySelectorAll('form.fuel-load-form section.step').forEach((section) => {
       const labelledBy = section.getAttribute('aria-labelledby') ?? '';

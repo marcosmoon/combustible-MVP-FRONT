@@ -6,7 +6,7 @@ import {
   LoadControl,
 } from '../fuel-loads/fuel-load.model';
 
-/** An alert is a load check in `Alert` that belongs to an authorized load; the API decides the order. */
+/** An alert is a load check in `Alert`; an unauthorized load is a single one. The API decides the order. */
 export interface AlertItem {
   checkId: string;
   loadId: string;
@@ -27,6 +27,9 @@ export interface AlertItem {
   reviewNote: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;
+  unauthorized: boolean;
+  /** Every control that alerted on the load; only filled for an unauthorized one. */
+  reasons: LoadControl[];
 }
 
 export interface AlertQuery {
@@ -41,7 +44,7 @@ export interface AlertQuery {
   pageSize: number;
 }
 
-/** Body of `PUT /api/alerts/{checkId}/review`: a reason plus a comment of 1 to 140 characters. */
+/** Body of `PUT /api/alerts/{checkId}/review`: a reason plus an optional comment of up to 140 characters. */
 export interface ReviewAlertRequest {
   reason: AlertReviewReason;
   note: string;

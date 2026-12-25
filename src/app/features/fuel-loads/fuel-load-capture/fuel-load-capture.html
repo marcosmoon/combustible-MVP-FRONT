@@ -207,25 +207,30 @@
       </section>
 
       <section class="step" aria-labelledby="step-checks-title">
-        <h2 id="step-checks-title">4. Datos de la app del conductor (simulados)</h2>
-        <fieldset class="choice choice--checks" aria-describedby="fl-simulated-help">
-          <legend class="visually-hidden">Datos simulados</legend>
-          <label>
-            <input type="checkbox" [formField]="form.faceMatch" />
-            La selfie coincide
-          </label>
-          <label>
-            <input type="checkbox" [formField]="form.gpsOnStation" />
-            Ubicación en la gasolinera
-          </label>
-          <label>
-            <input type="checkbox" [formField]="form.odometerPhoto" />
-            Foto del odómetro con cámara
-          </label>
-        </fieldset>
-        <p class="hint" id="fl-simulated-help">
-          En producción los envía la app del conductor; aquí se marcan a mano.
-        </p>
+        <h2 id="step-checks-title">4. Validaciones de la carga</h2>
+        <details>
+          <summary>
+            Selfie: {{ form.faceMatch().value() ? 'coincide' : 'no coincide' }} · Ubicación:
+            {{ form.gpsOnStation().value() ? 'en la gasolinera' : 'fuera' }} · Foto del odómetro:
+            {{ form.odometerPhoto().value() ? 'sí' : 'no' }}
+          </summary>
+          <fieldset class="choice choice--checks" aria-describedby="fl-checks-help">
+            <legend class="visually-hidden">Validaciones de la carga</legend>
+            <label>
+              <input type="checkbox" [formField]="form.faceMatch" />
+              La selfie coincide
+            </label>
+            <label>
+              <input type="checkbox" [formField]="form.gpsOnStation" />
+              Ubicación en la gasolinera
+            </label>
+            <label>
+              <input type="checkbox" [formField]="form.odometerPhoto" />
+              Foto del odómetro con cámara
+            </label>
+          </fieldset>
+          <p class="hint" id="fl-checks-help">Revisa estos datos antes de registrar la carga.</p>
+        </details>
       </section>
 
       <div class="fuel-load-form__actions form__actions">

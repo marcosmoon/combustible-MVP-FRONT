@@ -99,6 +99,26 @@ describe('AlertList', () => {
     );
   });
 
+  it('shows an unauthorized load as one alert with its reasons and no stray colon', async () => {
+    const { fixture, el } = setup(() =>
+      of(
+        page([
+          makeAlert({
+            unauthorized: true,
+            reasons: ['AmountCap', 'FuelPrice'],
+            status: 'Reviewed',
+            reviewReason: 'Justified',
+          }),
+        ]),
+      ),
+    );
+    await fixture.whenStable();
+
+    const text = el.querySelector('tbody tr')!.textContent!;
+    expect(text).toContain('Carga no autorizada: Monto tope,');
+    expect(text).not.toContain('Justificada:');
+  });
+
   it('shows the review note of a reviewed alert and dims the row', async () => {
     const { fixture, el } = setup(() =>
       of(page([makeAlert({ status: 'Reviewed', reviewNote: 'Ruta alterna' })])),
