@@ -20,6 +20,12 @@
     }
   </div>
 
+  @if (load().authorization === 'Unauthorized') {
+    <p class="hint">
+      La plataforma no bloquea la tarjeta: la carga queda marcada para que la revises.
+    </p>
+  }
+
   <dl class="result__summary">
     <div>
       <dt>Estación</dt>

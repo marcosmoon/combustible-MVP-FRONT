@@ -47,6 +47,29 @@ function asSeverity(value: string): LoadCheckSeverity | '' {
 
 import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
 
+const UNAUTHORIZED_LABEL = 'Carga no autorizada';
+
+function alertName(alert: AlertItem): string {
+  return alert.unauthorized ? UNAUTHORIZED_LABEL : LOAD_CONTROL_LABELS[alert.control];
+}
+
+function controlLabel(alert: AlertItem): string {
+  if (alert.unauthorized) {
+    return `${UNAUTHORIZED_LABEL}: ${alert.reasons.map((r) => LOAD_CONTROL_LABELS[r]).join(', ')}`;
+  }
+  return alert.informative ? `${alertName(alert)} (Informativo)` : alertName(alert);
+}
+
+function statusLabel(alert: AlertItem): string {
+  if (alert.status !== 'Reviewed') {
+    return ALERT_REVIEW_STATUS_LABELS.Open;
+  }
+  const reason = alert.reviewReason
+    ? ALERT_REVIEW_REASON_LABELS[alert.reviewReason]
+    : ALERT_REVIEW_STATUS_LABELS.Reviewed;
+  return alert.reviewNote ? `${reason}: ${alert.reviewNote}` : reason;
+}
+
 @Component({
   imports: [
     OptionsNotice,
@@ -178,10 +201,7 @@ export class AlertList {
     {
       id: 'control',
       header: 'Control',
-      value: (a) =>
-        a.informative
-          ? `${LOAD_CONTROL_LABELS[a.control]} (Informativo)`
-          : LOAD_CONTROL_LABELS[a.control],
+      value: (a) => controlLabel(a),
     },
     {
       id: 'severity',
@@ -194,10 +214,7 @@ export class AlertList {
     {
       id: 'status',
       header: 'Estado',
-      value: (a) =>
-        a.status === 'Reviewed'
-          ? `${a.reviewReason ? ALERT_REVIEW_REASON_LABELS[a.reviewReason] : ALERT_REVIEW_STATUS_LABELS.Reviewed}: ${a.reviewNote ?? ''}`
-          : ALERT_REVIEW_STATUS_LABELS.Open,
+      value: (a) => statusLabel(a),
     },
   ];
   protected readonly actions: TableAction<AlertItem>[] = [
@@ -206,14 +223,14 @@ export class AlertList {
       label: 'Revisar',
       visible: (a) => a.status === 'Open',
       ariaLabel: (a) =>
-        `Revisar alerta de ${LOAD_CONTROL_LABELS[a.control]} de ${a.vehiclePlate ?? 'carga sin vehículo'}`,
+        `Revisar alerta de ${alertName(a)} de ${a.vehiclePlate ?? 'carga sin vehículo'}`,
     },
     {
       id: 'reopen',
       label: 'Reabrir',
       visible: (a) => a.status === 'Reviewed',
       ariaLabel: (a) =>
-        `Reabrir alerta de ${LOAD_CONTROL_LABELS[a.control]} de ${a.vehiclePlate ?? 'carga sin vehículo'}`,
+        `Reabrir alerta de ${alertName(a)} de ${a.vehiclePlate ?? 'carga sin vehículo'}`,
     },
     {
       id: 'detail',

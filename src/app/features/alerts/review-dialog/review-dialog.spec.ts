@@ -68,7 +68,7 @@ describe('ReviewDialog', () => {
     expect(document.activeElement?.id).toBe('rv-reason');
   });
 
-  it('does not submit without a reason and a comment and shows the errors', async () => {
+  it('does not submit without a reason and shows the error', async () => {
     const { fixture, host, el } = await setup();
     host.open.set(true);
     await fixture.whenStable();
@@ -77,7 +77,6 @@ describe('ReviewDialog', () => {
     expect(host.submitted).toEqual([]);
     const errors = Array.from(el.querySelectorAll('.form-field__errors')).map((e) => e.textContent);
     expect(errors.join(' ')).toContain('Elige el motivo.');
-    expect(errors.join(' ')).toContain('El comentario es obligatorio.');
   });
 
   it('does not submit with a comment but no reason', async () => {

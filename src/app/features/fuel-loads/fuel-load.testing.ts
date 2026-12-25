@@ -76,6 +76,8 @@ export function makeAlert(overrides: Partial<AlertItem> = {}): AlertItem {
     reviewNote: null,
     reviewedAt: null,
     reviewedBy: null,
+    unauthorized: false,
+    reasons: [],
     ...overrides,
   };
 }

@@ -13,7 +13,7 @@ interface ReviewDialogValue {
 const EMPTY_VALUE: ReviewDialogValue = { reason: '', note: '' };
 
 /**
- * Modal to mark an alert as reviewed with a reason category and a comment (max 140 characters). It does not call
+ * Modal to mark an alert as reviewed with a reason category and an optional comment (max 140 characters). It does not call
  * the API: the parent saves the request and feeds back `busy`, `errorMessage` and `serverErrors`.
  * Focus moves to the reason on open and returns to the opener on close.
  */
@@ -41,7 +41,6 @@ export class ReviewDialog {
   protected readonly value = signal<ReviewDialogValue>({ ...EMPTY_VALUE });
   protected readonly form = form(this.value, (path) => {
     required(path.reason, { message: 'Elige el motivo.' });
-    required(path.note, { message: 'El comentario es obligatorio.' });
     maxLength(path.note, MAX_REVIEW_NOTE_LENGTH, {
       message: `Máximo ${MAX_REVIEW_NOTE_LENGTH} caracteres.`,
     });
