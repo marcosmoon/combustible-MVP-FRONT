@@ -97,6 +97,11 @@ export class FuelLoadDetail {
   protected readonly capCheck = computed(() =>
     this.data()?.checks.find((check) => check.control === 'AmountCap'),
   );
+  /** Where an unauthorized load's single alert is reviewed. */
+  protected readonly reviewableControl = computed(() => {
+    const check = this.data()?.checks.find((c) => c.reviewable);
+    return check ? LOAD_CONTROL_LABELS[check.control] : null;
+  });
   protected readonly authorizationLabel = computed(() => {
     const load = this.data();
     return load ? FUEL_LOAD_AUTHORIZATION_LABELS[load.authorization] : '';

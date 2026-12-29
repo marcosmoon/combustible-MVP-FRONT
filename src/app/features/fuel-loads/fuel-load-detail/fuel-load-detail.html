@@ -145,7 +145,13 @@
                     </table>
                   </div>
                 }
-                @if (check.result === 'Alert') {
+                @if (check.result === 'Alert' && !check.reviewable) {
+                  <p class="checks__text">
+                    Se revisa junto con la alerta única de esta carga no autorizada{{
+                      reviewableControl() ? ', en «' + reviewableControl() + '»' : ''
+                    }}.
+                  </p>
+                } @else if (check.result === 'Alert') {
                   <div class="checks__review">
                     @if (check.reviewStatus === 'Reviewed') {
                       <p class="checks__text">

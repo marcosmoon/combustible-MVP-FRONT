@@ -39,6 +39,7 @@ const checks: LoadCheck[] = [
     reviewReason: 'Justified',
     reviewNote: 'Precio de caseta',
     reviewedBy: 'ana',
+    reviewable: true,
     reviewedAt: '2026-12-10T15:00:00Z',
   }),
   makeCheck({
@@ -280,6 +281,24 @@ describe('FuelLoadDetail', () => {
     const summary = el.querySelector('.summary')!.textContent!.replace(/\s+/g, ' ');
     expect(summary).toContain('Liberada por ana el 10/12/2026: Urgencia');
     expect(el.querySelector('app-release-load')).toBeNull();
+  });
+
+  it('offers a single review for the alert of an unauthorized load', async () => {
+    const { fixture, el } = setup(() =>
+      of(
+        makeLoad({
+          authorization: 'Unauthorized',
+          checks: [
+            checks[0],
+            makeCheck({ id: 'k-gps', control: 'Gps', result: 'Alert', reviewable: false }),
+          ],
+        }),
+      ),
+    );
+    await fixture.whenStable();
+
+    expect(el.querySelectorAll('.checks__review button').length).toBe(1);
+    expect(el.querySelector('[data-control="Gps"]')!.textContent).toContain('«Monto tope»');
   });
 
   it('says there was no reconciliation for an unauthorized load', async () => {

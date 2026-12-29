@@ -15,6 +15,7 @@ export function makeCheck(overrides: Partial<LoadCheck> = {}): LoadCheck {
     reviewNote: null,
     reviewedAt: null,
     reviewedBy: null,
+    reviewable: overrides.result === 'Alert',
     ...overrides,
   };
 }
