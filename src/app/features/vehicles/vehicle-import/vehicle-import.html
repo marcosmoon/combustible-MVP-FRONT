@@ -36,7 +36,8 @@
           {{
             result.created + result.updated === 1 ? 'vehículo importado' : 'vehículos importados'
           }}
-          ({{ result.created }} nuevos, {{ result.updated }} actualizados),
+          ({{ result.created }} {{ result.created === 1 ? 'nuevo' : 'nuevos' }},
+          {{ result.updated }} {{ result.updated === 1 ? 'actualizado' : 'actualizados' }}),
           <strong>{{ result.errors.length }}</strong> con error
         </p>
       } @else {
