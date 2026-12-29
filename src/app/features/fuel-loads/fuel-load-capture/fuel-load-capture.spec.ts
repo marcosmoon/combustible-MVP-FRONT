@@ -490,6 +490,18 @@ describe('FuelLoadCapture', () => {
     expect(el.querySelector('form.fuel-load-form')).not.toBeNull();
   });
 
+  it('scrolls to the saved result after saving', async () => {
+    const scrollIntoView = vi.fn();
+    const { fixture, el } = setup();
+    el.scrollIntoView = scrollIntoView;
+    await pickStation(fixture, el);
+    await fillRequired(fixture, el);
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+  });
+
   it('returns to the form to register another load', async () => {
     const { fixture, el } = setup();
     await pickStation(fixture, el);

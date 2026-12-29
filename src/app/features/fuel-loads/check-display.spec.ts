@@ -15,6 +15,7 @@ function check(overrides: Partial<LoadCheck>): LoadCheck {
     reviewNote: null,
     reviewedAt: null,
     reviewedBy: null,
+    reviewable: false,
     ...overrides,
   };
 }

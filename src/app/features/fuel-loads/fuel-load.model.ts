@@ -197,6 +197,8 @@ export interface LoadCheck {
   reviewNote: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;
+  /** Whether this check is an alert of its own; an unauthorized load has a single reviewable one. */
+  reviewable: boolean;
 }
 
 export interface FuelLoad {

@@ -335,6 +335,7 @@ export class FuelLoadCapture {
       try {
         const load = await firstValueFrom(this.service.create(this.buildRequest()));
         this.result.set(load);
+        this.showTop();
       } catch (error) {
         const failure = toSaveError(error, SERVER_FIELDS, DEFAULT_ERROR);
         this.serverErrors.set(failure.fieldErrors);
@@ -343,6 +344,13 @@ export class FuelLoadCapture {
       return undefined;
     });
     this.focusFirstError();
+  }
+
+  /** The saved result replaces the form, but the scroll stays where the save button was. */
+  private showTop(): void {
+    afterNextRender(() => this.host.nativeElement.scrollIntoView?.({ block: 'start' }), {
+      injector: this.injector,
+    });
   }
 
   /** The field with the problem can be far above the button that was pressed. */
