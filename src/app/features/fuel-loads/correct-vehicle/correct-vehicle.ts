@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { SelectedCompanyService } from '../../../core/selected-company/selected-company.service';
 import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { FuelLoad } from '../fuel-load.model';
 import { FuelLoadsService } from '../fuel-loads.service';
@@ -17,11 +18,18 @@ const VEHICLE_OPTIONS_LIMIT = 100;
   template: `
     @if (open()) {
       <form class="correct" (submit)="save($event)">
+        <p class="hint" id="cv-help">
+          Al cambiar el vehículo se vuelven a evaluar los controles de esta carga.
+        </p>
         <label for="cv-vehicle">Nuevo vehículo</label>
-        <select id="cv-vehicle" (change)="vehicleId.set($any($event.target).value)">
+        <select
+          id="cv-vehicle"
+          aria-describedby="cv-help"
+          (change)="vehicleId.set($any($event.target).value)"
+        >
           <option value="">Selecciona un vehículo</option>
           @for (vehicle of options(); track vehicle.id) {
-            <option [value]="vehicle.id">{{ vehicle.plate }}</option>
+            <option [value]="vehicle.id">{{ vehicleLabel(vehicle) }}</option>
           }
         </select>
         <app-options-notice
@@ -45,6 +53,10 @@ const VEHICLE_OPTIONS_LIMIT = 100;
     }
   `,
   styles: `
+    .correct .hint {
+      flex-basis: 100%;
+    }
+
     .correct {
       display: flex;
       flex-wrap: wrap;
@@ -54,6 +66,7 @@ const VEHICLE_OPTIONS_LIMIT = 100;
   `,
 })
 export class CorrectVehicle {
+  protected readonly vehicleLabel = vehicleLabel;
   private readonly service = inject(FuelLoadsService);
   private readonly vehiclesService = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);

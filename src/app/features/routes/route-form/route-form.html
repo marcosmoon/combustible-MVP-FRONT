@@ -131,7 +131,7 @@
           <option value="">Sin vehículo</option>
           @for (option of vehicleOptions(); track option.id) {
             <option [value]="option.id" [selected]="option.id === vehicleId()">
-              {{ option.plate }}
+              {{ vehicleLabel(option) }}
             </option>
           }
         </select>

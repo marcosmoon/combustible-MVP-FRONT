@@ -194,7 +194,7 @@ describe('VehicleList', () => {
 
     expect(service.import).toHaveBeenLastCalledWith(expect.any(Array), true);
     expect(el.querySelector('.vehicle-import__result')?.textContent).toContain(
-      'Importación aplicada',
+      'vehículo importado',
     );
     expect(service.list).toHaveBeenCalledTimes(2);
   });

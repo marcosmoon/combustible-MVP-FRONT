@@ -71,6 +71,11 @@ input:not([type='checkbox'], [type='radio'], [type='file']) {
   min-width: 12rem;
 }
 
+/* A long option (plate, brand and model) must not push the other filters to another line. */
+.filters__field select {
+  max-width: 14rem;
+}
+
 .filters__field input[type='search'] {
   width: 22rem;
   max-width: 100%;

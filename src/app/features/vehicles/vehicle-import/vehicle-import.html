@@ -32,8 +32,12 @@
     <div role="status" class="vehicle-import__result">
       @if (result.applied) {
         <p>
-          <strong>Importación aplicada:</strong> {{ result.created }} nuevos,
-          {{ result.updated }} actualizados.
+          <strong>{{ result.created + result.updated }}</strong>
+          {{
+            result.created + result.updated === 1 ? 'vehículo importado' : 'vehículos importados'
+          }}
+          ({{ result.created }} nuevos, {{ result.updated }} actualizados),
+          <strong>{{ result.errors.length }}</strong> con error
         </p>
       } @else {
         <p>

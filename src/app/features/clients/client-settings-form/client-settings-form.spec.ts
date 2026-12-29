@@ -144,7 +144,11 @@ describe('ClientSettingsForm', () => {
     const { fixture, el } = setup();
     await load(fixture);
 
-    expect(el.querySelector('legend')?.textContent).toContain('Controles de autorización');
+    expect(Array.from(el.querySelectorAll('legend')).map((l) => l.textContent?.trim())).toEqual([
+      'Controles de consumo y comprobación',
+      'Controles de autorización',
+      'Rutas',
+    ]);
     expect(input(el, 'client-cap-margin').value).toBe('10');
     expect(input(el, 'client-default-distance').value).toBe('300');
     expect(select(el, 'client-identity-mode').value).toBe('Blocking');
@@ -158,7 +162,7 @@ describe('ClientSettingsForm', () => {
     expect(el.textContent).toContain('Se suma al precio de referencia para calcular el tope');
     expect(el.textContent).toContain('Se usa cuando la carga no tiene ruta ni días');
     expect(el.textContent).toContain('Modo · Foto del odómetro');
-    expect(el.textContent).toContain('Bloqueante: la carga queda no autorizada.');
+    expect(el.textContent).toContain('«Bloqueante» deja la carga no autorizada');
   });
 
   it('sends the edited cap margin, distance and modes', async () => {

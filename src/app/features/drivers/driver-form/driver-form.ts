@@ -38,7 +38,7 @@ export class DriverForm {
 
   private readonly value = signal<DriverFormValue>({ corporateUserId: '' });
   protected readonly form = form(this.value, (path) => {
-    required(path.corporateUserId, { message: 'Selecciona un usuario de la corporativa.' });
+    required(path.corporateUserId, { message: 'Selecciona un usuario del sistema corporativo.' });
   });
 
   protected label(user: AvailableDriver): string {

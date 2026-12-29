@@ -10,121 +10,96 @@
       <app-api-error-notice [message]="message" />
     }
 
-    <app-form-field
-      label="Tolerancia de rendimiento"
-      fieldId="client-performance-tolerance"
-      [field]="form.performanceTolerancePercent"
-      hint="Porcentaje entre 0 y 100."
-      [serverErrors]="errorsFor('performanceTolerancePercent')"
-    >
-      <input
-        id="client-performance-tolerance"
-        type="number"
-        step="0.01"
-        [formField]="form.performanceTolerancePercent"
-      />
-    </app-form-field>
-
-    <app-form-field
-      label="Tolerancia de precio"
-      fieldId="client-price-tolerance"
-      [field]="form.priceTolerancePercent"
-      hint="Porcentaje entre 0 y 100."
-      [serverErrors]="errorsFor('priceTolerancePercent')"
-    >
-      <input
-        id="client-price-tolerance"
-        type="number"
-        step="0.01"
-        [formField]="form.priceTolerancePercent"
-      />
-    </app-form-field>
-
-    <app-form-field
-      label="Km por día por defecto"
-      fieldId="client-default-km"
-      [field]="form.defaultKmPerDay"
-      hint="Debe ser mayor que cero."
-      [serverErrors]="errorsFor('defaultKmPerDay')"
-    >
-      <input id="client-default-km" type="number" step="0.01" [formField]="form.defaultKmPerDay" />
-    </app-form-field>
-
-    <app-form-field
-      label="Ventana de fraccionamiento (h)"
-      fieldId="client-splitting-window"
-      [field]="form.splittingWindowHours"
-      hint="Dos cargas del mismo vehículo dentro de este lapso generan alerta"
-      [serverErrors]="errorsFor('splittingWindowHours')"
-    >
-      <input
-        id="client-splitting-window"
-        type="number"
-        step="0.5"
-        [formField]="form.splittingWindowHours"
-      />
-    </app-form-field>
-
-    <app-form-field
-      label="Inicio del horario restringido (h)"
-      fieldId="client-restricted-start"
-      [field]="form.restrictedHoursStart"
-      hint="Hora del día, de 0 a 23. Si el inicio es mayor que el fin, el horario cruza la medianoche."
-      [serverErrors]="errorsFor('restrictedHoursStart')"
-    >
-      <input
-        id="client-restricted-start"
-        type="number"
-        step="1"
-        [formField]="form.restrictedHoursStart"
-      />
-    </app-form-field>
-
-    <app-form-field
-      label="Fin del horario restringido (h)"
-      fieldId="client-restricted-end"
-      [field]="form.restrictedHoursEnd"
-      hint="Hora del día, de 0 a 23. Si el inicio es mayor que el fin, el horario cruza la medianoche."
-      [serverErrors]="errorsFor('restrictedHoursEnd')"
-    >
-      <input
-        id="client-restricted-end"
-        type="number"
-        step="1"
-        [formField]="form.restrictedHoursEnd"
-      />
-    </app-form-field>
-
     <fieldset class="client-settings__group">
-      <legend>Controles de autorización</legend>
+      <legend>Controles de consumo y comprobación</legend>
 
       <app-form-field
-        label="Margen del monto tope (%)"
-        fieldId="client-cap-margin"
-        [field]="form.capMarginPercent"
-        hint="Se suma al precio de referencia para calcular el tope"
-        [serverErrors]="errorsFor('capMarginPercent')"
+        label="Tolerancia de rendimiento (%)"
+        fieldId="client-performance-tolerance"
+        [field]="form.performanceTolerancePercent"
+        hint="Porcentaje entre 0 y 100."
+        [serverErrors]="errorsFor('performanceTolerancePercent')"
       >
         <input
-          id="client-cap-margin"
+          id="client-performance-tolerance"
           type="number"
-          step="0.5"
-          [formField]="form.capMarginPercent"
+          step="0.01"
+          [formField]="form.performanceTolerancePercent"
         />
       </app-form-field>
 
       <app-form-field
-        label="Distancia por defecto (km)"
-        fieldId="client-default-distance"
-        [field]="form.defaultDistanceKm"
-        hint="Se usa cuando la carga no tiene ruta ni días desde la carga anterior"
-        [serverErrors]="errorsFor('defaultDistanceKm')"
+        label="Tolerancia de precio (%)"
+        fieldId="client-price-tolerance"
+        [field]="form.priceTolerancePercent"
+        hint="Porcentaje entre 0 y 100."
+        [serverErrors]="errorsFor('priceTolerancePercent')"
       >
         <input
-          id="client-default-distance"
+          id="client-price-tolerance"
           type="number"
           step="0.01"
-          [formField]="form.defaultDistanceKm"
+          [formField]="form.priceTolerancePercent"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Km por día por defecto"
+        fieldId="client-default-km"
+        [field]="form.defaultKmPerDay"
+        hint="Debe ser mayor que cero."
+        [serverErrors]="errorsFor('defaultKmPerDay')"
+      >
+        <input
+          id="client-default-km"
+          type="number"
+          step="0.01"
+          [formField]="form.defaultKmPerDay"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Ventana de fraccionamiento (h)"
+        fieldId="client-splitting-window"
+        [field]="form.splittingWindowHours"
+        hint="Dos cargas del mismo vehículo dentro de este lapso generan alerta"
+        [serverErrors]="errorsFor('splittingWindowHours')"
+      >
+        <input
+          id="client-splitting-window"
+          type="number"
+          step="0.5"
+          [formField]="form.splittingWindowHours"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Inicio del horario restringido (h)"
+        fieldId="client-restricted-start"
+        [field]="form.restrictedHoursStart"
+        hint="Hora del día, de 0 a 23. Si el inicio es mayor que el fin, el horario cruza la medianoche."
+        [serverErrors]="errorsFor('restrictedHoursStart')"
+      >
+        <input
+          id="client-restricted-start"
+          type="number"
+          step="1"
+          [formField]="form.restrictedHoursStart"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Fin del horario restringido (h)"
+        fieldId="client-restricted-end"
+        [field]="form.restrictedHoursEnd"
+        hint="Hora del día, de 0 a 23. Si el inicio es mayor que el fin, el horario cruza la medianoche."
+        [serverErrors]="errorsFor('restrictedHoursEnd')"
+      >
+        <input
+          id="client-restricted-end"
+          type="number"
+          step="1"
+          [formField]="form.restrictedHoursEnd"
         />
       </app-form-field>
 
@@ -157,12 +132,50 @@
           [formField]="form.ticketAmountTolerancePercent"
         />
       </app-form-field>
+    </fieldset>
+
+    <fieldset class="client-settings__group" aria-describedby="client-modes-help">
+      <legend>Controles de autorización</legend>
+
+      <p class="hint" id="client-modes-help">
+        En los modos, «Bloqueante» deja la carga no autorizada e «Informativo» la autoriza y deja
+        una alerta.
+      </p>
+
+      <app-form-field
+        label="Margen del monto tope (%)"
+        fieldId="client-cap-margin"
+        [field]="form.capMarginPercent"
+        hint="Se suma al precio de referencia para calcular el tope"
+        [serverErrors]="errorsFor('capMarginPercent')"
+      >
+        <input
+          id="client-cap-margin"
+          type="number"
+          step="0.5"
+          [formField]="form.capMarginPercent"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Distancia por defecto (km)"
+        fieldId="client-default-distance"
+        [field]="form.defaultDistanceKm"
+        hint="Se usa cuando la carga no tiene ruta ni días desde la carga anterior"
+        [serverErrors]="errorsFor('defaultDistanceKm')"
+      >
+        <input
+          id="client-default-distance"
+          type="number"
+          step="0.01"
+          [formField]="form.defaultDistanceKm"
+        />
+      </app-form-field>
 
       <app-form-field
         label="Modo · Identidad"
         fieldId="client-identity-mode"
         [field]="form.identityMode"
-        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
         [serverErrors]="errorsFor('identityMode')"
       >
         <select id="client-identity-mode" [formField]="form.identityMode">
@@ -176,7 +189,6 @@
         label="Modo · Monto tope"
         fieldId="client-cap-mode"
         [field]="form.amountCapMode"
-        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
         [serverErrors]="errorsFor('amountCapMode')"
       >
         <select id="client-cap-mode" [formField]="form.amountCapMode">
@@ -190,7 +202,6 @@
         label="Modo · Presencia GPS"
         fieldId="client-gps-mode"
         [field]="form.gpsMode"
-        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
         [serverErrors]="errorsFor('gpsMode')"
       >
         <select id="client-gps-mode" [formField]="form.gpsMode">
@@ -204,7 +215,6 @@
         label="Modo · Foto del odómetro"
         fieldId="client-photo-mode"
         [field]="form.odometerPhotoMode"
-        hint="Bloqueante: la carga queda no autorizada. Informativo: se autoriza y deja alerta"
         [serverErrors]="errorsFor('odometerPhotoMode')"
       >
         <select id="client-photo-mode" [formField]="form.odometerPhotoMode">

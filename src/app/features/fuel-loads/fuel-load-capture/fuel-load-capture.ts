@@ -29,6 +29,7 @@ import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { FuelStation } from '../../stations-and-prices/stations/station.model';
 import { TripsService } from '../../trips/trips.service';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { CaptureFuelLoadRequest, FuelLoad } from '../fuel-load.model';
@@ -142,6 +143,7 @@ function emptyValue(): FuelLoadFormValue {
   templateUrl: './fuel-load-capture.html',
 })
 export class FuelLoadCapture {
+  protected readonly vehicleLabel = vehicleLabel;
   private readonly service = inject(FuelLoadsService);
   private readonly vehiclesService = inject(VehiclesService);
   private readonly tripsService = inject(TripsService);
@@ -356,7 +358,12 @@ export class FuelLoadCapture {
   /** The field with the problem can be far above the button that was pressed. */
   private focusFirstError(): void {
     afterNextRender(
-      () => this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      () => {
+        // Without a station there is no field marked invalid yet: its search box stands for it.
+        this.host.nativeElement
+          .querySelector<HTMLElement>('[aria-invalid="true"], #station-picker-search')
+          ?.focus();
+      },
       { injector: this.injector },
     );
   }

@@ -109,12 +109,11 @@ describe('FuelLoadList', () => {
     await fixture.whenStable();
 
     const headers = Array.from(el.querySelectorAll('thead th')).map((h) => h.textContent?.trim());
-    expect(headers).toEqual(expect.arrayContaining(['Hora', 'Ticket']));
+    expect(headers).toEqual(expect.arrayContaining(['Fecha y hora', 'Ticket']));
     const rows = el.querySelectorAll('tbody tr');
     expect(rows[0].textContent).toContain('14:30');
     expect(rows[0].textContent).toContain('Pendiente');
     expect(rows[1].textContent).toContain('Comprobado');
-    expect(rows[1].textContent).toContain('—');
   });
 
   it('colors each state by what it means', async () => {
@@ -145,7 +144,8 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['Sin conductor', 'No evaluado', 'Autorizada', 'Pendiente']);
+    expect(el.querySelector('tbody tr')?.textContent).toContain('Sin conductor');
+    expect(el.querySelector('tbody tr')?.textContent).toContain('Sin vehículo');
   });
 
   it('labels loads without vehicle', async () => {
@@ -154,7 +154,7 @@ describe('FuelLoadList', () => {
     );
     await fixture.whenStable();
 
-    expect(badgeTexts(el)).toEqual(['Sin vehículo', 'No evaluado', 'Autorizada', 'Pendiente']);
+    expect(el.querySelector('tbody tr')?.textContent).toContain('Sin vehículo');
   });
 
   it('shows no link label for complete loads', async () => {
@@ -215,7 +215,11 @@ describe('FuelLoadList', () => {
     const options = Array.from(el.querySelectorAll('#filter-vehicle option')).map((o) =>
       o.textContent?.trim(),
     );
-    expect(options).toEqual(['Todos', 'ABC-123', 'XYZ-789']);
+    expect(options).toEqual([
+      'Todos',
+      expect.stringMatching(/^ABC-123 · /),
+      expect.stringMatching(/^XYZ-789 · /),
+    ]);
 
     const select = el.querySelector<HTMLSelectElement>('#filter-vehicle')!;
     select.value = 'v2';

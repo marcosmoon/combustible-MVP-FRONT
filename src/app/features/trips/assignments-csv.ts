@@ -11,6 +11,10 @@ export interface ParsedCsv {
 
 export const CSV_HEADER = 'fecha,conductor,placa,ruta';
 
+export const CSV_TEMPLATE = `${CSV_HEADER}
+2026-10-31,Luis Ortega,UFR-482-A,Norte – Autopista
+`;
+
 const COLUMNS = ['fecha', 'conductor', 'placa', 'ruta'] as const;
 
 /** `YYYY-MM-DD` or `dd/MM/yyyy`; anything else is sent as null so the API reports the row. */

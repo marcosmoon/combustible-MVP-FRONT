@@ -142,7 +142,7 @@ describe('AuditLogPage', () => {
     expect(lastQuery(service)).toMatchObject({ from: '2026-12-01', to: '2026-12-15', page: 1 });
   });
 
-  it('applies the user filter on change and on the button, not per keystroke', async () => {
+  it('applies the user filter after a pause, not per keystroke', async () => {
     const { fixture, service, el } = setup(() => of(page([makeEntry()])));
     await fixture.whenStable();
     const calls = service.list.mock.calls.length;
@@ -153,7 +153,7 @@ describe('AuditLogPage', () => {
     await fixture.whenStable();
     expect(service.list.mock.calls.length).toBe(calls);
 
-    el.querySelector<HTMLButtonElement>('form button[type="submit"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 350));
     await fixture.whenStable();
     expect(lastQuery(service)).toMatchObject({ userName: 'ana', page: 1 });
   });

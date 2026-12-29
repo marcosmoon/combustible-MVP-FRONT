@@ -15,6 +15,7 @@ import {
   SaveLocationRequest,
 } from '../../locations/location.model';
 import { LocationsService } from '../../locations/locations.service';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { PlaceOption, PlacePicker } from '../place-picker/place-picker';
 import { MapPoint, MapStation, RouteMap } from '../route-map/route-map';
@@ -110,6 +111,7 @@ export class RouteForm {
   private readonly service = inject(RoutesService);
   private readonly locationsService = inject(LocationsService);
   private readonly vehiclesService = inject(VehiclesService);
+  protected readonly vehicleLabel = vehicleLabel;
   private readonly router = inject(Router);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
 

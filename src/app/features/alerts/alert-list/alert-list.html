@@ -42,7 +42,7 @@
       <option value="">Todos</option>
       @for (vehicle of vehicleOptions(); track vehicle.id) {
         <option [value]="vehicle.id" [selected]="vehicle.id === vehicleId()">
-          {{ vehicle.plate }}
+          {{ vehicleLabel(vehicle) }}
         </option>
       }
     </select>

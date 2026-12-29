@@ -1,7 +1,8 @@
+import { downloadCsv } from '../../../shared/csv/csv';
 import { Component, inject, output, signal } from '@angular/core';
 import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
-import { CSV_HEADER, parseAssignmentsCsv } from '../assignments-csv';
+import { CSV_HEADER, CSV_TEMPLATE, parseAssignmentsCsv } from '../assignments-csv';
 import { ImportTripsResult } from '../trip.model';
 import { TripsService } from '../trips.service';
 
@@ -33,6 +34,10 @@ export class TripImport {
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
   protected readonly summary = signal<ImportSummary | null>(null);
+
+  protected downloadTemplate(): void {
+    downloadCsv('viajes-plantilla.csv', CSV_TEMPLATE);
+  }
 
   protected async onFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;

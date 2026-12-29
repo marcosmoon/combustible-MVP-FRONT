@@ -7,7 +7,7 @@
     (attached)="onTicketAttached($event)"
     (cancelled)="ticketTarget.set(null)"
   />
-} @else if (pickedStation(); as station) {
+} @else {
   <div class="capture-layout">
     <form class="fuel-load-form" novalidate (submit)="onSubmit($event)">
       @if (saveError(); as message) {
@@ -43,7 +43,7 @@
               <select id="fl-vehicle" [formField]="form.vehicleId">
                 <option value="">Selecciona un vehículo</option>
                 @for (vehicle of vehicleOptions(); track vehicle.id) {
-                  <option [value]="vehicle.id">{{ vehicle.plate }}</option>
+                  <option [value]="vehicle.id">{{ vehicleLabel(vehicle) }}</option>
                 }
               </select>
             </app-form-field>
@@ -69,20 +69,27 @@
           }
 
           <div class="station-field">
-            <app-form-field
-              label="Estación"
-              fieldId="fl-station"
-              [field]="form.fuelStationId"
-              [serverErrors]="errorsFor('fuelStationId')"
-            >
-              <input id="fl-station" type="text" [value]="station.name" readonly />
-              <p class="hint">
-                {{ station.creId }} · {{ station.zoneName ?? station.stateName ?? 'Sin zona' }}
-              </p>
-            </app-form-field>
-            <button type="button" class="btn btn--secondary" (click)="clearStation()">
-              Cambiar estación
-            </button>
+            @if (pickedStation(); as station) {
+              <app-form-field
+                label="Estación"
+                fieldId="fl-station"
+                [field]="form.fuelStationId"
+                [serverErrors]="errorsFor('fuelStationId')"
+              >
+                <input id="fl-station" type="text" [value]="station.name" readonly />
+                <p class="hint">
+                  {{ station.creId }} · {{ station.zoneName ?? station.stateName ?? 'Sin zona' }}
+                </p>
+              </app-form-field>
+              <button type="button" class="btn btn--secondary" (click)="clearStation()">
+                Cambiar estación
+              </button>
+            } @else {
+              <app-station-picker (picked)="onPickStation($event)" />
+              @if (form.fuelStationId().touched()) {
+                <p class="notice notice--error" role="alert">Selecciona una estación.</p>
+              }
+            }
           </div>
 
           <app-form-field
@@ -173,10 +180,10 @@
       </section>
 
       <section class="step" aria-labelledby="step-ticket-title">
-        <h2 id="step-ticket-title">3. Comprobante (opcional)</h2>
+        <h2 id="step-ticket-title">3. Ticket (opcional)</h2>
         <div class="fuel-load-form__grid">
           <app-form-field
-            label="UUID del CFDI"
+            label="UUID del ticket (CFDI)"
             fieldId="fl-ticket-uuid"
             [field]="form.ticketUuid"
             [serverErrors]="errorsFor('ticketUuid')"
@@ -191,7 +198,7 @@
           </app-form-field>
 
           <app-form-field
-            label="Monto del CFDI (si difiere del importe)"
+            label="Monto del ticket (si difiere del importe)"
             fieldId="fl-ticket-amount"
             [field]="form.ticketAmount"
             [serverErrors]="errorsFor('ticketAmount')"
@@ -259,6 +266,4 @@
       }
     </aside>
   </div>
-} @else {
-  <app-station-picker (picked)="onPickStation($event)" />
 }

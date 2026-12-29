@@ -171,7 +171,7 @@ describe('DriverVehicleForm', () => {
     const select = el.querySelector<HTMLSelectElement>('#driver-card')!;
     expect(select.value).toBe('QR0001');
     expect(select.selectedOptions[0].textContent).toContain('QR0001 (actual, inactiva)');
-    expect(el.textContent).toContain('ya no está activa en la corporativa');
+    expect(el.textContent).toContain('ya no está activa en el sistema corporativo');
 
     const save = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     expect(save.disabled).toBe(true);

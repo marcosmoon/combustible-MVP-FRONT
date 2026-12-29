@@ -11,6 +11,7 @@
       Con estos parámetros se evalúan las cargas de tu empresa. Solo se pueden consultar.
     </p>
 
+    <h3 class="rules__group">Controles de consumo y comprobación</h3>
     <dl class="rules__list">
       <div class="rules__row">
         <dt>Tolerancia de rendimiento</dt>
@@ -25,23 +26,23 @@
         <dd>{{ value.defaultKmPerDay | number: '1.0-2' }} km</dd>
       </div>
       <div class="rules__row">
-        <dt>Ventana de fraccionamiento (h)</dt>
+        <dt>Ventana de fraccionamiento</dt>
         <dd>{{ value.splittingWindowHours | number: '1.0-2' }} h</dd>
       </div>
       <div class="rules__row">
-        <dt>Inicio del horario restringido (h)</dt>
+        <dt>Inicio del horario restringido</dt>
         <dd>{{ value.restrictedHoursStart }} h</dd>
       </div>
       <div class="rules__row">
-        <dt>Fin del horario restringido (h)</dt>
+        <dt>Fin del horario restringido</dt>
         <dd>{{ value.restrictedHoursEnd }} h</dd>
       </div>
       <div class="rules__row">
-        <dt>Plazo de comprobación (días)</dt>
+        <dt>Plazo de comprobación</dt>
         <dd>{{ value.ticketDeadlineDays | number: '1.0-0' }} días</dd>
       </div>
       <div class="rules__row">
-        <dt>Tolerancia del monto del ticket (%)</dt>
+        <dt>Tolerancia del monto del ticket</dt>
         <dd>{{ value.ticketAmountTolerancePercent | number: '1.0-2' }} %</dd>
       </div>
     </dl>
@@ -53,11 +54,11 @@
     </p>
     <dl class="rules__list">
       <div class="rules__row">
-        <dt>Margen del monto tope (%)</dt>
+        <dt>Margen del monto tope</dt>
         <dd>{{ value.capMarginPercent | number: '1.0-2' }} %</dd>
       </div>
       <div class="rules__row">
-        <dt>Distancia por defecto (km)</dt>
+        <dt>Distancia por defecto</dt>
         <dd>{{ value.defaultDistanceKm | number: '1.0-2' }} km</dd>
       </div>
       <div class="rules__row">

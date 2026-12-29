@@ -1,3 +1,4 @@
+import { downloadCsv } from '../../../shared/csv/csv';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -87,14 +88,7 @@ export class FuelLoadImport {
   }
 
   protected downloadTemplate(): void {
-    const url = URL.createObjectURL(
-      new Blob([`\uFEFF${FUEL_LOADS_CSV_TEMPLATE}`], { type: 'text/csv;charset=utf-8' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'cargas-plantilla.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCsv('cargas-plantilla.csv', FUEL_LOADS_CSV_TEMPLATE);
   }
 
   protected async onFile(event: Event): Promise<void> {

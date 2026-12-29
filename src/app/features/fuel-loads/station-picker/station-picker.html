@@ -1,5 +1,5 @@
 <section class="picker" aria-labelledby="station-picker-title">
-  <h2 id="station-picker-title" class="picker__title section-title">Elige la estación</h2>
+  <h3 id="station-picker-title" class="picker__title section-title">Elige la estación</h3>
 
   <div class="picker__search field field--narrow">
     <label for="station-picker-search">Buscar</label>
@@ -9,6 +9,7 @@
       type="search"
       placeholder="Nombre, permiso o zona"
       (input)="onSearchInput(searchBox.value)"
+      (keydown.enter)="$event.preventDefault()"
     />
   </div>
 

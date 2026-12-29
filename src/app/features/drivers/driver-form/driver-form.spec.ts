@@ -54,7 +54,7 @@ describe('DriverForm', () => {
     await fixture.whenStable();
 
     expect(service.create).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('Selecciona un usuario de la corporativa.');
+    expect(el.textContent).toContain('Selecciona un usuario del sistema corporativo.');
   });
 
   it('creates the driver and goes back to the list', async () => {

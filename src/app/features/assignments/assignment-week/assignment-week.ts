@@ -12,6 +12,7 @@ import { RoutesService } from '../../routes/routes.service';
 import { TripForm } from '../../trips/trip-form/trip-form';
 import { SaveTripRequest, TripOption, WeekCell, WeekDriver } from '../../trips/trip.model';
 import { TripsService } from '../../trips/trips.service';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 
 const OPTIONS_SIZE = 100;
@@ -111,7 +112,7 @@ export class AssignmentWeek {
       ? this.vehicles
           .value()
           .items.filter((v) => v.active)
-          .map((v) => ({ id: v.id, name: v.plate }))
+          .map((v) => ({ id: v.id, name: vehicleLabel(v) }))
       : [],
   );
   protected readonly routeOptions = computed<TripOption[]>(() =>

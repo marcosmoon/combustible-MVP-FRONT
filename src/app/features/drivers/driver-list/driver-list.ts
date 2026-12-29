@@ -23,7 +23,7 @@ function warnings(driver: Driver): string {
     items.push('Sin vehículo');
   }
   if (driver.inactiveInCorporate) {
-    items.push('Inactivo en la corporativa');
+    items.push('Inactivo en el sistema corporativo');
   }
   return items.join(', ');
 }

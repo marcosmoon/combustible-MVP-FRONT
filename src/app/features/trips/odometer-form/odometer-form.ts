@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, maxLength, required, submit } from '@angular/forms/signals';
 import { FormFieldWrapper } from '../../../shared/ui/form-field/form-field';
 import { SetOdometerRequest, Trip } from '../trip.model';
@@ -19,6 +19,15 @@ interface OdometerValue {
 export class OdometerForm {
   readonly trip = input.required<Trip>();
   readonly busy = input(false);
+  /** Company margin for a deviation, in percent; null while it loads. */
+  readonly marginPercent = input<number | null>(null);
+
+  protected readonly explanationHint = computed(() => {
+    const margin = this.marginPercent();
+    const hint =
+      'Solo es obligatoria si los km reales se desvían de lo previsto más del margen de tu empresa';
+    return margin === null ? `${hint}.` : `${hint} (${margin} %).`;
+  });
   readonly serverErrors = input<Record<string, string[]>>({});
   readonly saved = output<SetOdometerRequest>();
   readonly cancelled = output();

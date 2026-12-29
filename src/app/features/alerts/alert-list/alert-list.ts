@@ -23,6 +23,7 @@ import {
   LOAD_CONTROL_LABELS,
   LoadCheckSeverity,
 } from '../../fuel-loads/fuel-load.model';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { AlertReview } from '../alert-review/alert-review';
 import { AlertItem, AlertQuery } from '../alert.model';
@@ -64,10 +65,11 @@ function statusLabel(alert: AlertItem): string {
   if (alert.status !== 'Reviewed') {
     return ALERT_REVIEW_STATUS_LABELS.Open;
   }
-  const reason = alert.reviewReason
-    ? ALERT_REVIEW_REASON_LABELS[alert.reviewReason]
-    : ALERT_REVIEW_STATUS_LABELS.Reviewed;
-  return alert.reviewNote ? `${reason}: ${alert.reviewNote}` : reason;
+  if (!alert.reviewReason) {
+    return ALERT_REVIEW_STATUS_LABELS.Reviewed;
+  }
+  const reason = ALERT_REVIEW_REASON_LABELS[alert.reviewReason];
+  return `${ALERT_REVIEW_STATUS_LABELS.Reviewed} · ${reason}`;
 }
 
 @Component({
@@ -84,6 +86,7 @@ function statusLabel(alert: AlertItem): string {
   templateUrl: './alert-list.html',
 })
 export class AlertList {
+  protected readonly vehicleLabel = vehicleLabel;
   private readonly service = inject(AlertsService);
   private readonly vehiclesService = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
@@ -210,12 +213,13 @@ export class AlertList {
       format: 'badge',
       tone: (a) => SEVERITY_TONES[a.severity],
     },
-    { id: 'formula', header: 'Detalle del cálculo', value: (a) => a.formula },
+    { id: 'description', header: 'Qué pasó', value: (a) => a.description },
     {
       id: 'status',
       header: 'Estado',
       value: (a) => statusLabel(a),
     },
+    { id: 'note', header: 'Comentario', value: (a) => a.reviewNote },
   ];
   protected readonly actions: TableAction<AlertItem>[] = [
     {

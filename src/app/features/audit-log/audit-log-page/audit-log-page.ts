@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { toSaveError } from '../../../shared/api-error-notice/save-error';
 import { PagedResponse } from '../../../shared/models/paged-response';
@@ -23,18 +24,29 @@ import {
 import { AuditLogService } from '../audit-log.service';
 
 const PAGE_SIZE = 20;
+const SEARCH_DEBOUNCE_MS = 300;
 const LIST_ERROR = 'No se pudo cargar la bitácora. Intenta de nuevo.';
 
 /** «Bitácora de cambios»: read-only, superadmin only, all companies. Filters and paging run in the API. */
 @Component({
   imports: [ApiErrorNotice, AuditDetailDialog, DataTable, PageHeader, Pagination],
   selector: 'app-audit-log-page',
-  styleUrl: './audit-log-page.scss',
   templateUrl: './audit-log-page.html',
 })
 export class AuditLogPage {
   private readonly service = inject(AuditLogService);
   private readonly clientsService = inject(ClientsService);
+
+  private readonly userInput = new Subject<string>();
+
+  constructor() {
+    this.userInput
+      .pipe(debounceTime(SEARCH_DEBOUNCE_MS), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((value) => {
+        this.userName.set(value.trim());
+        this.page.set(1);
+      });
+  }
 
   protected readonly entityTypes = AUDIT_ENTITY_TYPES;
   protected readonly companyId = signal('');
@@ -116,10 +128,9 @@ export class AuditLogPage {
     this.page.set(1);
   }
 
-  /** Applied on blur, Enter or the button, never on every keystroke. */
-  protected onUserApply(value: string): void {
-    this.userName.set(value.trim());
-    this.page.set(1);
+  /** Applied like the other filters, after a pause in the typing. */
+  protected onUserInput(value: string): void {
+    this.userInput.next(value);
   }
 
   protected onFromChange(value: string): void {

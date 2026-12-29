@@ -42,11 +42,16 @@ describe('ClientActivate', () => {
     return { fixture, el, service, navigate };
   }
 
-  function choose(select: HTMLSelectElement, value: string): void {
-    select.value = value;
-    select.dispatchEvent(new Event('input'));
-    select.dispatchEvent(new Event('change'));
+  function type(el: HTMLElement, text: string): void {
+    const input = el.querySelector<HTMLInputElement>('#client-company')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
   }
+
+  const listed = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll<HTMLOptionElement>('#client-companies option')).map(
+      (option) => option.value,
+    );
 
   function submitForm(el: HTMLElement): void {
     el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
@@ -56,24 +61,20 @@ describe('ClientActivate', () => {
     const { fixture, el, service } = setup();
     await fixture.whenStable();
 
-    expect(
-      Array.from(el.querySelectorAll('#client-company option')).map((option) =>
-        option.textContent?.trim(),
-      ),
-    ).toEqual(['Selecciona…', 'Empresa A — AAA010101AAA', 'Empresa B']);
+    expect(listed(el)).toEqual(['Empresa A — AAA010101AAA', 'Empresa B']);
 
     submitForm(el);
     await fixture.whenStable();
 
     expect(service.activate).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('Selecciona una empresa de la corporativa.');
+    expect(el.textContent).toContain('Selecciona una empresa de la lista.');
   });
 
   it('activates the chosen company and returns to the list', async () => {
     const { fixture, el, service, navigate } = setup();
     await fixture.whenStable();
 
-    choose(el.querySelector('#client-company') as HTMLSelectElement, 'empresa-b');
+    type(el, 'Empresa B');
     submitForm(el);
     await fixture.whenStable();
 
@@ -81,27 +82,24 @@ describe('ClientActivate', () => {
     expect(navigate).toHaveBeenCalledWith(['/clients']);
   });
 
-  it('filters the companies by name or RFC', async () => {
-    const { fixture, el } = setup();
+  it('chooses a company only when the typed text is one of the list', async () => {
+    const { fixture, el, service } = setup();
     await fixture.whenStable();
 
-    const search = el.querySelector('#client-search') as HTMLInputElement;
-    search.value = 'aaa010';
-    search.dispatchEvent(new Event('input'));
+    type(el, 'Empresa');
+    submitForm(el);
     await fixture.whenStable();
 
-    expect(
-      Array.from(el.querySelectorAll('#client-company option')).map((option) =>
-        option.textContent?.trim(),
-      ),
-    ).toEqual(['Selecciona…', 'Empresa A — AAA010101AAA']);
+    expect(service.activate).not.toHaveBeenCalled();
   });
 
   it('explains when every corporate company is already activated', async () => {
     const { fixture, el } = setup([]);
     await fixture.whenStable();
 
-    expect(el.textContent).toContain('Todas las empresas de la corporativa ya están activadas.');
+    expect(el.textContent).toContain(
+      'Todas las empresas del sistema corporativo ya están activadas.',
+    );
   });
 
   it('shows an error when the corporate companies cannot be loaded', async () => {
@@ -111,7 +109,7 @@ describe('ClientActivate', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('app-api-error-notice')?.textContent).toContain(
-      'No se pudieron cargar las empresas de la corporativa.',
+      'No se pudieron cargar las empresas del sistema corporativo.',
     );
     expect(el.querySelector('form')).toBeNull();
   });
@@ -129,7 +127,7 @@ describe('ClientActivate', () => {
     );
     await fixture.whenStable();
 
-    choose(el.querySelector('#client-company') as HTMLSelectElement, 'empresa-a');
+    type(el, 'Empresa A — AAA010101AAA');
     submitForm(el);
     await fixture.whenStable();
 
@@ -152,7 +150,7 @@ describe('ClientActivate', () => {
     );
     await fixture.whenStable();
 
-    choose(el.querySelector('#client-company') as HTMLSelectElement, 'empresa-a');
+    type(el, 'Empresa A — AAA010101AAA');
     submitForm(el);
     await fixture.whenStable();
 
@@ -167,7 +165,7 @@ describe('ClientActivate', () => {
     service.activate.mockReturnValue(pending);
     await fixture.whenStable();
 
-    choose(el.querySelector('#client-company') as HTMLSelectElement, 'empresa-a');
+    type(el, 'Empresa A — AAA010101AAA');
     submitForm(el);
     await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
