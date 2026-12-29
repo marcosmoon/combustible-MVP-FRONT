@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormField, form, required, submit } from '@angular/forms/signals';
+import { form, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
@@ -19,7 +19,7 @@ const LIST_URL = '/clients';
 const DEFAULT_ERROR = 'No se pudo activar la empresa. Intenta de nuevo.';
 
 @Component({
-  imports: [ApiErrorNotice, FormField, FormFieldWrapper, PageHeader, RouterLink],
+  imports: [ApiErrorNotice, FormFieldWrapper, PageHeader, RouterLink],
   selector: 'app-client-activate',
   templateUrl: './client-activate.html',
 })
@@ -38,20 +38,12 @@ export class ClientActivate {
 
   private readonly value = signal<ActivateFormValue>({ externalId: '' });
   protected readonly search = signal('');
-  /** The chosen company stays listed even when the search no longer matches it. */
-  protected readonly options = computed(() => {
-    const companies = this.companies.hasValue() ? this.companies.value() : [];
-    const term = this.search().trim().toLocaleLowerCase('es-MX');
-    const selected = this.value().externalId;
-    return companies.filter(
-      (company) =>
-        company.externalId === selected ||
-        this.label(company).toLocaleLowerCase('es-MX').includes(term),
-    );
-  });
+  protected readonly options = computed(() =>
+    this.companies.hasValue() ? this.companies.value() : [],
+  );
 
   protected readonly form = form(this.value, (path) => {
-    required(path.externalId, { message: 'Selecciona una empresa de la corporativa.' });
+    required(path.externalId, { message: 'Selecciona una empresa de la lista.' });
   });
 
   protected label(company: AvailableCompany): string {
@@ -59,7 +51,11 @@ export class ClientActivate {
   }
 
   protected onSearch(event: Event): void {
-    this.search.set((event.target as HTMLInputElement).value);
+    const text = (event.target as HTMLInputElement).value;
+    this.search.set(text);
+    // The company is chosen only when the text is exactly one of the listed ones.
+    const match = this.options().find((company) => this.label(company) === text);
+    this.value.set({ externalId: match?.externalId ?? '' });
   }
 
   protected errorsFor(field: string): string[] {

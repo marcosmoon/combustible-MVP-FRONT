@@ -44,7 +44,12 @@
         icon="alert"
         [critical]="panel.openCriticalAlertsCount > 0"
       >
-        {{ panel.openAlertsCount | number: '1.0-0' }}
+        <a
+          routerLink="/alerts"
+          [queryParams]="{ from: panel.from, to: panel.to }"
+          [attr.aria-label]="'Ver alertas abiertas: ' + panel.openAlertsCount"
+          >{{ panel.openAlertsCount | number: '1.0-0' }}</a
+        >
         <span class="kpi__detail">
           {{ panel.openCriticalAlertsCount | number: '1.0-0' }}
           {{ panel.openCriticalAlertsCount === 1 ? 'crítica' : 'críticas' }}
@@ -56,7 +61,12 @@
         {{ panel.loadsCount | number: '1.0-0' }}
       </div>
       <div app-stat-card label="No autorizadas" icon="alert">
-        {{ panel.unauthorizedCount | number: '1.0-0' }}
+        <a
+          routerLink="/fuel-loads"
+          [queryParams]="{ authorization: 'Unauthorized' }"
+          [attr.aria-label]="'Ver cargas no autorizadas: ' + panel.unauthorizedCount"
+          >{{ panel.unauthorizedCount | number: '1.0-0' }}</a
+        >
       </div>
       <div app-stat-card label="Tickets pendientes" icon="report">
         {{ panel.pendingTicketCount | number: '1.0-0' }}
@@ -104,7 +114,7 @@
     <section class="panel-section" aria-labelledby="risk-title">
       <h2 id="risk-title">Riesgo por vehículo</h2>
       <p class="hint">
-        El score suma las alertas abiertas de cada vehículo: entre más alto, más riesgo.
+        El riesgo suma las alertas abiertas de cada vehículo: entre más alto, más urgente revisarlo.
       </p>
       <app-vehicle-risk-list [items]="panel.vehicleRisk" (viewAlerts)="openVehicleAlerts($event)" />
     </section>

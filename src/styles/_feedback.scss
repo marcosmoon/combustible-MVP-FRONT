@@ -21,6 +21,11 @@
   }
 }
 
+/* The line that says what a screen is for, above its filters or controls. */
+.page-intro {
+  margin-bottom: var(--space-4);
+}
+
 .hint {
   margin: var(--space-2) 0 0;
   font-size: 0.875rem;

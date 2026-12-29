@@ -30,6 +30,8 @@ export interface AlertItem {
   unauthorized: boolean;
   /** Every control that alerted on the load; only filled for an unauthorized one. */
   reasons: LoadControl[];
+  /** What happened, in plain words. */
+  description: string;
 }
 
 export interface AlertQuery {

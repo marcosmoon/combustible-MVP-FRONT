@@ -1,3 +1,4 @@
+import { downloadCsv } from '../../../shared/csv/csv';
 import { Component, inject, output, signal } from '@angular/core';
 import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notice';
 import { toSaveError } from '../../../shared/api-error-notice/save-error';
@@ -56,14 +57,7 @@ export class VehicleImport {
   }
 
   protected downloadTemplate(): void {
-    const url = URL.createObjectURL(
-      new Blob([`\uFEFF${VEHICLES_CSV_TEMPLATE}`], { type: 'text/csv;charset=utf-8' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'vehiculos.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCsv('vehiculos.csv', VEHICLES_CSV_TEMPLATE);
   }
 
   protected apply(): void {

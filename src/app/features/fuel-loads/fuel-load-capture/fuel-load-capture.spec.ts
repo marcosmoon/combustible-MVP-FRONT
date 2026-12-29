@@ -210,7 +210,11 @@ describe('FuelLoadCapture', () => {
     const options = Array.from(el.querySelectorAll('#fl-vehicle option')).map((o) =>
       o.textContent?.trim(),
     );
-    expect(options).toEqual(['Selecciona un vehículo', 'UFR-482-A', 'UFR-517-B']);
+    expect(options).toEqual([
+      'Selecciona un vehículo',
+      expect.stringMatching(/^UFR-482-A · /),
+      expect.stringMatching(/^UFR-517-B · /),
+    ]);
     expect(el.querySelector<HTMLInputElement>('#fl-station')?.value).toBe('ESTACION UNO');
     const date = el.querySelector<HTMLInputElement>('#fl-date')?.value;
     const time = el.querySelector<HTMLInputElement>('#fl-time')?.value;
@@ -321,7 +325,7 @@ describe('FuelLoadCapture', () => {
     expect(headings).toEqual([
       '1. Quién y dónde',
       '2. Cuánto',
-      '3. Comprobante (opcional)',
+      '3. Ticket (opcional)',
       '4. Validaciones de la carga',
     ]);
     el.querySelectorAll('form.fuel-load-form section.step').forEach((section) => {
@@ -341,7 +345,7 @@ describe('FuelLoadCapture', () => {
     expect(boxes.every((box) => box.checked)).toBe(true);
   });
 
-  it('changes the station from inside the form and returns to the picker', async () => {
+  it('changes the station inside step 1 without losing what was captured', async () => {
     const { fixture, el } = setup();
     await pickStation(fixture, el);
 
@@ -350,11 +354,12 @@ describe('FuelLoadCapture', () => {
     ) as HTMLButtonElement;
     expect(change.type).toBe('button');
     expect(el.querySelector('form.fuel-load-form')?.textContent).toContain('cre-1 · Zona Centro');
+    await fill(fixture, el, '#fl-odometer', '45230');
     change.click();
     await fixture.whenStable();
 
-    expect(el.querySelector('form.fuel-load-form')).toBeNull();
-    expect(el.querySelector('app-station-picker')).not.toBeNull();
+    expect(el.querySelector('form.fuel-load-form app-station-picker')).not.toBeNull();
+    expect(el.querySelector<HTMLInputElement>('#fl-odometer')?.value).toBe('45230');
   });
 
   it('shows the live result panel next to the form', async () => {
@@ -488,6 +493,19 @@ describe('FuelLoadCapture', () => {
     expect(el.textContent).toContain('El odómetro es menor al anterior.');
     expect(el.querySelector('#fl-odometer')?.getAttribute('aria-invalid')).toBe('true');
     expect(el.querySelector('form.fuel-load-form')).not.toBeNull();
+  });
+
+  it('asks for the station and focuses its search when saving without one', async () => {
+    const { fixture, el, create } = setup();
+    document.body.appendChild(el);
+    await fixture.whenStable();
+
+    submitForm(el);
+    await fixture.whenStable();
+
+    expect(create).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Selecciona una estación.');
+    el.remove();
   });
 
   it('scrolls to the saved result after saving', async () => {

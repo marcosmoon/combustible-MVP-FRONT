@@ -1,41 +1,38 @@
 <app-page-header title="Activar empresa" />
 
 @if (loadFailed()) {
-  <app-api-error-notice message="No se pudieron cargar las empresas de la corporativa." />
+  <app-api-error-notice message="No se pudieron cargar las empresas del sistema corporativo." />
 } @else {
   <form class="client-activate form" novalidate (submit)="onSubmit($event)">
     @if (saveError(); as message) {
       <app-api-error-notice [message]="message" />
     }
 
-    <div class="client-activate__search field">
-      <label for="client-search">Buscar empresa</label>
-      <input
-        id="client-search"
-        type="search"
-        placeholder="Nombre o RFC"
-        [value]="search()"
-        (input)="onSearch($event)"
-      />
-    </div>
-
     <app-form-field
       label="Empresa"
       fieldId="client-company"
       [field]="form.externalId"
-      hint="Solo aparecen las empresas de la corporativa que aún no están activadas."
+      hint="Escribe el nombre o RFC y elige de la lista. Solo aparecen las empresas del sistema corporativo que aún no están activadas."
       [serverErrors]="errorsFor('externalId')"
     >
-      <select id="client-company" [formField]="form.externalId">
-        <option value="">Selecciona…</option>
-        @for (company of options(); track company.externalId) {
-          <option [value]="company.externalId">{{ label(company) }}</option>
-        }
-      </select>
+      <input
+        id="client-company"
+        type="search"
+        list="client-companies"
+        autocomplete="off"
+        placeholder="Nombre o RFC"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
     </app-form-field>
+    <datalist id="client-companies">
+      @for (company of options(); track company.externalId) {
+        <option [value]="label(company)"></option>
+      }
+    </datalist>
 
     @if (noCompanies()) {
-      <p class="hint">Todas las empresas de la corporativa ya están activadas.</p>
+      <p class="hint">Todas las empresas del sistema corporativo ya están activadas.</p>
     }
 
     <p class="hint">

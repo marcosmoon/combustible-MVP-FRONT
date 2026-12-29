@@ -79,6 +79,7 @@ export function makeAlert(overrides: Partial<AlertItem> = {}): AlertItem {
     reviewedBy: null,
     unauthorized: false,
     reasons: [],
+    description: 'El importe supera el monto tope.',
     ...overrides,
   };
 }

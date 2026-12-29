@@ -3,9 +3,14 @@
     Importar CSV
   </button>
   <button actions type="button" class="btn" (click)="open({ kind: 'trip', trip: null })">
-    Nueva asignación
+    Nuevo viaje
   </button>
 </app-page-header>
+
+<p class="hint page-intro">
+  Registra el odómetro de salida y regreso y compara los km reales con los previstos. Para planear
+  la semana usa «Asignación semanal».
+</p>
 
 <form class="filters" (submit)="$event.preventDefault()">
   <div class="filters__field">
@@ -39,6 +44,7 @@
       <app-odometer-form
         [trip]="current.trip"
         [busy]="saving()"
+        [marginPercent]="marginPercent()"
         [serverErrors]="fieldErrors()"
         (saved)="saveOdometer(current.trip, $event)"
         (cancelled)="open(null)"
@@ -73,7 +79,7 @@
     [rows]="items()"
     [loading]="trips.isLoading()"
     [trackBy]="trackById"
-    emptyText="Aún no hay asignaciones registradas."
+    emptyText="Aún no hay viajes registrados."
     (action)="onAction($event)"
   />
   <app-pagination

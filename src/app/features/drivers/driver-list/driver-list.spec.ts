@@ -40,7 +40,7 @@ describe('DriverList', () => {
     expect(row?.textContent).toContain('Ana Pérez');
     expect(row?.textContent).toContain('QR0001');
     expect(row?.textContent).toContain('ABC-123');
-    expect(el.querySelector('a[href="/drivers/new"]')?.textContent).toContain('Marcar conductor');
+    expect(el.querySelector('a[href="/drivers/new"]')?.textContent).toContain('Agregar conductor');
   });
 
   it('shows the warnings the API flags', async () => {
@@ -62,7 +62,7 @@ describe('DriverList', () => {
     const text = el.querySelector('tbody tr')?.textContent ?? '';
     expect(text).toContain('Sin tarjeta');
     expect(text).toContain('Sin vehículo');
-    expect(text).toContain('Inactivo en la corporativa');
+    expect(text).toContain('Inactivo en el sistema corporativo');
   });
 
   it('navigates to the vehicle assignment', async () => {

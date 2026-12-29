@@ -17,11 +17,11 @@ import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { EVALUATION_TONES } from '../check-display';
 import { AttachTicket } from '../attach-ticket/attach-ticket';
 import { FuelLoadImport } from '../fuel-load-import/fuel-load-import';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import {
   FUEL_LOAD_AUTHORIZATION_LABELS,
   FUEL_LOAD_EVALUATION_LABELS,
-  FUEL_LOAD_LINK_LABELS,
   FuelLoad,
   FuelLoadAuthorization,
   FuelLoadQuery,
@@ -53,6 +53,7 @@ function asAuthorization(value: string): FuelLoadAuthorization | '' {
   templateUrl: './fuel-load-list.html',
 })
 export class FuelLoadList {
+  protected readonly vehicleLabel = vehicleLabel;
   private readonly service = inject(FuelLoadsService);
   private readonly vehiclesService = inject(VehiclesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
@@ -138,18 +139,15 @@ export class FuelLoadList {
   protected readonly vehiclesFailed = computed(() => this.vehicles.error() !== undefined);
 
   protected readonly columns: TableColumn<FuelLoad>[] = [
-    { id: 'date', header: 'Fecha', value: (l) => l.loadDate, format: 'date' },
-    { id: 'time', header: 'Hora', value: (l) => l.loadTime },
-    { id: 'station', header: 'Estación', value: (l) => l.fuelStationName },
-    { id: 'driver', header: 'Conductor', value: (l) => l.driverName },
-    { id: 'vehicle', header: 'Vehículo', value: (l) => l.vehiclePlate },
     {
-      id: 'status',
-      header: 'Estado',
-      value: (l) => FUEL_LOAD_LINK_LABELS[l.loadLink],
-      format: 'badge',
-      tone: () => 'warning',
+      id: 'when',
+      header: 'Fecha y hora',
+      value: (l) => `${l.loadDate}T${l.loadTime}`,
+      format: 'datetime',
     },
+    { id: 'station', header: 'Estación', value: (l) => l.fuelStationName },
+    { id: 'driver', header: 'Conductor', value: (l) => l.driverName ?? 'Sin conductor' },
+    { id: 'vehicle', header: 'Vehículo', value: (l) => l.vehiclePlate ?? 'Sin vehículo' },
     {
       id: 'evaluation',
       header: 'Resultado',

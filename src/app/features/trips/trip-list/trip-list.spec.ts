@@ -140,9 +140,7 @@ describe('TripList', () => {
     expect(trips.import).toHaveBeenCalledWith([
       { date: '2026-12-21', driver: 'Ana', plate: 'AAA-111', route: 'Puebla' },
     ]);
-    expect(el.querySelector('.trip-import__result')?.textContent).toContain(
-      '1 asignación importada',
-    );
+    expect(el.querySelector('.trip-import__result')?.textContent).toContain('1 viaje importado');
     expect(trips.list).toHaveBeenCalledTimes(2);
   });
 

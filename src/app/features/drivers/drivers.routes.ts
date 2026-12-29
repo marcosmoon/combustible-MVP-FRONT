@@ -8,7 +8,7 @@ export const DRIVERS_ROUTES: Routes = [
   },
   {
     path: 'new',
-    title: 'Marcar conductor · Combustibles',
+    title: 'Agregar conductor · Combustibles',
     loadComponent: () => import('./driver-form/driver-form').then((m) => m.DriverForm),
   },
   {

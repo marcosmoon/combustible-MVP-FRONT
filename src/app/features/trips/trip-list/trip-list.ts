@@ -17,6 +17,8 @@ import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice'
 import { Reveal } from '../../../shared/ui/reveal/reveal';
 import { DriversService } from '../../drivers/drivers.service';
 import { RoutesService } from '../../routes/routes.service';
+import { RulesService } from '../../rules/rules.service';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { OdometerForm } from '../odometer-form/odometer-form';
 import { TripForm } from '../trip-form/trip-form';
@@ -68,6 +70,7 @@ export class TripList {
   private readonly vehiclesService = inject(VehiclesService);
   private readonly routesService = inject(RoutesService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  private readonly rulesService = inject(RulesService);
 
   protected readonly from = signal('');
   protected readonly to = signal('');
@@ -127,6 +130,13 @@ export class TripList {
     params: () => ({ companyId: this.selectedCompany.companyId() }),
     stream: () => this.routesService.list({ page: 1, pageSize: OPTIONS_SIZE }),
   });
+  private readonly settings = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
+    stream: () => this.rulesService.getMySettings(),
+  });
+  protected readonly marginPercent = computed(() =>
+    this.settings.hasValue() ? this.settings.value().deviationMarginPercent : null,
+  );
   protected readonly driverOptions = computed<TripOption[]>(() =>
     this.drivers.hasValue() ? this.drivers.value().map((d) => ({ id: d.id, name: d.name })) : [],
   );
@@ -135,7 +145,7 @@ export class TripList {
       ? this.vehicles
           .value()
           .items.filter((v) => v.active)
-          .map((v) => ({ id: v.id, name: v.plate }))
+          .map((v) => ({ id: v.id, name: vehicleLabel(v) }))
       : [],
   );
   protected readonly routeOptions = computed<TripOption[]>(() =>

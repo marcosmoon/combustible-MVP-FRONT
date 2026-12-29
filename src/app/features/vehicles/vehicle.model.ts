@@ -42,6 +42,11 @@ export interface SetVehicleStatusRequest {
   active: boolean;
 }
 
+/** The same text in every vehicle selector, so the plate is not picked by mistake. */
+export function vehicleLabel(vehicle: Pick<Vehicle, 'plate' | 'brand' | 'model'>): string {
+  return `${vehicle.plate} · ${vehicle.brand} ${vehicle.model}`;
+}
+
 export function sourceLabel(source: VehicleValueSource): string {
   return source === 'Adjusted' ? 'Ajustado' : 'Catálogo';
 }

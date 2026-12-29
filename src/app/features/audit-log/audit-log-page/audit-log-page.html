@@ -1,10 +1,6 @@
 <app-page-header title="Bitácora de cambios" />
 
-<form
-  class="filters"
-  aria-label="Filtros de la bitácora"
-  (submit)="$event.preventDefault(); onUserApply(userInput.value)"
->
+<form class="filters" aria-label="Filtros de la bitácora" (submit)="$event.preventDefault()">
   <div class="filters__field">
     <label for="filter-company">Empresa</label>
     <select
@@ -40,17 +36,14 @@
   </div>
   <div class="filters__field">
     <label for="filter-user">Usuario</label>
-    <div class="filters__inline">
-      <input
-        #userInput
-        id="filter-user"
-        type="text"
-        autocomplete="off"
-        [value]="userName()"
-        (change)="onUserApply(userInput.value)"
-      />
-      <button type="submit" class="btn btn--secondary">Buscar</button>
-    </div>
+    <input
+      #userInput
+      id="filter-user"
+      type="search"
+      autocomplete="off"
+      [value]="userName()"
+      (input)="onUserInput(userInput.value)"
+    />
   </div>
   <div class="filters__field">
     <label for="filter-from">Desde</label>

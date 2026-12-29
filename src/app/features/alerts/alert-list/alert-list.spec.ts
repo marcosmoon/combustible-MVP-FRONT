@@ -84,7 +84,7 @@ describe('AlertList', () => {
     expect(row?.textContent).toContain('Ana Pérez');
     expect(row?.textContent).toContain('Monto tope');
     expect(row?.textContent).toContain('Crítica');
-    expect(row?.textContent).toContain('importe ≤ tope');
+    expect(row?.textContent).toContain('El importe supera el monto tope.');
     expect(el.querySelectorAll('tbody tr')[1].textContent).toContain('Media');
   });
 
@@ -126,7 +126,8 @@ describe('AlertList', () => {
     await fixture.whenStable();
 
     const row = el.querySelector('tbody tr')!;
-    expect(row.textContent).toContain('Revisada: Ruta alterna');
+    expect(row.textContent).toContain('Revisada');
+    expect(row.textContent).toContain('Ruta alterna');
     expect(row.classList.contains('row--dimmed')).toBe(true);
     const labels = Array.from(row.querySelectorAll('button')).map((b) => b.textContent?.trim());
     expect(labels).toEqual(['Reabrir', 'Ver carga']);

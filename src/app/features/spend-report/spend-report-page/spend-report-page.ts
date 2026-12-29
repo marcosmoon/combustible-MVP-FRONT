@@ -93,7 +93,7 @@ export class SpendReportPage {
     },
     {
       id: 'score',
-      header: 'Score',
+      header: 'Riesgo',
       value: (i) => riskLabel(i.score),
       format: 'badge',
       tone: (i) => riskTone(i.score),

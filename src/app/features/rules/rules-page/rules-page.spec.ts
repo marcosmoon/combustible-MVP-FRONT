@@ -86,20 +86,20 @@ describe('RulesPage', () => {
     expect(el.textContent).toContain('5 %');
     expect(el.textContent).toContain('Km por día por defecto');
     expect(el.textContent).toContain('120 km');
-    expect(el.textContent).toContain('Ventana de fraccionamiento (h)');
+    expect(el.textContent).toContain('Ventana de fraccionamiento');
     expect(el.textContent).toContain('2.5 h');
-    expect(el.textContent).toContain('Inicio del horario restringido (h)');
+    expect(el.textContent).toContain('Inicio del horario restringido');
     expect(el.textContent).toContain('22 h');
-    expect(el.textContent).toContain('Fin del horario restringido (h)');
+    expect(el.textContent).toContain('Fin del horario restringido');
     expect(el.textContent).toContain('6 h');
-    expect(el.textContent).toContain('Plazo de comprobación (días)');
+    expect(el.textContent).toContain('Plazo de comprobación');
     expect(el.textContent).toContain('5 días');
-    expect(el.textContent).toContain('Tolerancia del monto del ticket (%)');
+    expect(el.textContent).toContain('Tolerancia del monto del ticket');
     expect(el.textContent).toContain('1.5 %');
     expect(el.textContent).toContain('Controles de autorización');
-    expect(el.textContent).toContain('Margen del monto tope (%)');
+    expect(el.textContent).toContain('Margen del monto tope');
     expect(el.textContent).toContain('7.5 %');
-    expect(el.textContent).toContain('Distancia por defecto (km)');
+    expect(el.textContent).toContain('Distancia por defecto');
     expect(el.textContent).toContain('300 km');
     const rows = Array.from(el.querySelectorAll('.rules__row')).map((r) =>
       r.textContent?.replace(/\s+/g, '').trim(),

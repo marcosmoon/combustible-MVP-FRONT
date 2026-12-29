@@ -1,10 +1,10 @@
 <app-page-header [title]="title()">
-  <a actions class="btn" routerLink="/drivers/new">Marcar conductor</a>
+  <a actions class="btn" routerLink="/drivers/new">Agregar conductor</a>
 </app-page-header>
 
 <p class="hint">
-  Los conductores son usuarios de la corporativa; sus tarjetas se leen de allá y aquí se asigna el
-  vehículo habitual y la tarjeta que usa para cargar combustible.
+  Los conductores son usuarios del sistema corporativo de tarjetas; sus tarjetas se leen de allá y
+  aquí se asigna el vehículo habitual y la tarjeta que usa para cargar combustible.
 </p>
 
 @if (failed()) {
@@ -17,7 +17,7 @@
     [rows]="rows()"
     [loading]="drivers.isLoading()"
     [trackBy]="trackById"
-    emptyText="Aún no hay conductores. Marca a un usuario de la corporativa como conductor."
+    emptyText="Aún no hay conductores. Agrega como conductor a un usuario del sistema corporativo."
     (action)="onAction($event)"
   />
 }

@@ -33,7 +33,7 @@ export class VehicleRiskList {
     { id: 'driver', header: 'Conductor', value: (v) => v.driverName },
     {
       id: 'score',
-      header: 'Score',
+      header: 'Riesgo',
       value: (v) => riskLabel(v.score),
       format: 'badge',
       tone: (v) => riskTone(v.score),

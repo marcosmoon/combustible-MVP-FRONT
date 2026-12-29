@@ -11,6 +11,7 @@ import { Vehicle } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { Driver } from '../driver.model';
 import { DriversService } from '../drivers.service';
+import { vehicleLabel } from '../../vehicles/vehicle.model';
 
 interface VehicleOption {
   id: string;
@@ -103,11 +104,11 @@ export class DriverVehicleForm {
   });
   protected readonly cardHint = computed(() => {
     if (this.currentCardIsInactive()) {
-      return 'La tarjeta asignada ya no está activa en la corporativa. Elige otra tarjeta o "Sin tarjeta asignada" para poder guardar.';
+      return 'La tarjeta asignada ya no está activa en el sistema corporativo. Elige otra tarjeta o "Sin tarjeta asignada" para poder guardar.';
     }
     return this.driver()?.cardNumbers.length === 0
-      ? 'El usuario no tiene tarjetas activas en la corporativa.'
-      : 'Solo las cargas con esta tarjeta se asocian al conductor; sus otras tarjetas (corporativa, pagos) no.';
+      ? 'El usuario no tiene tarjetas activas en el sistema corporativo.'
+      : 'Solo las cargas con esta tarjeta se asocian al conductor; sus otras tarjetas (de gastos, de pagos) no.';
   });
   protected readonly loadFailed = computed(
     () => this.driverResource.error() !== undefined || this.vehiclesResource.error() !== undefined,
@@ -130,7 +131,7 @@ export class DriverVehicleForm {
   );
 
   protected label(vehicle: Vehicle): string {
-    return `${vehicle.plate} — ${vehicle.brand} ${vehicle.model} ${vehicle.year}`;
+    return vehicleLabel(vehicle);
   }
 
   protected errorsFor(field: string): string[] {
