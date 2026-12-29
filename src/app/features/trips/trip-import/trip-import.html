@@ -33,11 +33,10 @@
     <div role="status" class="trip-import__result">
       <p>
         <strong>{{ result.imported }}</strong>
-        {{ result.imported === 1 ? 'viaje importado' : 'viajes importados' }} ({{
-          result.created
-        }}
-        nuevos, {{ result.updated }} actualizados), <strong>{{ result.errors.length }}</strong> con
-        error
+        {{ result.imported === 1 ? 'viaje importado' : 'viajes importados' }} ({{ result.created }}
+        {{ result.created === 1 ? 'nuevo' : 'nuevos' }}, {{ result.updated }}
+        {{ result.updated === 1 ? 'actualizado' : 'actualizados' }}),
+        <strong>{{ result.errors.length }}</strong> con error
       </p>
       @if (result.errors.length > 0) {
         <ul>
