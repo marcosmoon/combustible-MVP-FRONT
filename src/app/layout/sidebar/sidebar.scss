@@ -78,6 +78,16 @@
   }
 }
 
+.sidebar__badge {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--status-error-bg);
+  color: var(--status-error);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 /* On mobile the header already shows the brand. */
 @media (max-width: 767px) {
   .sidebar__brand {

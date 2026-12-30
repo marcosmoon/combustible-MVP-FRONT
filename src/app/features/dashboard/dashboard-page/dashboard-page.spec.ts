@@ -2,10 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
+import { AlertsService } from '../../alerts/alerts.service';
 import { FuelLoadsService } from '../../fuel-loads/fuel-loads.service';
 import { ReportPeriod } from '../../report-periods/report-period.model';
 import { ReportPeriodsService } from '../../report-periods/report-periods.service';
 import { periodsOf } from '../../report-periods/report-periods.testing';
+import { AlertItem } from '../../alerts/alert.model';
 import { Dashboard } from '../dashboard.model';
 import { DashboardService } from '../dashboard.service';
 import { DashboardPage } from './dashboard-page';
@@ -41,6 +43,30 @@ const dashboard: Dashboard = {
   ],
 };
 
+const alert: AlertItem = {
+  checkId: 'c1',
+  loadId: 'l1',
+  loadDate: '2026-12-09',
+  loadTime: '08:30:00',
+  vehicleId: 'v1',
+  vehiclePlate: 'ABC-123',
+  driverId: 'd1',
+  driverName: 'Ana',
+  control: 'FuelPrice',
+  severity: 'Medium',
+  informative: false,
+  formula: null,
+  values: [],
+  status: 'Open',
+  reviewReason: null,
+  reviewNote: null,
+  reviewedAt: null,
+  reviewedBy: null,
+  unauthorized: false,
+  reasons: [],
+  description: 'El precio pagado está arriba de la referencia.',
+};
+
 describe('DashboardPage', () => {
   function setup(
     get: (days: number) => Observable<Dashboard>,
@@ -48,11 +74,16 @@ describe('DashboardPage', () => {
   ) {
     const service = { get: vi.fn(get), exportLoss: vi.fn(() => of(new Blob())) };
     const periodsService = { list: vi.fn(periods) };
+    const alertsService = {
+      list: vi.fn(() => of({ items: [alert], total: 1, page: 1, pageSize: 5 })),
+      review: vi.fn(() => of(alert)),
+    };
     TestBed.configureTestingModule({
       imports: [DashboardPage],
       providers: [
         provideRouter([]),
         { provide: DashboardService, useValue: service },
+        { provide: AlertsService, useValue: alertsService },
         { provide: ReportPeriodsService, useValue: periodsService },
         {
           provide: FuelLoadsService,
@@ -61,7 +92,13 @@ describe('DashboardPage', () => {
       ],
     });
     const fixture = TestBed.createComponent(DashboardPage);
-    return { fixture, service, periodsService, el: fixture.nativeElement as HTMLElement };
+    return {
+      fixture,
+      service,
+      periodsService,
+      alertsService,
+      el: fixture.nativeElement as HTMLElement,
+    };
   }
 
   function tile(el: HTMLElement, name: string): string {
@@ -112,6 +149,27 @@ describe('DashboardPage', () => {
     expect(el.querySelector('app-daily-spend-chart .chart__bar')).not.toBeNull();
     expect(el.querySelector('app-vehicle-risk-list')?.textContent).toContain('ABC-123');
     expect(el.querySelector('a[href="/alerts"]')?.textContent).toContain('Ver alertas');
+  });
+
+  it('lists the alerts to review, whatever the period', async () => {
+    const { fixture, alertsService, el } = setup(() => of(dashboard));
+    await fixture.whenStable();
+
+    expect(alertsService.list).toHaveBeenCalledWith({ page: 1, pageSize: 5 });
+    const list = el.querySelector('app-pending-alerts')!;
+    expect(list.textContent).toContain('ABC-123');
+    expect(list.textContent).toContain('El precio pagado está arriba de la referencia.');
+    expect(list.querySelector('a')?.getAttribute('href')).toBe('/fuel-loads/l1');
+  });
+
+  it('reloads the panel after a review', async () => {
+    const { fixture, service, alertsService } = setup(() => of(dashboard));
+    await fixture.whenStable();
+    (fixture.componentInstance as unknown as { onAlertUpdated(): void }).onAlertUpdated();
+    await fixture.whenStable();
+
+    expect(alertsService.list).toHaveBeenCalledTimes(2);
+    expect(service.get).toHaveBeenCalledTimes(2);
   });
 
   it('exports the loss of the chosen period', async () => {

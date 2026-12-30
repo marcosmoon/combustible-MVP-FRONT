@@ -14,17 +14,15 @@ import {
 import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
-import { StatusBadgeTone } from '../../../shared/ui/status-badge/status-badge';
+import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
 import {
-  ALERT_REVIEW_REASON_LABELS,
-  ALERT_REVIEW_STATUS_LABELS,
   AlertReviewStatus,
   LOAD_CHECK_SEVERITY_LABELS,
-  LOAD_CONTROL_LABELS,
   LoadCheckSeverity,
 } from '../../fuel-loads/fuel-load.model';
 import { vehicleLabel } from '../../vehicles/vehicle.model';
 import { VehiclesService } from '../../vehicles/vehicles.service';
+import { SEVERITY_TONES, alertControlLabel, alertName, alertStatusLabel } from '../alert-labels';
 import { AlertReview } from '../alert-review/alert-review';
 import { AlertItem, AlertQuery } from '../alert.model';
 import { AlertsService } from '../alerts.service';
@@ -32,44 +30,12 @@ import { AlertsService } from '../alerts.service';
 const PAGE_SIZE = 20;
 const VEHICLE_OPTIONS_LIMIT = 100;
 
-const SEVERITY_TONES: Readonly<Record<LoadCheckSeverity, StatusBadgeTone>> = {
-  Critical: 'alert',
-  Medium: 'warning',
-  Low: 'info',
-};
-
 function asStatus(value: string): AlertReviewStatus | '' {
   return value === 'Open' || value === 'Reviewed' ? value : '';
 }
 
 function asSeverity(value: string): LoadCheckSeverity | '' {
   return value === 'Critical' || value === 'Medium' || value === 'Low' ? value : '';
-}
-
-import { OptionsNotice } from '../../../shared/ui/options-notice/options-notice';
-
-const UNAUTHORIZED_LABEL = 'Carga no autorizada';
-
-function alertName(alert: AlertItem): string {
-  return alert.unauthorized ? UNAUTHORIZED_LABEL : LOAD_CONTROL_LABELS[alert.control];
-}
-
-function controlLabel(alert: AlertItem): string {
-  if (alert.unauthorized) {
-    return `${UNAUTHORIZED_LABEL}: ${alert.reasons.map((r) => LOAD_CONTROL_LABELS[r]).join(', ')}`;
-  }
-  return alert.informative ? `${alertName(alert)} (Informativo)` : alertName(alert);
-}
-
-function statusLabel(alert: AlertItem): string {
-  if (alert.status !== 'Reviewed') {
-    return ALERT_REVIEW_STATUS_LABELS.Open;
-  }
-  if (!alert.reviewReason) {
-    return ALERT_REVIEW_STATUS_LABELS.Reviewed;
-  }
-  const reason = ALERT_REVIEW_REASON_LABELS[alert.reviewReason];
-  return `${ALERT_REVIEW_STATUS_LABELS.Reviewed} · ${reason}`;
 }
 
 @Component({
@@ -204,7 +170,7 @@ export class AlertList {
     {
       id: 'control',
       header: 'Control',
-      value: (a) => controlLabel(a),
+      value: (a) => alertControlLabel(a),
     },
     {
       id: 'severity',
@@ -217,7 +183,7 @@ export class AlertList {
     {
       id: 'status',
       header: 'Estado',
-      value: (a) => statusLabel(a),
+      value: (a) => alertStatusLabel(a),
     },
     { id: 'note', header: 'Comentario', value: (a) => a.reviewNote },
   ];

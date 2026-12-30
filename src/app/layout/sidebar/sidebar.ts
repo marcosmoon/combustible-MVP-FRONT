@@ -1,7 +1,10 @@
-import { Component, computed, inject, input, output } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import { SelectedCompanyService } from '../../core/selected-company/selected-company.service';
+import { AlertsService } from '../../features/alerts/alerts.service';
 import { Icon, IconName } from '../../shared/ui/icon/icon';
 
 export interface NavItem {
@@ -138,6 +141,37 @@ export class Sidebar {
   readonly navigated = output();
   private readonly session = inject(SessionService);
   private readonly selectedCompany = inject(SelectedCompanyService);
+  private readonly alerts = inject(AlertsService);
+
+  // New loads raise alerts too, so the count is asked again on every navigation.
+  private readonly navigation = toSignal(
+    inject(Router).events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.id),
+    ),
+  );
+  private readonly openAlertsResource = rxResource({
+    params: () => {
+      const companyId = this.selectedCompany.companyId();
+      return this.session.isSuperadmin() && companyId === null
+        ? undefined
+        : { companyId, navigation: this.navigation(), revision: this.alerts.revision() };
+    },
+    stream: () => this.alerts.list({ status: 'Open', page: 1, pageSize: 1 }),
+  });
+  // Keeps the number while it reloads; another company starts from nothing.
+  protected readonly openAlerts = linkedSignal<
+    { companyId: string | null; total: number | undefined },
+    number
+  >({
+    source: () => ({
+      companyId: this.selectedCompany.companyId(),
+      total: this.openAlertsResource.hasValue() ? this.openAlertsResource.value().total : undefined,
+    }),
+    computation: (source, previous) =>
+      source.total ??
+      (previous && previous.source.companyId === source.companyId ? previous.value : 0),
+  });
   protected readonly sections = computed(() => {
     const isSuperadmin = this.session.isSuperadmin();
     const needsCompany = isSuperadmin && this.selectedCompany.companyId() === null;

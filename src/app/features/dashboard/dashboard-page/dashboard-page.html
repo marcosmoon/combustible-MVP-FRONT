@@ -93,6 +93,22 @@
     </p>
     <app-export-button [source]="exportLoss" fileName="perdida.csv" label="Exportar pérdida" />
 
+    <section class="panel-section card panel-section--alerts" aria-labelledby="pending-title">
+      <h2 id="pending-title">Alertas por revisar</h2>
+      @if (alertsFailed()) {
+        <app-api-error-notice message="No se pudieron cargar las alertas." />
+      } @else if (alerts(); as items) {
+        <app-pending-alerts
+          [alerts]="items"
+          (review)="reviewId.set($event)"
+          (reopen)="reopenId.set($event)"
+        />
+        <a routerLink="/alerts" [queryParams]="{ status: '' }">Ver todas las alertas</a>
+      } @else {
+        <app-skeleton />
+      }
+    </section>
+
     <div class="panel-grid">
       <section class="panel-section" aria-labelledby="daily-title">
         <h2 id="daily-title">Gasto diario</h2>
@@ -122,3 +138,10 @@
 } @else {
   <app-skeleton [lines]="4" />
 }
+
+<app-alert-review
+  [reviewId]="reviewId()"
+  [reopenId]="reopenId()"
+  (updated)="onAlertUpdated()"
+  (closed)="closeDialogs()"
+/>

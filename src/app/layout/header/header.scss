@@ -51,6 +51,13 @@
 
   .header__menu {
     display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  // The company selector gives up width first, so the header fits in 360 px.
+  .header__actions,
+  app-company-selector {
+    min-width: 0;
   }
 
   .header__logout {
