@@ -1,0 +1,66 @@
+@if (alerts().length === 0) {
+  <p class="hint">No hay alertas por revisar.</p>
+} @else {
+  <ul>
+    @for (alert of alerts(); track alert.checkId) {
+      <li [class.reviewed]="alert.status === 'Reviewed'">
+        <app-status-badge
+          [label]="severityLabels[alert.severity]"
+          [tone]="severityTones[alert.severity]"
+        />
+        <div class="body">
+          <strong>{{ controlLabel(alert) }}</strong>
+          <span class="meta">
+            {{ alert.vehiclePlate ?? 'Sin vehículo' }} · {{ alert.driverName ?? 'Sin conductor' }} ·
+            {{ alert.loadDate | date: 'dd/MM/yyyy' }} {{ alert.loadTime.slice(0, 5) }}
+          </span>
+          <span>{{ alert.description }}</span>
+          @if (alert.status === 'Reviewed') {
+            <span class="meta">{{ statusLabel(alert) }}</span>
+          }
+        </div>
+        <div class="actions">
+          @if (alert.status === 'Open') {
+            <button
+              type="button"
+              class="btn btn--secondary"
+              [attr.aria-label]="
+                'Revisar alerta de ' +
+                name(alert) +
+                ' de ' +
+                (alert.vehiclePlate ?? 'carga sin vehículo')
+              "
+              (click)="review.emit(alert.checkId)"
+            >
+              Revisar
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn--secondary"
+              [attr.aria-label]="
+                'Reabrir alerta de ' +
+                name(alert) +
+                ' de ' +
+                (alert.vehiclePlate ?? 'carga sin vehículo')
+              "
+              (click)="reopen.emit(alert.checkId)"
+            >
+              Reabrir
+            </button>
+          }
+          <a
+            [routerLink]="['/fuel-loads', alert.loadId]"
+            [attr.aria-label]="
+              'Ver la carga del ' +
+              (alert.loadDate | date: 'dd/MM/yyyy') +
+              ' de ' +
+              (alert.vehiclePlate ?? 'carga sin vehículo')
+            "
+            >Ver carga</a
+          >
+        </div>
+      </li>
+    }
+  </ul>
+}

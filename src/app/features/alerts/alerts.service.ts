@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { PagedResponse } from '../../shared/models/paged-response';
 import { AlertItem, AlertQuery, ReviewAlertRequest } from './alert.model';
 
@@ -9,6 +9,10 @@ const BASE_URL = '/api/alerts';
 @Injectable({ providedIn: 'root' })
 export class AlertsService {
   private readonly http = inject(HttpClient);
+  private readonly changes = signal(0);
+
+  /** Grows with every review or reopen, so the counters elsewhere on screen reload. */
+  readonly revision = this.changes.asReadonly();
 
   list(query: AlertQuery): Observable<PagedResponse<AlertItem>> {
     let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
@@ -43,10 +47,14 @@ export class AlertsService {
   }
 
   review(checkId: string, request: ReviewAlertRequest): Observable<AlertItem> {
-    return this.http.put<AlertItem>(`${BASE_URL}/${checkId}/review`, request);
+    return this.http
+      .put<AlertItem>(`${BASE_URL}/${checkId}/review`, request)
+      .pipe(tap(() => this.changes.update((n) => n + 1)));
   }
 
   reopen(checkId: string): Observable<AlertItem> {
-    return this.http.put<AlertItem>(`${BASE_URL}/${checkId}/reopen`, null);
+    return this.http
+      .put<AlertItem>(`${BASE_URL}/${checkId}/reopen`, null)
+      .pipe(tap(() => this.changes.update((n) => n + 1)));
   }
 }

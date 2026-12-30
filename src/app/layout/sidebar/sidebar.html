@@ -21,6 +21,11 @@
           >
             <app-icon [name]="item.icon" />
             {{ item.label }}
+            @if (item.route === '/alerts' && openAlerts() > 0) {
+              <span class="sidebar__badge">
+                {{ openAlerts() }}<span class="visually-hidden"> abiertas</span>
+              </span>
+            }
           </a>
         </li>
       }

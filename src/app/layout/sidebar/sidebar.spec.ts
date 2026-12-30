@@ -1,15 +1,21 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { provideFakeSession } from '../../core/auth/session.testing';
 import { SelectedCompanyService } from '../../core/selected-company/selected-company.service';
+import { AlertsService } from '../../features/alerts/alerts.service';
 import { Sidebar } from './sidebar';
 
 @Component({ template: '' })
 class Dummy {}
 
 describe('Sidebar', () => {
-  async function setup(superadmin = true, company: string | null = 'c1') {
+  async function setup(superadmin = true, company: string | null = 'c1', openAlerts = 0) {
+    const alerts = {
+      list: vi.fn(() => of({ items: [], page: 1, pageSize: 1, total: openAlerts })),
+      revision: () => 0,
+    };
     TestBed.configureTestingModule({
       imports: [Sidebar],
       providers: [
@@ -23,12 +29,13 @@ describe('Sidebar', () => {
           { path: 'vehicles/performance', component: Dummy },
         ]),
         provideFakeSession({ superadmin }),
+        { provide: AlertsService, useValue: alerts },
       ],
     });
     TestBed.inject(SelectedCompanyService).select(company, company && 'PEPSI');
     const fixture = TestBed.createComponent(Sidebar);
     await fixture.whenStable();
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, alerts, el: fixture.nativeElement as HTMLElement };
   }
 
   it('renders the navigation links', async () => {
@@ -98,6 +105,25 @@ describe('Sidebar', () => {
     const { el } = await setup(false, null);
     const links = Array.from(el.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(links).toContain('Conductores');
+  });
+
+  it('shows the number of open alerts next to Alertas', async () => {
+    const { el, alerts } = await setup(false, null, 3);
+
+    expect(alerts.list).toHaveBeenCalledWith({ status: 'Open', page: 1, pageSize: 1 });
+    expect(el.querySelector('a[href="/alerts"] .sidebar__badge')?.textContent).toContain('3');
+  });
+
+  it('hides the number when there are no open alerts', async () => {
+    const { el } = await setup();
+
+    expect(el.querySelector('.sidebar__badge')).toBeNull();
+  });
+
+  it('does not ask for alerts without a company', async () => {
+    const { alerts } = await setup(true, null);
+
+    expect(alerts.list).not.toHaveBeenCalled();
   });
 
   it('marks the link of the current route as active', async () => {

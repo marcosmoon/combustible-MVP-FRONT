@@ -1,5 +1,5 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -8,7 +8,10 @@ import { ApiErrorNotice } from '../../../shared/api-error-notice/api-error-notic
 import { ExportButton } from '../../../shared/ui/export-button/export-button';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { StatCard } from '../../../shared/ui/stat-card/stat-card';
+import { AlertReview } from '../../alerts/alert-review/alert-review';
+import { AlertsService } from '../../alerts/alerts.service';
 import { FuelLoadsService } from '../../fuel-loads/fuel-loads.service';
+import { PendingAlerts } from '../pending-alerts/pending-alerts';
 import { RecentLoads } from '../recent-loads/recent-loads';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { DailySpendChart } from '../daily-spend-chart/daily-spend-chart';
@@ -19,12 +22,14 @@ import { VehicleRiskList } from '../vehicle-risk-list/vehicle-risk-list';
 
 @Component({
   imports: [
+    AlertReview,
     ApiErrorNotice,
     CurrencyPipe,
     DailySpendChart,
     DecimalPipe,
     ExportButton,
     PageHeader,
+    PendingAlerts,
     RecentLoads,
     RouterLink,
     Skeleton,
@@ -51,6 +56,20 @@ export class DashboardPage {
     this.recentResource.hasValue() ? this.recentResource.value().items : undefined,
   );
   protected readonly recentFailed = computed(() => this.recentResource.error() !== undefined);
+
+  private readonly alertsService = inject(AlertsService);
+
+  // Not bound to the period: an alert stays pending until someone reviews it.
+  protected readonly alertsResource = rxResource({
+    params: () => ({ companyId: this.selectedCompany.companyId() }),
+    stream: () => this.alertsService.list({ page: 1, pageSize: 5 }),
+  });
+  protected readonly alerts = computed(() =>
+    this.alertsResource.hasValue() ? this.alertsResource.value().items : undefined,
+  );
+  protected readonly alertsFailed = computed(() => this.alertsResource.error() !== undefined);
+  protected readonly reviewId = signal<string | null>(null);
+  protected readonly reopenId = signal<string | null>(null);
 
   protected readonly periodsResource = rxResource({
     params: () => this.selectedCompany.companyId(),
@@ -93,6 +112,17 @@ export class DashboardPage {
     if (this.periods().some((period) => period.days === days)) {
       this.days.set(days);
     }
+  }
+
+  protected onAlertUpdated(): void {
+    this.closeDialogs();
+    this.alertsResource.reload();
+    this.dashboard.reload();
+  }
+
+  protected closeDialogs(): void {
+    this.reviewId.set(null);
+    this.reopenId.set(null);
   }
 
   protected openVehicleAlerts(vehicleId: string): void {
