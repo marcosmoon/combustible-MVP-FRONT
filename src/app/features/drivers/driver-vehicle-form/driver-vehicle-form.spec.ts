@@ -41,6 +41,7 @@ const DRIVER: Driver = {
   missingCard: false,
   missingVehicle: false,
   inactiveInCorporate: false,
+  hasAppAccess: false,
 };
 
 describe('DriverVehicleForm', () => {

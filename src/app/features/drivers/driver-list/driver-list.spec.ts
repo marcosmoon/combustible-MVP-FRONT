@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
@@ -18,15 +19,31 @@ function driver(overrides: Partial<Driver> = {}): Driver {
     missingCard: false,
     missingVehicle: false,
     inactiveInCorporate: false,
+    hasAppAccess: false,
     ...overrides,
   };
 }
 
 describe('DriverList', () => {
-  function setup(list: () => Observable<Driver[]>) {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
+  const button = (el: HTMLElement, text: string) =>
+    Array.from(el.querySelectorAll('button')).find((item) => item.textContent?.trim() === text);
+
+  function setup(list: () => Observable<Driver[]>, access: Partial<DriversService> = {}) {
     TestBed.configureTestingModule({
       imports: [DriverList],
-      providers: [provideRouter([]), { provide: DriversService, useValue: { list: vi.fn(list) } }],
+      providers: [
+        provideRouter([]),
+        { provide: DriversService, useValue: { list: vi.fn(list), ...access } },
+      ],
     });
     const fixture = TestBed.createComponent(DriverList);
     return { fixture, el: fixture.nativeElement as HTMLElement };
@@ -73,6 +90,58 @@ describe('DriverList', () => {
     el.querySelector<HTMLButtonElement>('tbody button')?.click();
 
     expect(navigate).toHaveBeenCalledWith(['/drivers', 'd1']);
+  });
+
+  it('gives app access and shows the temporary password once', async () => {
+    const grantAppAccess = vi.fn(() => of({ email: 'ana@a.mx', temporaryPassword: 'Tmp-123' }));
+    const { fixture, el } = setup(() => of([driver()]), { grantAppAccess });
+    await fixture.whenStable();
+
+    button(el, 'Dar acceso a la app')!.click();
+    await fixture.whenStable();
+
+    expect(grantAppAccess).toHaveBeenCalledWith('d1');
+    expect(el.textContent).toContain('Tmp-123');
+    const answer = fixture.componentInstance.canLeave();
+    await fixture.whenStable();
+    button(el, 'Salir de todos modos')!.click();
+    await expect(answer).resolves.toBe(true);
+
+    button(el, 'Ya la compartí')!.click();
+    await fixture.whenStable();
+    expect(el.textContent).not.toContain('Tmp-123');
+  });
+
+  it('removes app access after confirming', async () => {
+    const revokeAppAccess = vi.fn(() => of(undefined));
+    const { fixture, el } = setup(() => of([driver({ hasAppAccess: true })]), { revokeAppAccess });
+    await fixture.whenStable();
+    expect(button(el, 'Dar acceso a la app')).toBeUndefined();
+
+    button(el, 'Quitar acceso')!.click();
+    await fixture.whenStable();
+    const dialog = el.querySelector('dialog')!;
+    Array.from(dialog.querySelectorAll('button'))
+      .find((item) => item.textContent?.trim() === 'Quitar acceso')!
+      .click();
+    await fixture.whenStable();
+
+    expect(revokeAppAccess).toHaveBeenCalledWith('d1');
+  });
+
+  it('shows why the access could not be given', async () => {
+    const grantAppAccess = vi.fn(() =>
+      throwError(
+        () => new HttpErrorResponse({ status: 409, error: { detail: 'Correo ya usado.' } }),
+      ),
+    );
+    const { fixture, el } = setup(() => of([driver()]), { grantAppAccess });
+    await fixture.whenStable();
+
+    button(el, 'Dar acceso a la app')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Correo ya usado.');
   });
 
   it('shows the error notice when the request fails', async () => {

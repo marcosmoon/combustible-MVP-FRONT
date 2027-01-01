@@ -12,6 +12,14 @@ export interface Driver {
   missingCard: boolean;
   missingVehicle: boolean;
   inactiveInCorporate: boolean;
+  /** Whether the driver has an account for the mobile app. */
+  hasAppAccess: boolean;
+}
+
+/** Credentials of a new app account; the temporary password is returned only once. */
+export interface DriverAppAccess {
+  email: string;
+  temporaryPassword: string;
 }
 
 /** A corporate user of the company who is not a driver yet. */

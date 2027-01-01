@@ -5,6 +5,7 @@ import {
   AvailableDriver,
   CreateDriverRequest,
   Driver,
+  DriverAppAccess,
   SetDriverAssignmentRequest,
 } from './driver.model';
 
@@ -28,6 +29,14 @@ export class DriversService {
 
   create(request: CreateDriverRequest): Observable<Driver> {
     return this.http.post<Driver>(BASE_URL, request);
+  }
+
+  grantAppAccess(id: string): Observable<DriverAppAccess> {
+    return this.http.post<DriverAppAccess>(`${BASE_URL}/${id}/app-access`, null);
+  }
+
+  revokeAppAccess(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE_URL}/${id}/app-access`);
   }
 
   setAssignment(id: string, request: SetDriverAssignmentRequest): Observable<Driver> {

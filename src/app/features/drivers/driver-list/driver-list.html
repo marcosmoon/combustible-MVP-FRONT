@@ -7,6 +7,33 @@
   aquí se asigna el vehículo habitual y la tarjeta que usa para cargar combustible.
 </p>
 
+@if (created(); as access) {
+  <div class="notice driver-list__created" role="status">
+    <p>
+      <strong>{{ access.name }}</strong> ya puede entrar a la app con {{ access.email }}. Comparte
+      esta contraseña temporal; <strong>solo se muestra una vez</strong> y se le pedirá cambiarla al
+      entrar.
+    </p>
+    <p class="driver-list__password">
+      <code>{{ access.temporaryPassword }}</code>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="copyPassword(access.temporaryPassword)"
+      >
+        {{ copied() ? 'Copiada' : 'Copiar' }}
+      </button>
+      <button type="button" class="btn btn--secondary" (click)="created.set(null)">
+        Ya la compartí
+      </button>
+    </p>
+  </div>
+}
+
+@if (accessError(); as message) {
+  <app-api-error-notice [message]="message" />
+}
+
 @if (failed()) {
   <app-api-error-notice />
 } @else {
@@ -21,3 +48,26 @@
     (action)="onAction($event)"
   />
 }
+
+<app-confirm-dialog
+  title="Quitar acceso a la app"
+  [message]="
+    '¿Quitar el acceso de ' +
+    (toRevoke()?.name ?? '') +
+    '? Su usuario de la app se borrará y ya no podrá iniciar sesión.'
+  "
+  confirmLabel="Quitar acceso"
+  [open]="toRevoke() !== null"
+  [busy]="busy()"
+  (confirmed)="confirmRevoke()"
+  (cancelled)="toRevoke.set(null)"
+/>
+
+<app-confirm-dialog
+  title="Salir sin la contraseña"
+  message="La contraseña temporal no se volverá a mostrar. Compártela antes de salir."
+  confirmLabel="Salir de todos modos"
+  [open]="leaving()"
+  (confirmed)="resolveLeave(true)"
+  (cancelled)="resolveLeave(false)"
+/>
