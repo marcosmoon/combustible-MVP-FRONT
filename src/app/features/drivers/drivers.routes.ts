@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
+import type { DriverList } from './driver-list/driver-list';
 
 export const DRIVERS_ROUTES: Routes = [
   {
     path: '',
     title: 'Conductores · Combustibles',
     loadComponent: () => import('./driver-list/driver-list').then((m) => m.DriverList),
+    canDeactivate: [(component: DriverList) => component.canLeave()],
   },
   {
     path: 'new',

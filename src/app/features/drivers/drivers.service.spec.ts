@@ -53,4 +53,16 @@ describe('DriversService', () => {
     expect(req.request.body).toEqual({ vehicleId: null, cardNumber: 'QR0001' });
     req.flush({});
   });
+
+  it('posts and deletes the app access of a driver', () => {
+    service.grantAppAccess('d1').subscribe();
+    const grant = http.expectOne('/api/drivers/d1/app-access');
+    expect(grant.request.method).toBe('POST');
+    grant.flush({});
+
+    service.revokeAppAccess('d1').subscribe();
+    const revoke = http.expectOne('/api/drivers/d1/app-access');
+    expect(revoke.request.method).toBe('DELETE');
+    revoke.flush(null);
+  });
 });
